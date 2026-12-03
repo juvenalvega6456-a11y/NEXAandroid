@@ -269,3 +269,141 @@ async function downloadVideo(platform, button) {
 </script>
 </body>
 </html>
+        <div class="progress-area" id="progress-facebook">
+            <div class="progress-info">
+                <span class="status">Preparando descarga...</span>
+                <strong class="percent">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <div class="message"></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Mis descargas</h2>
+        <div id="downloads"><p class="empty">Todavía no hay videos descargados.</p></div>
+        <button type="button" onclick="loadDownloads()">Actualizar lista</button>
+    </section>
+</main>
+
+<footer>NEXA · Descargas de video</footer>
+
+<script>
+const buttons = {};
+
+function showMessage(platform, text, type) {
+    const area = document.getElementById("progress-" + platform);
+    const message = area.querySelector(".message");
+    area.style.display = "block";
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+function downloadVideo(platform, button) {
+    const input = document.getElementById(platform);
+    const area = document.getElementById("progress-" + platform);
+    const status = area.querySelector(".status");
+    const percent = area.querySelector(".percent");
+    const fill = area.querySelector(".progress-fill");
+    const url = input.value.trim();
+
+    if (!url) {
+        showMessage(platform, "Pega primero el enlace del video.", "error");
+        return;
+    }
+
+    if (!/^https?:\/\/\S+/i.test(url)) {
+        showMessage(platform, "El enlace no es válido.", "error");
+        return;
+    }
+
+    if (!window.Nexa) {
+        showMessage(platform, "No se pudo conectar con Android.", "error");
+        return;
+    }
+
+    area.style.display = "block";
+    button.disabled = true;
+    buttons[platform] = button;
+    status.textContent = "Iniciando descarga...";
+    percent.textContent = "0%";
+    fill.style.width = "0%";
+    area.querySelector(".message").textContent = "";
+
+    try {
+        Nexa.downloadVideo(platform, url);
+    } catch (error) {
+        window.onNativeComplete(platform, false, error.message);
+    }
+}
+
+window.onNativeProgress = function(platform, value) {
+    const area = document.getElementById("progress-" + platform);
+    if (!area) return;
+
+    area.style.display = "block";
+    area.querySelector(".status").textContent = "Descargando...";
+    area.querySelector(".percent").textContent = value.toFixed(1) + "%";
+    area.querySelector(".progress-fill").style.width = value + "%";
+};
+
+window.onNativeComplete = function(platform, success, result) {
+    const area = document.getElementById("progress-" + platform);
+    const button = buttons[platform];
+
+    if (button) button.disabled = false;
+
+    if (success) {
+        area.querySelector(".status").textContent = "Descarga completada";
+        area.querySelector(".percent").textContent = "100%";
+        area.querySelector(".progress-fill").style.width = "100%";
+        showMessage(platform, "Video guardado en Movies/NEXA.", "success");
+        document.getElementById(platform).value = "";
+        loadDownloads();
+    } else {
+        area.querySelector(".status").textContent = "No se pudo completar";
+        showMessage(platform, result || "Error durante la descarga.", "error");
+    }
+};
+
+function loadDownloads() {
+    const container = document.getElementById("downloads");
+
+    try {
+        if (!window.Nexa) throw new Error("Android no está conectado.");
+
+        const videos = JSON.parse(Nexa.getDownloads());
+
+        if (!videos.length) {
+            container.innerHTML = '<p class="empty">Todavía no hay videos descargados.</p>';
+            return;
+        }
+
+        container.replaceChildren();
+
+        videos.forEach(video => {
+            const item = document.createElement("div");
+            item.className = "download-item";
+
+            const player = document.createElement("video");
+            player.controls = true;
+            player.preload = "metadata";
+            player.src = video.uri;
+
+            const name = document.createElement("div");
+            name.className = "download-name";
+            name.textContent = video.name;
+
+            item.appendChild(player);
+            item.appendChild(name);
+            container.appendChild(item);
+        });
+    } catch (error) {
+        container.textContent = "No se pudo cargar la lista de videos.";
+    }
+}
+
+window.addEventListener("load", loadDownloads);
+</script>
+</body>
+</html>

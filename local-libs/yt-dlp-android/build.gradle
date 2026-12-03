@@ -1,0 +1,99 @@
+plugins {
+    id 'com.android.library'
+    id 'com.chaquo.python'
+    id 'com.vanniktech.maven.publish'
+}
+
+android {
+    namespace 'dev.ffmpegkit_maintained.ytdlp'
+    compileSdk 35
+
+    base {
+        archivesName = 'yt-dlp-android'
+    }
+
+    defaultConfig {
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName VERSION
+
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+
+        python {
+            // Local dev : set `python.executable=/path/to/python` in local.properties
+            //             (gitignored, machine-specific) or the LOCAL_PYTHON env var.
+            // JitPack : python-build-standalone extracted in $HOME/python/bin.
+            // GitHub Actions CI : setup-python exposes python3.13 on PATH.
+            def localProps = new Properties()
+            def lpFile = rootProject.file("local.properties")
+            if (lpFile.exists()) lpFile.withInputStream { localProps.load(it) }
+            def localPythonPath = localProps.getProperty("python.executable") ?: System.getenv("LOCAL_PYTHON")
+            def jitpackPython = new File("${System.getProperty('user.home')}/python/bin/python3.13")
+            if      (localPythonPath && new File(localPythonPath).exists()) { buildPython localPythonPath }
+            else if (jitpackPython.exists()) { buildPython jitpackPython.absolutePath }
+            else                             { buildPython "python3.13" }
+            version "3.13"
+            pip {
+                // ⚠️ yt-dlp est EPINGLE depuis le 2026-12-01.
+                //
+                // Il ne l'etait pas, et c'est ce que l'AAR publie 2.0.2 a revele : il
+                // embarque yt_dlp-2026.6.9, fige au jour de sa compilation, alors que
+                // l'amont etait a 2026.11.23 -- cinq mois et demi. Pour yt-dlp c'est
+                // beaucoup : ses extracteurs cassent au rythme ou les sites changent,
+                // et c'est exactement ce que cette bibliotheque apporte.
+                //
+                // Sans epingle, le contenu du produit depend du jour de la compilation :
+                // ni reproductible, ni visible. La veille mensuelle
+                // (.github/workflows/veille-versions.yml) ouvre une issue quand cette
+                // ligne decroche de ce qui est publie.
+                install "yt-dlp==2026.11.23"
+                // certifi porte le magasin de certificats racine de Mozilla : une
+                // version figee au jour de la compilation finit par refuser des sites
+                // dont l'autorite a change. L'AAR 2.0.2 publie embarque 2026.6.17.
+                install "certifi==2026.11.20"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+}
+
+
+
+// --- THIRD-PARTY-NOTICES: bundled automatically into the AAR's assets ---
+tasks.register("copyThirdPartyNotices", Copy) {
+    from rootProject.file("THIRD-PARTY-NOTICES.txt")
+    into layout.projectDirectory.dir("src/main/assets")
+}
+tasks.named("preBuild") { dependsOn "copyThirdPartyNotices" }
+
+// ⚠️ The check CANNOT live inside copyThirdPartyNotices: a doFirst placed in there
+// never runs when the file is missing -- a Copy with no source is skipped by Gradle
+// (NO-SOURCE). Measured 2026-12-01: the guard stayed green in precisely the case it
+// was meant to refuse. A separate task, which the copy depends on.
+tasks.register("verifyThirdPartyNotices") {
+    description = "Refuses an AAR that has no third-party notices"
+    outputs.upToDateWhen { false }
+    doLast {
+        def notices = rootProject.file("THIRD-PARTY-NOTICES.txt")
+        if (!notices.exists() || notices.length() < 200) {
+            throw new GradleException("THIRD-PARTY-NOTICES.txt missing or too short: " +
+                "an AAR must not ship without its third-party notices")
+        }
+    }
+}
+
+tasks.named("copyThirdPartyNotices") { dependsOn "verifyThirdPartyNotices" }

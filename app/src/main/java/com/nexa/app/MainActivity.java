@@ -142,7 +142,7 @@ public class MainActivity extends Activity {
         public String getDownloads() {
             JSONArray result = new JSONArray();
 
-            String relativePath = Environment.DIRECTORY_DOWNLOADS + "/NEXA/";
+            String relativePath = Environment.DIRECTORY_MOVIES + "/NEXA/";
 
             try (Cursor cursor = getContentResolver().query(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
         );
         values.put(
             MediaStore.MediaColumns.RELATIVE_PATH,
-            Environment.DIRECTORY_DOWNLOADS + "/NEXA"
+            Environment.DIRECTORY_MOVIES + "/NEXA"
         );
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 

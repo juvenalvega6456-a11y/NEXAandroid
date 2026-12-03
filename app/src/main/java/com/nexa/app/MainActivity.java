@@ -1,6 +1,10 @@
 package com.nexa.app;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.WebView;
@@ -138,7 +142,7 @@ public class MainActivity extends Activity {
         public String getDownloads() {
             JSONArray result = new JSONArray();
 
-            String relativePath = Environment.DIRECTORY_MOVIES + "/NEXA/";
+            String relativePath = Environment.DIRECTORY_DOWNLOADS + "/NEXA/";
 
             try (Cursor cursor = getContentResolver().query(
                 MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
@@ -163,6 +167,24 @@ public class MainActivity extends Activity {
                         JSONObject item = new JSONObject();
                         item.put("name", name);
                         item.put("uri", uri.toString());
+                        String thumbnail = "";
+                        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                        try {
+                            retriever.setDataSource(MainActivity.this, uri);
+                            Bitmap frame = retriever.getFrameAtTime(1000000);
+                            if (frame != null) {
+                                Bitmap small = Bitmap.createScaledBitmap(frame, 160, 90, true);
+                                ByteArrayOutputStream output = new ByteArrayOutputStream();
+                                small.compress(Bitmap.CompressFormat.JPEG, 65, output);
+                                thumbnail = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+                                small.recycle();
+                                frame.recycle();
+                            }
+                        } catch (Exception ignored) {
+                        } finally {
+                            try { retriever.release(); } catch (Exception ignored) {}
+                        }
+                        item.put("thumbnail", thumbnail);
                         result.put(item);
                     }
                 }
@@ -208,7 +230,7 @@ public class MainActivity extends Activity {
         );
         values.put(
             MediaStore.MediaColumns.RELATIVE_PATH,
-            Environment.DIRECTORY_MOVIES + "/NEXA"
+            Environment.DIRECTORY_DOWNLOADS + "/NEXA"
         );
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 

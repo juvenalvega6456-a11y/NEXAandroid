@@ -112,7 +112,7 @@ footer {
     font-size: 12px;
     padding: 15px;
 }
-</style>
+.download-item{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;background:#111c2a;border-radius:10px}.download-thumb{width:100px;height:70px;object-fit:cover;border-radius:7px;flex-shrink:0}.download-name{min-width:0;overflow-wrap:anywhere;font-size:13px;color:#edf3fc}.download-player{width:100%;max-height:220px;border-radius:8px}</style>
 </head>
 <body>
 
@@ -387,15 +387,23 @@ function loadDownloads() {
 
             const player = document.createElement("video");
             player.controls = true;
-            player.preload = "metadata";
+            player.preload = "none";
             player.src = video.uri;
+            player.style.display = "none";
+            player.className = "download-player";
+            const thumb = document.createElement("img");
+            thumb.className = "download-thumb";
+            thumb.alt = "Miniatura";
+            if (video.thumbnail) thumb.src = "data:image/jpeg;base64," + video.thumbnail;
+            thumb.onclick = () => { thumb.style.display = "none"; player.style.display = "block"; player.play(); };
 
             const name = document.createElement("div");
             name.className = "download-name";
             name.textContent = video.name;
 
-            item.appendChild(player);
+            item.appendChild(thumb);
             item.appendChild(name);
+            item.appendChild(player);
             container.appendChild(item);
         });
     } catch (error) {

@@ -93,7 +93,7 @@ public class MainActivity extends Activity {
                     String referer = "https://www.tiktok.com/";
                     if ("instagram".equalsIgnoreCase(platform)) referer = "https://www.instagram.com/";
                     if ("facebook".equalsIgnoreCase(platform)) referer = "https://www.facebook.com/";
-                    request.addOption("--referer", referer);
+                    request.addOption("--add-header", "Referer: " + referer);
 
                     Future<YtDlpResponse> task = YtDlp.executeAsync(
                         request,

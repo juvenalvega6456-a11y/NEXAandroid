@@ -87,7 +87,13 @@ public class MainActivity extends Activity {
                         )
                         .addOption("-f", "best")
                         .addOption("--no-playlist")
-                        .addOption("--restrict-filenames");
+                        .addOption("--restrict-filenames")
+                        .addOption("--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36");
+
+                    String referer = "https://www.tiktok.com/";
+                    if ("instagram".equalsIgnoreCase(platform)) referer = "https://www.instagram.com/";
+                    if ("facebook".equalsIgnoreCase(platform)) referer = "https://www.facebook.com/";
+                    request.addOption("--referer", referer);
 
                     Future<YtDlpResponse> task = YtDlp.executeAsync(
                         request,

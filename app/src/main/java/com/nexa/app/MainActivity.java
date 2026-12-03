@@ -85,15 +85,10 @@ public class MainActivity extends Activity {
                         .setOutputTemplate(
                             new File(folder, "%(title).80s.%(ext)s").getAbsolutePath()
                         )
-                        .addOption("-f", "best")
+                        .addOption("-f", "bv*+ba/b")
+                        .addOption("--merge-output-format", "mp4")
                         .addOption("--no-playlist")
-                        .addOption("--restrict-filenames")
-                        .addOption("--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36");
-
-                    String referer = "https://www.tiktok.com/";
-                    if ("instagram".equalsIgnoreCase(platform)) referer = "https://www.instagram.com/";
-                    if ("facebook".equalsIgnoreCase(platform)) referer = "https://www.facebook.com/";
-                    request.addOption("--add-header", "Referer: " + referer);
+                        .addOption("--restrict-filenames");
 
                     Future<YtDlpResponse> task = YtDlp.executeAsync(
                         request,

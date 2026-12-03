@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXA</title>
+<style>
+:root {
+    color-scheme: dark;
+    font-family: inherit;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 22px 16px;
+    background: #101722;
+    color: #edf3fc;
+    font-family: inherit;
+}
+header {
+    text-align: center;
+    padding: 22px 0;
+}
+.logo {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+.logo span { color: #3988ff; }
+.subtitle {
+    color: #9baabd;
+    margin-top: 8px;
+    font-size: 14px;
+}
+main {
+    max-width: 520px;
+    margin: auto;
+}
+.card {
+    background: #1a2636;
+    border-radius: 15px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+.card h2 {
+    font-size: 18px;
+    margin: 0 0 14px;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 9px;
+    border: 1px solid #34445a;
+    background: #111c2a;
+    color: #fff;
+    font: inherit;
+    outline: none;
+}
+input:focus { border-color: #3988ff; }
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 9px;
+    background: #176be0;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+.progress-area {
+    display: none;
+    margin-top: 16px;
+}
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    color: #b9c8dc;
+    margin-bottom: 8px;
+}
+.progress-track {
+    width: 100%;
+    height: 9px;
+    background: #0d1520;
+    border-radius: 20px;
+    overflow: hidden;
+}
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #3988ff;
+    border-radius: 20px;
+    transition: width .3s ease;
+}
+.message {
+    margin-top: 9px;
+    font-size: 13px;
+    color: #aebed2;
+    overflow-wrap: anywhere;
+}
+footer {
+    text-align: center;
+    color: #718198;
+    font-size: 12px;
+    padding: 15px;
+}
+.download-item{display:flex;align-items:center;gap:12px;padding:10px;margin:8px 0;background:#111c2a;border-radius:10px}.download-thumb{width:100px;height:70px;object-fit:cover;border-radius:7px;flex-shrink:0}.download-name{min-width:0;overflow-wrap:anywhere;font-size:13px;color:#edf3fc}.download-player{width:100%;max-height:220px;border-radius:8px}</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">NE<span>XA</span></div>
+    <div class="subtitle">Descarga tus videos fácilmente</div>
+</header>
+
+<main>
+    <section class="card">
+        <h2>TikTok</h2>
+        <input id="tiktok" type="url" placeholder="Pega aquí el enlace de TikTok">
+        <button type="button" onclick="downloadVideo('tiktok', this)">Descargar video</button>
+        <div class="progress-area" id="progress-tiktok">
+            <div class="progress-info">
+                <span class="status">Preparando descarga...</span>
+                <strong class="percent">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <div class="message"></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Instagram</h2>
+        <input id="instagram" type="url" placeholder="Pega aquí el enlace de Instagram">
+        <button type="button" onclick="downloadVideo('instagram', this)">Descargar video</button>
+        <div class="progress-area" id="progress-instagram">
+            <div class="progress-info">
+                <span class="status">Preparando descarga...</span>
+                <strong class="percent">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <div class="message"></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Facebook</h2>
+        <input id="facebook" type="url" placeholder="Pega aquí el enlace de Facebook">
+        <button type="button" onclick="downloadVideo('facebook', this)">Descargar video</button>
+        <div class="progress-area" id="progress-facebook">
+            <div class="progress-info">
+                <span class="status">Preparando descarga...</span>
+                <strong class="percent">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <div class="message"></div>
+        </div>
+    </section>
+</main>
+
+<footer>NEXA · Descargas de video</footer>
+
+<script>
+const API = "http://127.0.0.1:8081";
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function showMessage(platform, text, type) {
+    const area = document.getElementById("progress-" + platform);
+    const message = area.querySelector(".message");
+
+    area.style.display = "block";
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+async function downloadVideo(platform, button) {
+    const input = document.getElementById(platform);
+    const area = document.getElementById("progress-" + platform);
+    const status = area.querySelector(".status");
+    const percent = area.querySelector(".percent");
+    const fill = area.querySelector(".progress-fill");
+    const message = area.querySelector(".message");
+    const url = input.value.trim();
+
+    if (!url) {
+        showMessage(platform, "Pega primero el enlace del video.", "error");
+        return;
+    }
+
+    if (!/^https?:\/\/\S+/i.test(url)) {
+        showMessage(platform, "El enlace no es válido.", "error");
+        return;
+    }
+
+    area.style.display = "block";
+    button.disabled = true;
+    status.textContent = "Iniciando descarga...";
+    percent.textContent = "0%";
+    fill.style.width = "0%";
+    message.textContent = "";
+
+    try {
+        const response = await fetch(API, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({url: url})
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.job_id) {
+            throw new Error(result.error || "No se pudo iniciar la descarga.");
+        }
+
+        let finished = false;
+
+        while (!finished) {
+            await wait(1000);
+
+            const check = await fetch(
+                API + "/?id=" + encodeURIComponent(result.job_id)
+            );
+
+            const job = await check.json();
+
+            if (!check.ok || job.error) {
+                throw new Error(job.error || "No se pudo consultar el progreso.");
+            }
+
+            const value = Math.max(0, Math.min(100, Number(job.percent) || 0));
+            percent.textContent = value.toFixed(1) + "%";
+            fill.style.width = value + "%";
+
+            if (job.status === "starting") {
+                status.textContent = "Preparando descarga...";
+            } else if (job.status === "downloading") {
+                status.textContent = "Descargando...";
+            } else if (job.status === "processing") {
+                status.textContent = "Procesando video...";
+            } else if (job.status === "completed") {
+                status.textContent = "Descarga completada";
+                percent.textContent = "100%";
+                fill.style.width = "100%";
+                message.textContent = "Video guardado en Descargas/NEXA.";
+                finished = true;
+            } else if (job.status === "error") {
+                throw new Error(job.error || "La descarga falló.");
+            }
+        }
+
+    } catch (error) {
+        status.textContent = "No se pudo completar";
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+</script>
+</body>
+</html>
+        <div class="progress-area" id="progress-facebook">
+            <div class="progress-info">
+                <span class="status">Preparando descarga...</span>
+                <strong class="percent">0%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <div class="message"></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Mis descargas</h2>
+        <div id="downloads"><p class="empty">Todavía no hay videos descargados.</p></div>
+        <button type="button" onclick="loadDownloads()">Actualizar lista</button>
+    </section>
+</main>
+
+<footer>NEXA · Descargas de video</footer>
+
+<script>
+const buttons = {};
+
+function showMessage(platform, text, type) {
+    const area = document.getElementById("progress-" + platform);
+    const message = area.querySelector(".message");
+    area.style.display = "block";
+    message.textContent = text;
+    message.className = "message " + type;
+}
+
+function downloadVideo(platform, button) {
+    const input = document.getElementById(platform);
+    const area = document.getElementById("progress-" + platform);
+    const status = area.querySelector(".status");
+    const percent = area.querySelector(".percent");
+    const fill = area.querySelector(".progress-fill");
+    const url = input.value.trim();
+
+    if (!url) {
+        showMessage(platform, "Pega primero el enlace del video.", "error");
+        return;
+    }
+
+    if (!/^https?:\/\/\S+/i.test(url)) {
+        showMessage(platform, "El enlace no es válido.", "error");
+        return;
+    }
+
+    if (!window.Nexa) {
+        showMessage(platform, "No se pudo conectar con Android.", "error");
+        return;
+    }
+
+    area.style.display = "block";
+    button.disabled = true;
+    buttons[platform] = button;
+    status.textContent = "Iniciando descarga...";
+    percent.textContent = "0%";
+    fill.style.width = "0%";
+    area.querySelector(".message").textContent = "";
+
+    try {
+        Nexa.downloadVideo(platform, url);
+    } catch (error) {
+        window.onNativeComplete(platform, false, error.message);
+    }
+}
+
+window.onNativeProgress = function(platform, value) {
+    const area = document.getElementById("progress-" + platform);
+    if (!area) return;
+
+    area.style.display = "block";
+    area.querySelector(".status").textContent = "Descargando...";
+    area.querySelector(".percent").textContent = value.toFixed(1) + "%";
+    area.querySelector(".progress-fill").style.width = value + "%";
+};
+
+window.onNativeComplete = function(platform, success, result) {
+    const area = document.getElementById("progress-" + platform);
+    const button = buttons[platform];
+
+    if (button) button.disabled = false;
+
+    if (success) {
+        area.querySelector(".status").textContent = "Descarga completada";
+        area.querySelector(".percent").textContent = "100%";
+        area.querySelector(".progress-fill").style.width = "100%";
+        showMessage(platform, "Video guardado en Movies/NEXA.", "success");
+        document.getElementById(platform).value = "";
+        loadDownloads();
+    } else {
+        area.querySelector(".status").textContent = "No se pudo completar";
+        showMessage(platform, result || "Error durante la descarga.", "error");
+    }
+};
+
+function loadDownloads() {
+    const container = document.getElementById("downloads");
+
+    try {
+        if (!window.Nexa) throw new Error("Android no está conectado.");
+
+        const videos = JSON.parse(Nexa.getDownloads());
+
+        if (!videos.length) {
+            container.innerHTML = '<p class="empty">Todavía no hay videos descargados.</p>';
+            return;
+        }
+
+        container.replaceChildren();
+
+        videos.forEach(video => {
+            const item = document.createElement("div");
+            item.className = "download-item";
+
+            const player = document.createElement("video");
+            player.controls = true;
+            player.preload = "none";
+            player.src = video.uri;
+            player.style.display = "none";
+            player.className = "download-player";
+            const thumb = document.createElement("img");
+            thumb.className = "download-thumb";
+            thumb.alt = "Miniatura";
+            if (video.thumbnail) thumb.src = "data:image/jpeg;base64," + video.thumbnail;
+            thumb.onclick = () => { thumb.style.display = "none"; player.style.display = "block"; player.play(); };
+
+            const name = document.createElement("div");
+            name.className = "download-name";
+            name.textContent = video.name;
+
+            item.appendChild(thumb);
+            item.appendChild(name);
+            item.appendChild(player);
+            container.appendChild(item);
+        });
+    } catch (error) {
+        container.textContent = "No se pudo cargar la lista de videos.";
+    }
+}
+
+window.addEventListener("load", loadDownloads);
+</script>
+</body>
+</html>

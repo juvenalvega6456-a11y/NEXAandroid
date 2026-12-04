@@ -191,7 +191,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </style>
 </head>
 <body>
-<div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto"><source src="intro.mp4" type="video/mp4"></video></div>
+<div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
 <video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
 <div class="video-tint" aria-hidden="true"></div>
 
@@ -269,37 +269,74 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 const buttons={};
 let introFinished=false;
+let introEnded=false;
+let backgroundStarted=false;
+let backgroundReady=false;
+
 const introElement=document.getElementById('nexaIntroVideo');
-if(introElement){
- introElement.addEventListener('ended',finishIntro);
- introElement.addEventListener('error',finishIntro);
-}
+const backgroundElement=document.getElementById('nexaBackground');
 
 function finishIntro(){
  if(introFinished)return;
  introFinished=true;
+ if(introElement)introElement.pause();
  const intro=document.getElementById('nexaIntro');
- const introVideo=document.getElementById('nexaIntroVideo');
- const background=document.getElementById('nexaBackground');
- if(introVideo)introVideo.pause();
- if(intro)intro.remove();
- if(!document.hidden && background)background.play().catch(()=>{});
+ if(intro){
+  intro.style.transition='opacity .25s ease';
+  intro.style.opacity='0';
+  setTimeout(()=>intro.remove(),260);
+ }
+}
+
+function startBackground(){
+ if(backgroundStarted || document.hidden || !backgroundElement)return;
+ backgroundStarted=true;
+ backgroundElement.play().then(()=>{
+  backgroundReady=true;
+  if(introEnded)finishIntro();
+ }).catch(()=>{
+  if(introEnded)finishIntro();
+ });
+}
+
+if(backgroundElement){
+ backgroundElement.addEventListener('playing',()=>{
+  backgroundReady=true;
+  if(introEnded)finishIntro();
+ });
+}
+
+if(introElement){
+ introElement.addEventListener('timeupdate',()=>{
+  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
+ });
+ introElement.addEventListener('ended',()=>{
+  introEnded=true;
+  startBackground();
+  if(backgroundReady)finishIntro();
+ });
+ introElement.addEventListener('error',()=>{
+  introEnded=true;
+  startBackground();
+ });
 }
 
 function pauseNexaMedia(){
- const introVideo=document.getElementById('nexaIntroVideo');
- const background=document.getElementById('nexaBackground');
- if(introVideo)introVideo.pause();
- if(background)background.pause();
+ if(introElement)introElement.pause();
+ if(backgroundElement)backgroundElement.pause();
 }
 
 function resumeNexaMedia(){
  if(document.hidden)return;
- const background=document.getElementById('nexaBackground');
- if(background)background.play().catch(()=>{});
- if(!introFinished){
-  const introVideo=document.getElementById('nexaIntroVideo');
-  if(introVideo)introVideo.play().catch(finishIntro);
+ if(introFinished || backgroundStarted){
+  if(backgroundElement)backgroundElement.play().catch(()=>{});
+ }
+ if(!introFinished && introElement){
+  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
+  introElement.play().catch(()=>{
+   introEnded=true;
+   startBackground();
+  });
  }
 }
 

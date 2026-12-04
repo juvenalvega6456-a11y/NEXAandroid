@@ -186,7 +186,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  display:flex;align-items:center;justify-content:center;
 }
 .intro-screen video{
- width:100%;height:100%;object-fit:cover;
+ width:100%;height:100%;object-fit:cover;object-position:center center;
 }
 </style>
 </head>
@@ -437,7 +437,8 @@ function loadDownloads(){
  });
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
-window.addEventListener('load',()=>{resumeNexaMedia();if(window.Nexa)loadDownloads()});
+resumeNexaMedia();
+window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
 </script>
 </body>
 </html>

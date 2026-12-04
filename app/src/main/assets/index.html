@@ -192,7 +192,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto"><source src="intro.mp4" type="video/mp4"></video></div>
-<video id="nexaBackground" class="video-background" muted loop playsinline preload="metadata" aria-hidden="true"><source src="fondo.mp4" type="video/mp4"></video>
+<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
 <div class="video-tint" aria-hidden="true"></div>
 
 <div class="app">
@@ -295,12 +295,11 @@ function pauseNexaMedia(){
 
 function resumeNexaMedia(){
  if(document.hidden)return;
+ const background=document.getElementById('nexaBackground');
+ if(background)background.play().catch(()=>{});
  if(!introFinished){
   const introVideo=document.getElementById('nexaIntroVideo');
   if(introVideo)introVideo.play().catch(finishIntro);
- }else{
-  const background=document.getElementById('nexaBackground');
-  if(background)background.play().catch(()=>{});
  }
 }
 

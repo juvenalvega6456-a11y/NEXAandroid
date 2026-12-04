@@ -188,7 +188,43 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .intro-screen video{
  width:100%;height:100%;object-fit:cover;object-position:center center;
 }
-</style>
+
+/* NEXA MUSIC */
+.music-head{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 15px}
+.music-head .page-title{margin:5px 0}
+.music-head .page-title span{color:var(--n)}
+.music-kicker{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:800}
+.music-library-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--n);background:var(--panel2);color:white;font-size:22px}
+.music-search{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid var(--n);border-radius:15px;background:#080e16;margin-bottom:16px;box-shadow:0 0 12px var(--glow)}
+.music-search span{font-size:23px;color:var(--n)}
+.music-search input{width:100%;background:none;border:0;outline:0;color:white;font:inherit;font-size:14px}
+.music-tabs{display:flex;gap:8px;margin:0 0 18px;overflow:auto}
+.music-tab{white-space:nowrap;padding:10px 15px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:#c5cfda;font:inherit;font-size:12px}
+.music-tab.active{background:var(--n);border-color:var(--n);color:#080b10;font-weight:800}
+.music-view{display:none}.music-view.active{display:block}
+.music-hero{position:relative;overflow:hidden;isolation:isolate;padding:23px 19px;border:1px solid var(--n);border-radius:22px;background:linear-gradient(125deg,#172b40,#090f19 75%);box-shadow:0 0 18px var(--glow),inset 0 0 25px var(--glow);min-height:190px}
+.music-hero-glow{position:absolute;z-index:-1;width:170px;height:170px;border-radius:50%;right:-35px;top:10px;background:var(--glow);filter:blur(55px);opacity:.55}
+.music-hero h2{font-size:29px;line-height:1.12;margin:12px 0 8px;letter-spacing:-.5px}
+.music-hero p{font-size:12px;color:#c1ccda;max-width:230px;line-height:1.5}
+.music-equalizer{display:flex;align-items:center;gap:4px;height:25px;margin-top:15px}
+.music-equalizer i{display:block;width:4px;border-radius:5px;background:var(--n);box-shadow:0 0 8px var(--glow)}
+.music-equalizer i:nth-child(1),.music-equalizer i:nth-child(7){height:9px}
+.music-equalizer i:nth-child(2),.music-equalizer i:nth-child(6){height:17px}
+.music-equalizer i:nth-child(3),.music-equalizer i:nth-child(5){height:22px}
+.music-equalizer i:nth-child(4){height:13px}
+.music-section-title{font-size:16px;margin:23px 2px 12px}
+.music-genres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.music-genres button{padding:13px 10px;text-align:left;border:1px solid var(--line);border-radius:13px;background:linear-gradient(120deg,var(--panel2),var(--panel));color:white;font:inherit;font-size:12px}
+.music-genres button.selected{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
+.music-empty{padding:22px 16px;text-align:center;border:1px dashed #526174;border-radius:16px;background:#0b121dcc}
+.music-empty>span{display:block;color:var(--n);font-size:28px;margin-bottom:7px}
+.music-empty strong{font-size:13px}
+.music-empty p{font-size:12px;line-height:1.5;color:#aebdcc;margin:7px 0 0}
+.music-empty.compact{padding:17px}
+.music-library-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.music-library-grid button{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);color:var(--n);font-size:23px}
+.music-library-grid strong{font-size:12px;color:white}
+\n</style>
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -237,7 +273,35 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="card"><h3>Mis descargas</h3><div id="downloadsList"><p class="empty">Cargando videos...</p></div><button class="action" onclick="loadDownloads()">Actualizar lista</button></div>
 </section>
 
-<section id="music" class="page"><h2 class="page-title">NEXA MUSIC ♫</h2><div class="card"><h3>Tu espacio musical</h3><p class="empty">Aquí construiremos el reproductor y la biblioteca musical independiente.</p></div></section>
+<section id="music" class="page">
+<div class="music-head"><div><span class="music-kicker">TU UNIVERSO SONORO</span><h2 class="page-title">NEXA <span>MUSIC</span> ♫</h2></div><button class="music-library-btn" onclick="musicView('biblioteca')">▤</button></div>
+<div class="music-search"><span>⌕</span><input id="musicSearch" placeholder="Canciones, artistas, álbumes..." onkeydown="if(event.key===&quot;Enter&quot;)searchAudius(this.value)"></div>
+<div class="music-tabs">
+<button class="music-tab active" onclick="musicView('inicio',this)">Inicio</button>
+<button class="music-tab" onclick="musicView('explorar',this)">Explorar</button>
+<button class="music-tab" onclick="musicView('biblioteca',this)">Mi biblioteca</button>
+</div>
+<div id="music-inicio" class="music-view active">
+<div class="music-hero"><div class="music-hero-glow"></div><div class="music-kicker">TU MÚSICA. TU MUNDO.</div><h2>Todo lo que<br>suena contigo.</h2><p>Descubre nuevos sonidos y vuelve a tus favoritos.</p><div class="music-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<h3 class="music-section-title">Explora tus géneros</h3>
+<div class="music-genres">
+<button onclick="musicGenre(this)">🎤 Urbano</button><button onclick="musicGenre(this)">🙌 Cristiana</button><button onclick="musicGenre(this)">🎸 Rock</button><button onclick="musicGenre(this)">💿 Pop</button><button onclick="musicGenre(this)">🌴 Tropical</button><button onclick="musicGenre(this)">🎹 Electrónica</button><button onclick="musicGenre(this)">🎻 Clásica</button><button onclick="musicGenre(this)">🌎 Del mundo</button>
+</div>
+<h3 class="music-section-title">Novedades y lanzamientos</h3>
+<div id="audiusTracks"><p class="empty">Cargando música...</p></div>
+<h3 class="music-section-title">Música cristiana</h3>
+<div class="music-empty compact"><span>♫</span><strong>Alabanza, adoración y gospel</strong><p>También tendrá su espacio en NEXA MUSIC.</p></div>
+</div>
+<div id="music-explorar" class="music-view">
+<h3 class="music-section-title">Explorar música</h3><div id="audiusSearchResults"><p class="empty">Busca canciones, artistas o álbumes.</p></div>
+<div class="music-genres"><button onclick="musicGenre(this)">🙌 Cristiana</button><button onclick="musicGenre(this)">🎤 Urbano</button><button onclick="musicGenre(this)">🎸 Rock</button><button onclick="musicGenre(this)">🎼 Instrumental</button><button onclick="musicGenre(this)">🌍 Internacional</button><button onclick="musicGenre(this)">🎧 Electrónica</button></div>
+</div>
+<div id="music-biblioteca" class="music-view">
+<h3 class="music-section-title">Mi biblioteca</h3>
+<div class="music-library-grid"><button>▣<strong>Mis álbumes</strong></button><button>♫<strong>Mis canciones</strong></button><button>♙<strong>Mis artistas</strong></button><button>☷<strong>Mis listas</strong></button></div>
+<div class="music-empty"><span>♫</span><strong>Tu música estará aquí</strong><p>Podrás guardar álbumes completos y canciones individuales para escucharlos sin conexión.</p></div>
+</div>
+</section>
 <section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
@@ -340,6 +404,7 @@ function resumeNexaMedia(){
  }
 }
 
+
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseNexaMedia();
  else resumeNexaMedia();
@@ -347,6 +412,94 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',pauseNexaMedia);
 window.addEventListener('pageshow',resumeNexaMedia);
 
+const AUDIUS_API='https://discoveryprovider.audius.co/v1';
+let audiusAudio=null;
+
+async function audiusRequest(path){
+ const r=await fetch(AUDIUS_API+path);
+ if(!r.ok)throw Error('Catálogo no disponible');
+ return r.json();
+}
+function renderAudiusTracks(tracks,targetId='audiusTracks'){
+ const box=document.getElementById(targetId);
+ if(!box)return;
+ if(!tracks||!tracks.length){
+  box.innerHTML='<p class="empty">No encontramos canciones.</p>';
+  return;
+ }
+ box.replaceChildren();
+ tracks.forEach(track=>{
+  const item=document.createElement('div');
+  item.className='download-item';
+  const img=document.createElement('img');
+  img.className='download-thumb';
+  img.src=track.artwork?.['150x150']||'';
+  img.alt='Portada';
+  const name=document.createElement('div');
+  name.className='download-name';
+  name.textContent=track.title+' — '+(track.user?.name||'Artista');
+  const play=document.createElement('button');
+  play.className='action';
+  play.textContent='▶ Reproducir';
+  play.onclick=()=>playAudiusTrack(track,play);
+  item.append(img,name,play);
+  box.appendChild(item);
+ });
+}
+async function loadAudiusTrending(){
+ const box=document.getElementById('audiusTracks');
+ if(!box)return;
+ box.innerHTML='<p class="empty">Buscando canciones...</p>';
+ try{
+  const r=await audiusRequest('/tracks/trending?limit=15&time=week');
+  renderAudiusTracks(r.data);
+ }catch(e){
+  box.innerHTML='<p class="empty">No se pudo conectar. Intenta de nuevo.</p>';
+ }
+}
+async function searchAudius(query){
+ if(!query.trim())return loadAudiusTrending();
+ musicView('explorar');
+ const box=document.getElementById('audiusSearchResults');
+ if(!box)return;
+ box.innerHTML='<p class="empty">Buscando...</p>';
+ try{
+  const r=await audiusRequest('/tracks/search?query='+encodeURIComponent(query)+'&limit=20');
+  renderAudiusTracks(r.data,'audiusSearchResults');
+ }catch(e){
+  box.innerHTML='<p class="empty">Error al buscar.</p>';
+ }
+}
+async function playAudiusTrack(track,button){
+ try{
+  if(audiusAudio){audiusAudio.pause();audiusAudio=null;}
+  audiusAudio=new Audio(AUDIUS_API+'/tracks/'+encodeURIComponent(track.id)+'/stream');
+  button.textContent='Cargando...';
+  await audiusAudio.play();
+  button.textContent='Ⅱ Reproduciendo';
+  audiusAudio.onended=()=>button.textContent='▶ Reproducir';
+ }catch(e){
+  button.textContent='No se pudo reproducir';
+ }
+}
+function musicView(view,button){
+ document.querySelectorAll('.music-view').forEach(v=>v.classList.remove('active'));
+ const target=document.getElementById('music-'+view);
+ if(target)target.classList.add('active');
+ document.querySelectorAll('.music-tab').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ else document.querySelectorAll('.music-tab').forEach(b=>{
+  if(b.textContent.trim()===(view==='inicio'?'Inicio':view==='explorar'?'Explorar':'Mi biblioteca'))b.classList.add('active');
+ });
+}
+function musicGenre(button){
+ document.querySelectorAll('.music-genres button').forEach(b=>b.classList.remove('selected'));
+ button.classList.add('selected');
+}
+function musicSearchChanged(value){
+ if(value.trim())musicView('explorar');
+}
+resumeNexaMedia();
 function openTab(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
@@ -438,7 +591,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
+window.addEventListener('load',()=>{loadAudiusTrending();if(window.Nexa)loadDownloads()});
 </script>
 </body>
 </html>

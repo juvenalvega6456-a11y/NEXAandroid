@@ -224,6 +224,68 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .music-library-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .music-library-grid button{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);color:var(--n);font-size:23px}
 .music-library-grid strong{font-size:12px;color:white}
+
+/* NEXA MUSIC MINI PLAYER */
+.music-mini-player{
+ display:none;position:fixed;z-index:12;left:12px;right:12px;bottom:78px;
+ align-items:center;gap:11px;padding:10px;
+ border:1px solid var(--n);border-radius:16px;
+ background:var(--panel2);box-shadow:0 0 16px var(--glow);
+}
+.music-mini-player.visible{display:flex}
+.music-mini-player img{
+ width:47px;height:47px;object-fit:cover;border-radius:10px;background:var(--panel);
+}
+.music-mini-info{min-width:0;flex:1}
+.music-mini-info strong,.music-mini-info span{
+ display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.music-mini-info strong{font-size:12px;color:white}
+.music-mini-info span{font-size:10px;color:#aebdcc;margin-top:4px}
+.music-mini-controls{display:flex;align-items:center;gap:9px}
+.music-mini-controls button{
+ border:0;background:none;color:white;font-size:20px;padding:5px;
+}
+.music-mini-controls .music-mini-toggle{
+ width:36px;height:36px;border-radius:50%;background:var(--n);color:#080b10;
+}
+.music-mini-progress{
+ position:absolute;left:10px;right:10px;bottom:0;height:2px;
+ background:var(--line);border-radius:4px;overflow:hidden;
+}
+.music-mini-progress i{display:block;width:0;height:100%;background:var(--n)}
+
+
+/* NEXA MUSIC FULL PLAYER */
+.music-full-player{
+ display:none;position:fixed;inset:0;z-index:30;
+ padding:24px 22px 35px;background:var(--panel);
+ color:var(--n);overflow-y:auto;
+ flex-direction:column;justify-content:space-between;
+}
+.music-full-player.visible{display:flex}
+.music-full-top{display:flex;align-items:center;justify-content:space-between}
+.music-full-top button,.music-full-controls button{
+ border:0;background:none;color:var(--n);font-size:25px;padding:9px;
+}
+.music-full-heading{text-align:center;font-size:12px;letter-spacing:2px}
+.music-full-art{
+ display:block;width:min(78vw,360px);aspect-ratio:1;
+ object-fit:cover;border-radius:20px;margin:22px auto;
+ background:var(--panel2);box-shadow:0 12px 35px var(--glow);
+}
+.music-full-info{margin-top:12px}
+.music-full-info strong,.music-full-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-full-info strong{font-size:21px}
+.music-full-info span{font-size:14px;opacity:.7;margin-top:6px}
+.music-full-seek{width:100%;accent-color:var(--n);margin:20px 0 5px}
+.music-full-times{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
+.music-full-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0}
+.music-full-controls .main-play{
+ width:66px;height:66px;border-radius:50%;background:var(--n);
+ color:var(--panel);font-size:27px;
+}
+
 \n</style>
 </head>
 <body>
@@ -301,6 +363,33 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="music-library-grid"><button>▣<strong>Mis álbumes</strong></button><button>♫<strong>Mis canciones</strong></button><button>♙<strong>Mis artistas</strong></button><button>☷<strong>Mis listas</strong></button></div>
 <div class="music-empty"><span>♫</span><strong>Tu música estará aquí</strong><p>Podrás guardar álbumes completos y canciones individuales para escucharlos sin conexión.</p></div>
 </div>
+
+<div class="music-full-player" id="musicFullPlayer">
+ <div class="music-full-top">
+  <button type="button" onclick="closeMusicPlayer()">⌄</button>
+  <div class="music-full-heading">REPRODUCIENDO EN NEXA MUSIC</div>
+  <span>♫</span>
+ </div>
+ <div>
+  <img class="music-full-art" id="musicFullArt" src="" alt="Portada del álbum">
+  <div class="music-full-info">
+   <strong id="musicFullTitle">Sin reproducción</strong>
+   <span id="musicFullArtist">Elige una canción</span>
+  </div>
+  <input class="music-full-seek" id="musicFullSeek" type="range" min="0" max="100" value="0" onchange="seekMusic(this.value)">
+  <div class="music-full-times">
+   <span id="musicCurrentTime">0:00</span>
+   <span id="musicDuration">0:00</span>
+  </div>
+  <div class="music-full-controls">
+   <button type="button" onclick="previousMusicTrack()">⏮</button>
+   <button type="button" class="main-play" id="musicFullToggle" onclick="toggleMusicPlayback()">▶</button>
+   <button type="button" onclick="nextMusicTrack()">⏭</button>
+  </div>
+ </div>
+ <div class="music-full-heading">NEXA · TU MÚSICA, TU MUNDO</div>
+</div>
+
 </section>
 <section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
@@ -319,6 +408,20 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </div></div>
 <div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
 </section>
+</div>
+
+<div class="music-mini-player" id="musicMiniPlayer" onclick="openMusicPlayer()">
+<img id="musicMiniArt" src="" alt="Portada">
+<div class="music-mini-info">
+<strong id="musicMiniTitle">Sin reproducción</strong>
+<span id="musicMiniArtist">NEXA MUSIC</span>
+</div>
+<div class="music-mini-controls">
+<button type="button" onclick="event.stopPropagation();previousMusicTrack()">⏮</button>
+<button type="button" class="music-mini-toggle" id="musicMiniToggle" onclick="event.stopPropagation();toggleMusicPlayback()">▶</button>
+<button type="button" onclick="event.stopPropagation();nextMusicTrack()">⏭</button>
+</div>
+<div class="music-mini-progress"><i id="musicMiniProgress"></i></div>
 </div>
 
 <nav class="bottom">
@@ -416,7 +519,7 @@ const AUDIUS_API='https://discoveryprovider.audius.co/v1';
 let audiusAudio=null;
 
 async function audiusRequest(path){
- const r=await fetch(AUDIUS_API+path);
+ const r=await fetch(AUDIUS_API+path+(path.includes('?')?'&':'?')+'app_name=NEXA');
  if(!r.ok)throw Error('Catálogo no disponible');
  return r.json();
 }
@@ -428,7 +531,7 @@ function renderAudiusTracks(tracks,targetId='audiusTracks'){
   return;
  }
  box.replaceChildren();
- tracks.forEach(track=>{
+ tracks.forEach((track,index)=>{
   const item=document.createElement('div');
   item.className='download-item';
   const img=document.createElement('img');
@@ -441,7 +544,11 @@ function renderAudiusTracks(tracks,targetId='audiusTracks'){
   const play=document.createElement('button');
   play.className='action';
   play.textContent='▶ Reproducir';
-  play.onclick=()=>playAudiusTrack(track,play);
+  play.onclick=()=>{
+   window.musicQueue=tracks;
+   window.musicQueueIndex=index;
+   playAudiusTrack(track,play);
+  };
   item.append(img,name,play);
   box.appendChild(item);
  });
@@ -470,18 +577,150 @@ async function searchAudius(query){
   box.innerHTML='<p class="empty">Error al buscar.</p>';
  }
 }
+function updateMusicMiniPlayer(track){
+ const player=document.getElementById('musicMiniPlayer');
+ if(!player||!track)return;
+ document.getElementById('musicMiniTitle').textContent=track.title||'Sin título';
+ document.getElementById('musicMiniArtist').textContent=track.user?.name||'Artista';
+ document.getElementById('musicMiniArt').src=
+  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
+ document.getElementById('musicMiniToggle').textContent='Ⅱ';
+ document.getElementById('musicFullTitle').textContent=track.title||'Sin título';
+ document.getElementById('musicFullArtist').textContent=track.user?.name||'Artista';
+ document.getElementById('musicFullArt').src=
+  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
+ document.getElementById('musicFullToggle').textContent='Ⅱ';
+ player.classList.add('visible');
+}
+
 async function playAudiusTrack(track,button){
  try{
-  if(audiusAudio){audiusAudio.pause();audiusAudio=null;}
-  audiusAudio=new Audio(AUDIUS_API+'/tracks/'+encodeURIComponent(track.id)+'/stream');
+  document.querySelectorAll('.music-play-status').forEach(el=>el.textContent='');
   button.textContent='Cargando...';
-  await audiusAudio.play();
-  button.textContent='Ⅱ Reproduciendo';
-  audiusAudio.onended=()=>button.textContent='▶ Reproducir';
+
+  if(!window.nexaMusicReady){
+   window.pendingNexaMusic={track,button};
+   button.textContent='Conectando reproductor...';
+   return;
+  }
+
+  if(!window.Nexa || !window.Nexa.setMusicQueue){
+   throw Error('Cola nativa no disponible');
+  }
+
+  const queue=window.musicQueue&&window.musicQueue.length
+   ?window.musicQueue:[track];
+
+  const tracks=queue.map(item=>({
+   url:AUDIUS_API+'/tracks/'+encodeURIComponent(item.id)+'/stream?app_name=NEXA',
+   title:item.title||'Sin título',
+   artist:item.user?.name||'Artista',
+   artwork:item.artwork?.['480x480']||item.artwork?.['150x150']||''
+  }));
+
+  let index=queue.indexOf(track);
+  if(index<0)index=0;
+
+  window.Nexa.setMusicQueue(JSON.stringify(tracks),index);
+
+  button.textContent='Ⅱ Enviado al reproductor';
+  window.currentNexaTrack=track;
+  updateMusicMiniPlayer(track);
  }catch(e){
   button.textContent='No se pudo reproducir';
+  console.error('NEXA MUSIC:',e);
  }
 }
+window.onNativeMusicError=function(message){
+ alert(message||'No se pudo iniciar la música.');
+};
+
+window.nexaMusicReady=false;
+window.onNativeMusicReady=function(){
+ window.nexaMusicReady=true;
+ const pending=window.pendingNexaMusic;
+ if(pending){
+  window.pendingNexaMusic=null;
+  playAudiusTrack(pending.track,pending.button);
+ }
+};
+
+
+function formatMusicTime(ms){
+ const seconds=Math.max(0,Math.floor(ms/1000));
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function seekMusic(value){
+ if(!window.Nexa||!window.Nexa.seekMusic)return;
+ const duration=window.musicDuration||0;
+ window.Nexa.seekMusic(duration*Number(value)/100);
+}
+function refreshMusicProgress(){
+ if(!window.Nexa||!window.Nexa.getMusicState)return;
+ try{
+  const state=JSON.parse(window.Nexa.getMusicState());
+  const duration=Number(state.duration)||0;
+  const position=Number(state.position)||0;
+  window.musicDuration=duration;
+  const percent=duration>0?Math.min(100,position/duration*100):0;
+  const mini=document.getElementById('musicMiniProgress');
+  const seek=document.getElementById('musicFullSeek');
+  if(mini)mini.style.width=percent+'%';
+  if(seek)seek.value=percent;
+  const current=document.getElementById('musicCurrentTime');
+  const total=document.getElementById('musicDuration');
+  if(current)current.textContent=formatMusicTime(position);
+  if(total)total.textContent=formatMusicTime(duration);
+  const symbol=state.playing?'Ⅱ':'▶';
+  const miniButton=document.getElementById('musicMiniToggle');
+  const fullButton=document.getElementById('musicFullToggle');
+  if(miniButton&&window.currentNexaTrack)miniButton.textContent=symbol;
+  if(fullButton&&window.currentNexaTrack)fullButton.textContent=symbol;
+ }catch(error){}
+}
+setInterval(refreshMusicProgress,1000);
+
+function toggleMusicPlayback(){
+ const button=document.getElementById('musicMiniToggle');
+ if(!window.Nexa)return;
+ if(button&&button.textContent.trim()==='Ⅱ'){
+  window.Nexa.pauseMusic();
+  button.textContent='▶';
+ }else{
+  window.Nexa.resumeMusic();
+  if(button)button.textContent='Ⅱ';
+ }
+}
+function playMusicQueueItem(index){
+ const queue=window.musicQueue||[];
+ if(!queue.length)return;
+ index=(index+queue.length)%queue.length;
+ window.musicQueueIndex=index;
+ const track=queue[index];
+ const button=document.querySelector('.music-play-status');
+ playAudiusTrack(track,button||{textContent:''});
+}
+function nextMusicTrack(){
+ if(window.musicQueue&&window.musicQueue.length){
+  playMusicQueueItem((window.musicQueueIndex||0)+1);
+ }else if(window.Nexa&&window.Nexa.nextMusic){
+  window.Nexa.nextMusic();
+ }
+}
+function previousMusicTrack(){
+ if(window.musicQueue&&window.musicQueue.length){
+  playMusicQueueItem((window.musicQueueIndex||0)-1);
+ }else if(window.Nexa&&window.Nexa.previousMusic){
+  window.Nexa.previousMusic();
+ }
+}
+function openMusicPlayer(){
+ document.getElementById('musicFullPlayer').classList.add('visible');
+}
+function closeMusicPlayer(){
+ document.getElementById('musicFullPlayer').classList.remove('visible');
+}
+
 function musicView(view,button){
  document.querySelectorAll('.music-view').forEach(v=>v.classList.remove('active'));
  const target=document.getElementById('music-'+view);

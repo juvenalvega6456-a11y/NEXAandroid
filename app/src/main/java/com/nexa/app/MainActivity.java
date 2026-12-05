@@ -2,6 +2,7 @@ package com.nexa.app;
 
 import android.app.Activity;
 import android.content.ComponentName;
+import android.content.Intent;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 import androidx.media3.session.MediaController;
@@ -13,8 +14,10 @@ import android.media.MediaMetadataRetriever;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Environment;
 import android.webkit.WebView;
+import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
 import android.webkit.JavascriptInterface;
@@ -57,6 +60,10 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(web, true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
 
@@ -183,6 +190,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+    public void startLyraBackground() {
+        Intent intent = new Intent(MainActivity.this, LyraKeepAliveService.class);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
+        else startService(intent);
+    }
+
+    @JavascriptInterface
         public void playMusic(String streamUrl, String title, String artist, String artwork) {
             runOnUiThread(() -> {
                 if (musicController == null) {

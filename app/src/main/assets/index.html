@@ -692,6 +692,7 @@ function musicSearchChanged(value){
 }
 resumeNexaMedia();
 function openTab(id){
+ if(id==='music'&&window.Nexa)window.Nexa.startLyraBackground();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));

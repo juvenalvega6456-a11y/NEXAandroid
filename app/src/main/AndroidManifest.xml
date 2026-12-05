@@ -35,5 +35,11 @@
 
         </service>
 
+
+        <service
+            android:name=".LyraKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
     </application>
 </manifest>

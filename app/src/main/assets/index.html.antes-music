@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>NEXA</title>
+<style>
+
+:root{
+ --n:#ff2424;
+ --glow:rgba(255,36,36,.55);
+ --bg:#030507;
+ --panel:#0b1119;
+ --panel2:#101a26;
+ --line:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;padding:10px 12px 90px;
+ background:
+ radial-gradient(ellipse at 50% 0%,var(--glow),transparent 35%),
+ radial-gradient(ellipse at 0% 45%,rgba(20,75,130,.13),transparent 35%),
+ var(--bg);
+ color:#f5f8ff;font-family:inherit;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(circle at 85% 75%,var(--glow),transparent 27%);
+ opacity:.18;animation:ambient 8s ease-in-out infinite alternate;
+}
+@keyframes ambient{from{opacity:.08;transform:scale(.9)}to{opacity:.25;transform:scale(1.12)}}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 7px var(--n))}50%{filter:drop-shadow(0 0 19px var(--n))}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.app{max-width:520px;margin:auto}
+header{text-align:center;position:relative;padding:12px 10px 17px}
+.crown{font-size:37px;color:var(--n);filter:drop-shadow(0 0 12px var(--n));animation:pulse 3s infinite}
+.logo{
+ font-size:42px;font-weight:900;letter-spacing:3px;
+ text-shadow:0 0 9px var(--glow),0 0 25px var(--glow);
+}
+.logo span{color:var(--n);text-shadow:0 0 12px var(--n),0 0 30px var(--glow)}
+.subtitle{font-size:14px;color:#c6d0dc;letter-spacing:1px}
+.settings{
+ position:absolute;right:5px;top:8px;background:#101923aa;
+ border:1px solid var(--line);border-radius:50%;width:42px;height:42px;
+ font-size:24px;color:white;box-shadow:0 0 15px var(--glow);
+}
+.search{
+ display:flex;gap:12px;align-items:center;border:1px solid var(--n);
+ border-radius:30px;padding:14px 17px;margin:9px 0 20px;
+ background:linear-gradient(110deg,#101923dd,#05090ddd);
+ box-shadow:0 0 12px var(--glow),inset 0 0 15px rgba(255,255,255,.035);
+ transition:.3s;
+}
+.search:focus-within{box-shadow:0 0 18px var(--n),0 0 38px var(--glow);transform:scale(1.01)}
+.search input{background:none;border:0;outline:0;color:white;width:100%;font:inherit;font-size:15px}
+.hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;align-items:center;gap:15px;padding:19px 15px;
+ border:1px solid var(--n);border-radius:22px;
+ background:linear-gradient(120deg,#101e2b,#0a1019 65%,#11121a);
+ box-shadow:0 0 13px var(--glow),0 0 35px rgba(0,0,0,.5),inset 0 0 25px var(--glow);
+ margin-bottom:17px;
+}
+.hero:before{
+ content:"";position:absolute;inset:-80%;z-index:-1;
+ background:conic-gradient(from 0deg,transparent,var(--glow),transparent 30%);
+ animation:spin 12s linear infinite;opacity:.35;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.planet{font-size:76px;filter:drop-shadow(0 0 12px var(--n)) drop-shadow(0 0 25px var(--glow));animation:float 5s ease-in-out infinite}
+.hero h2{font-size:19px;margin:0}
+.hero h2 span{display:block;color:var(--n);font-size:27px;text-shadow:0 0 15px var(--glow)}
+.hero p{font-size:12px;color:#c1cbd6;margin:7px 0}
+.hero button{border:1px solid var(--n);border-radius:50%;width:39px;height:39px;background:#101923;color:var(--n);font-size:19px;box-shadow:0 0 13px var(--glow)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.module{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:132px;border:1px solid var(--n);border-radius:20px;
+ background:linear-gradient(145deg,#14202c,#090e16 75%);
+ box-shadow:0 0 10px var(--glow),inset 0 0 22px rgba(255,255,255,.035);
+ color:white;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:6px;transition:transform .25s,box-shadow .3s;
+}
+.module:before{
+ content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;
+ background:linear-gradient(120deg,transparent 20%,var(--glow),transparent 75%);
+ background-size:200% 100%;opacity:.3;animation:shine 5s linear infinite;
+}
+.module:after{
+ content:"";position:absolute;width:100px;height:100px;border-radius:50%;
+ background:var(--glow);filter:blur(40px);opacity:.2;top:-55px;right:-35px;
+}
+.module:active{transform:scale(.96);box-shadow:0 0 24px var(--n),inset 0 0 20px var(--glow)}
+.module .ico{font-size:36px;text-shadow:0 0 14px var(--n)}
+.module strong{font-size:15px;letter-spacing:.5px}
+.module small{font-size:12px;color:#c4ceda}
+.music,.ai,.discover{border-color:var(--n);box-shadow:0 0 12px var(--glow),inset 0 0 22px var(--glow)}
+.smart{
+ position:relative;overflow:hidden;margin-top:15px;width:100%;
+ border:1px solid var(--n);border-radius:18px;
+ background:linear-gradient(110deg,#101d20,#0b1119);
+ box-shadow:0 0 13px var(--glow),inset 0 0 20px var(--glow);
+ padding:15px;display:flex;align-items:center;gap:13px;text-align:left;color:white;
+}
+.smart:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,var(--glow),transparent);opacity:.13;transform:translateX(-100%);animation:smartshine 6s infinite}
+@keyframes smartshine{50%,100%{transform:translateX(100%)}}
+.star{font-size:32px;color:#ffda24;text-shadow:0 0 15px #ffda24}
+.smart small{display:block;color:#c2cbd5;font-size:12px;margin-top:3px}
+.arrow{margin-left:auto;font-size:27px}
+.page{display:none;padding:8px 0;animation:pagein .35s ease}
+.page.active{display:block}
+@keyframes pagein{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:23px;text-shadow:0 0 12px var(--glow);letter-spacing:.5px}
+.card{
+ background:linear-gradient(145deg,#121d29,#080d14);
+ border:1px solid var(--n);border-radius:18px;padding:15px;
+ margin-bottom:14px;box-shadow:0 0 12px var(--glow),inset 0 0 20px rgba(255,255,255,.025);
+}
+.card h3{margin:0 0 12px;font-size:18px}
+.card input[type=url]{
+ width:100%;padding:14px;border:1px solid #344657;border-radius:11px;
+ background:#080e16;color:white;outline:none;font:inherit;
+}
+.card input:focus{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
+.action{
+ width:100%;padding:13px;margin-top:11px;border:1px solid var(--n);
+ border-radius:11px;background:linear-gradient(110deg,#142b35,#101923);
+ color:white;font-weight:bold;box-shadow:0 0 12px var(--glow);
+ transition:.2s;
+}
+.action:active{transform:scale(.97);box-shadow:0 0 22px var(--n)}
+.action:disabled{opacity:.5}
+.progress-area{display:none;margin-top:13px}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;color:#d5deea}
+.progress-track{height:10px;border-radius:20px;background:#202a35;overflow:hidden;box-shadow:inset 0 1px 4px #000}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--n),#fff,var(--n));background-size:200% 100%;box-shadow:0 0 12px var(--n);transition:width .3s}
+.message{font-size:12px;margin-top:8px;overflow-wrap:anywhere}
+.success{color:#47ed91}.error{color:#ff7474}
+.download-item{padding:11px;background:#101a25;border:1px solid var(--line);border-radius:13px;margin:10px 0;overflow:hidden}
+.download-thumb{width:100px;height:70px;object-fit:cover;border-radius:9px;float:left;margin-right:10px}
+.download-name{font-size:13px;overflow-wrap:anywhere;padding:8px}
+.download-player{width:100%;max-height:220px;border-radius:10px}
+.empty{color:#aebdcc;font-size:13px;line-height:1.6}
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.color-option{background:#101923;border:1px solid #34404d;border-radius:13px;padding:10px 3px;font-size:11px;color:white}
+.color-option:active{transform:scale(.95)}
+.dot{width:27px;height:27px;border-radius:50%;margin:0 auto 7px}
+.bottom{
+ position:fixed;z-index:10;bottom:0;left:0;right:0;
+ background:rgba(5,8,12,.94);backdrop-filter:blur(18px);
+ border-top:1px solid var(--n);box-shadow:0 0 17px var(--glow);
+ display:flex;justify-content:space-around;padding:10px 2px max(10px,env(safe-area-inset-bottom));
+ max-width:520px;margin:auto;
+}
+.nav{border:0;background:none;color:#aeb9c6;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.2s}
+.nav span{font-size:23px}
+.nav.active{color:var(--n);text-shadow:0 0 10px var(--n);transform:translateY(-3px)}
+.credit{text-align:center;color:#aeb8c3;font-size:12px;padding:17px}
+@media(hover:hover){.module:hover{transform:translateY(-4px);box-shadow:0 0 22px var(--n),inset 0 0 25px var(--glow)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+
+
+
+
+.video-background{
+ position:fixed;inset:0;width:100%;height:100%;
+ object-fit:cover;z-index:0;pointer-events:none;
+ opacity:1;filter:none;
+ transition:filter .5s ease;
+}
+.video-background:focus{outline:none}
+.app{position:relative;z-index:1}
+.bottom{z-index:10}
+.video-tint{
+ position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:var(--video-tint,var(--n));mix-blend-mode:color;opacity:0;
+}
+
+
+.intro-screen{
+ position:fixed;inset:0;z-index:20;background:#000;
+ display:flex;align-items:center;justify-content:center;
+}
+.intro-screen video{
+ width:100%;height:100%;object-fit:cover;object-position:center center;
+}
+</style>
+</head>
+<body>
+<div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
+<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
+<div class="video-tint" aria-hidden="true"></div>
+
+<div class="app">
+<header>
+<button class="settings" onclick="openTab('more')">⚙</button>
+<div class="crown">♛</div>
+<div class="logo">NE<span>XA</span></div>
+<div class="subtitle">Todo en una sola app</div>
+</header>
+
+<div class="search">⌕ <input placeholder="Buscar en NEXA..." oninput="searchModules(this.value)"></div>
+
+<section id="home" class="page active">
+<div class="hero">
+<div class="planet">🌍</div>
+<div><h2>Bienvenido a <span>NEXA</span></h2><p>Explora · Disfruta · Descubre</p><button onclick="openTab('discover')">➜</button></div>
+</div>
+<div class="grid" id="moduleGrid">
+<button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
+<button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Tu música favorita</small></button>
+<button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
+<button class="module discover" data-search="discover descubrir documentales" onclick="openTab('discover')"><span class="ico">◉</span><strong>DISCOVER</strong><small>Descubre el mundo</small></button>
+</div>
+<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA SMART</strong><small>Recomendaciones inteligentes</small></span><span class="arrow">›</span></button>
+<div class="credit">Creado por Juvenal Vega</div>
+</section>
+
+<section id="downloads" class="page">
+<h2 class="page-title">NEXA DOWNLOADER</h2>
+<div class="card"><h3>TikTok</h3>
+<input id="tiktok" type="url" placeholder="Pega aquí el enlace de TikTok">
+<button class="action" onclick="downloadVideo('tiktok',this)">Descargar video</button>
+<div class="progress-area" id="progress-tiktok"><div class="progress-info"><span class="status">Preparando descarga...</span><strong class="percent">0%</strong></div><div class="progress-track"><div class="progress-fill"></div></div><div class="message"></div></div></div>
+<div class="card"><h3>Instagram</h3>
+<input id="instagram" type="url" placeholder="Pega aquí el enlace de Instagram">
+<button class="action" onclick="downloadVideo('instagram',this)">Descargar video</button>
+<div class="progress-area" id="progress-instagram"><div class="progress-info"><span class="status">Preparando descarga...</span><strong class="percent">0%</strong></div><div class="progress-track"><div class="progress-fill"></div></div><div class="message"></div></div></div>
+<div class="card"><h3>Facebook</h3>
+<input id="facebook" type="url" placeholder="Pega aquí el enlace de Facebook">
+<button class="action" onclick="downloadVideo('facebook',this)">Descargar video</button>
+<div class="progress-area" id="progress-facebook"><div class="progress-info"><span class="status">Preparando descarga...</span><strong class="percent">0%</strong></div><div class="progress-track"><div class="progress-fill"></div></div><div class="message"></div></div></div>
+<div class="card"><h3>Mis descargas</h3><div id="downloadsList"><p class="empty">Cargando videos...</p></div><button class="action" onclick="loadDownloads()">Actualizar lista</button></div>
+</section>
+
+<section id="music" class="page"><h2 class="page-title">NEXA MUSIC ♫</h2><div class="card"><h3>Tu espacio musical</h3><p class="empty">Aquí construiremos el reproductor y la biblioteca musical independiente.</p></div></section>
+<section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
+<section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
+<section id="more" class="page">
+<h2 class="page-title">NEXA · Personalización</h2>
+<div class="card"><h3>Elige tu color neón</h3><p class="empty">El color seleccionado cambia los bordes, luces, botones y detalles.</p>
+<div class="colors">
+<button class="color-option" onclick="setTheme('#00f06a')"><div class="dot" style="background:#00f06a;box-shadow:0 0 13px #00f06a"></div>Verde</button>
+<button class="color-option" onclick="setTheme('#078bff')"><div class="dot" style="background:#078bff;box-shadow:0 0 13px #078bff"></div>Azul</button>
+<button class="color-option" onclick="setTheme('#a52cff')"><div class="dot" style="background:#a52cff;box-shadow:0 0 13px #a52cff"></div>Morado</button>
+<button class="color-option" onclick="setTheme('#ff27a8')"><div class="dot" style="background:#ff27a8;box-shadow:0 0 13px #ff27a8"></div>Rosa</button>
+<button class="color-option" onclick="setTheme('#ff2424')"><div class="dot" style="background:#ff2424;box-shadow:0 0 13px #ff2424"></div>Rojo</button>
+<button class="color-option" onclick="setTheme('#ffc928')"><div class="dot" style="background:#ffc928;box-shadow:0 0 13px #ffc928"></div>Dorado</button>
+<button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
+<button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
+</div></div>
+<div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
+</section>
+</div>
+
+<nav class="bottom">
+<button class="nav active" data-tab="home" onclick="openTab('home')"><span>⌂</span>Inicio</button>
+<button class="nav" data-tab="music" onclick="openTab('music')"><span>♫</span>Música</button>
+<button class="nav" data-tab="ai" onclick="openTab('ai')"><span>✧</span>IA</button>
+<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>◉</span>Discover</button>
+<button class="nav" data-tab="more" onclick="openTab('more')"><span>☰</span>Más</button>
+</nav>
+
+<script>
+
+const buttons={};
+let introFinished=false;
+let introEnded=false;
+let backgroundStarted=false;
+let backgroundReady=false;
+
+const introElement=document.getElementById('nexaIntroVideo');
+const backgroundElement=document.getElementById('nexaBackground');
+
+function finishIntro(){
+ if(introFinished)return;
+ introFinished=true;
+ if(introElement)introElement.pause();
+ const intro=document.getElementById('nexaIntro');
+ if(intro){
+  intro.style.transition='opacity .25s ease';
+  intro.style.opacity='0';
+  setTimeout(()=>intro.remove(),260);
+ }
+}
+
+function startBackground(){
+ if(backgroundStarted || document.hidden || !backgroundElement)return;
+ backgroundStarted=true;
+ backgroundElement.play().then(()=>{
+  backgroundReady=true;
+  if(introEnded)finishIntro();
+ }).catch(()=>{
+  if(introEnded)finishIntro();
+ });
+}
+
+if(backgroundElement){
+ backgroundElement.addEventListener('playing',()=>{
+  backgroundReady=true;
+  if(introEnded)finishIntro();
+ });
+}
+
+if(introElement){
+ introElement.addEventListener('timeupdate',()=>{
+  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
+ });
+ introElement.addEventListener('ended',()=>{
+  introEnded=true;
+  startBackground();
+  if(backgroundReady)finishIntro();
+ });
+ introElement.addEventListener('error',()=>{
+  introEnded=true;
+  startBackground();
+ });
+}
+
+function pauseNexaMedia(){
+ if(introElement)introElement.pause();
+ if(backgroundElement)backgroundElement.pause();
+}
+
+function resumeNexaMedia(){
+ if(document.hidden)return;
+ if(introFinished || backgroundStarted){
+  if(backgroundElement)backgroundElement.play().catch(()=>{});
+ }
+ if(!introFinished && introElement){
+  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
+  introElement.play().catch(()=>{
+   introEnded=true;
+   startBackground();
+  });
+ }
+}
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)pauseNexaMedia();
+ else resumeNexaMedia();
+});
+window.addEventListener('pagehide',pauseNexaMedia);
+window.addEventListener('pageshow',resumeNexaMedia);
+
+function openTab(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
+ window.scrollTo(0,0);
+ if(id==='downloads')loadDownloads();
+}
+function setTheme(color){
+ document.documentElement.style.setProperty('--n',color);
+ document.documentElement.style.setProperty('--glow',color+'88');
+ const video=document.getElementById('nexaBackground');
+ if(video)video.style.filter='none';
+ document.documentElement.style.setProperty('--video-tint',color);
+ localStorage.setItem('nexa-theme',color);
+}
+const savedTheme=localStorage.getItem('nexa-theme');
+if(savedTheme)setTheme(savedTheme);
+
+function searchModules(value){
+ const q=value.toLowerCase();
+ document.querySelectorAll('.module').forEach(m=>{
+ m.style.display=m.dataset.search.includes(q)?'flex':'none';
+ });
+ if(q)openTab('home');
+}
+function showMessage(platform,text,type){
+ const area=document.getElementById('progress-'+platform);
+ const message=area.querySelector('.message');
+ area.style.display='block';
+ message.textContent=text;
+ message.className='message '+type;
+}
+function downloadVideo(platform,button){
+ const input=document.getElementById(platform);
+ const area=document.getElementById('progress-'+platform);
+ const status=area.querySelector('.status');
+ const percent=area.querySelector('.percent');
+ const fill=area.querySelector('.progress-fill');
+ const url=input.value.trim();
+ if(!url){showMessage(platform,'Pega primero el enlace del video.','error');return}
+ if(!/^https?:\/\/\S+/i.test(url)){showMessage(platform,'El enlace no es válido.','error');return}
+ if(!window.Nexa){showMessage(platform,'No se pudo conectar con Android.','error');return}
+ area.style.display='block';button.disabled=true;buttons[platform]=button;
+ status.textContent='Iniciando descarga...';percent.textContent='0%';fill.style.width='0%';
+ area.querySelector('.message').textContent='';
+ try{Nexa.downloadVideo(platform,url)}
+ catch(error){window.onNativeComplete(platform,false,error.message)}
+}
+window.onNativeProgress=function(platform,value){
+ const area=document.getElementById('progress-'+platform);
+ if(!area)return;
+ area.style.display='block';
+ area.querySelector('.status').textContent='Descargando...';
+ area.querySelector('.percent').textContent=value.toFixed(1)+'%';
+ area.querySelector('.progress-fill').style.width=value+'%';
+};
+window.onNativeComplete=function(platform,success,result){
+ const area=document.getElementById('progress-'+platform);
+ const button=buttons[platform];
+ if(button)button.disabled=false;
+ if(success){
+ area.querySelector('.status').textContent='Descarga completada';
+ area.querySelector('.percent').textContent='100%';
+ area.querySelector('.progress-fill').style.width='100%';
+ showMessage(platform,'Video guardado en Movies/NEXA.','success');
+ document.getElementById(platform).value='';
+ loadDownloads();
+ }else{
+ area.querySelector('.status').textContent='No se pudo completar';
+ showMessage(platform,result||'Error durante la descarga.','error');
+ }
+};
+function loadDownloads(){
+ const container=document.getElementById('downloadsList');
+ try{
+ if(!window.Nexa)throw new Error('Android no está conectado.');
+ const videos=JSON.parse(Nexa.getDownloads());
+ if(!videos.length){container.innerHTML='<p class="empty">Todavía no hay videos descargados.</p>';return}
+ container.replaceChildren();
+ videos.forEach(video=>{
+ const item=document.createElement('div');item.className='download-item';
+ const player=document.createElement('video');player.controls=true;player.preload='none';player.src=video.uri;player.style.display='none';player.className='download-player';
+ const thumb=document.createElement('img');thumb.className='download-thumb';thumb.alt='Miniatura';
+ if(video.thumbnail)thumb.src='data:image/jpeg;base64,'+video.thumbnail;
+ thumb.onclick=()=>{thumb.style.display='none';player.style.display='block';player.play()};
+ const name=document.createElement('div');name.className='download-name';name.textContent=video.name;
+ item.append(thumb,name,player);container.appendChild(item);
+ });
+ }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
+}
+resumeNexaMedia();
+window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
+</script>
+</body>
+</html>

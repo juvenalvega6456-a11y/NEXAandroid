@@ -20,3 +20,7 @@ include ':app'
 
 include ':local-libs:yt-dlp-android'
 project(':local-libs:yt-dlp-android').projectDir = file('local-libs/yt-dlp-android')
+
+include ":providers:lastfm", ":providers:shazamkit"
+include ":modules:api", ":modules:pack", ":modules:bridge"
+include ":modules:applemusic", ":modules:monochrome", ":modules:jiosaavn"

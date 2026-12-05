@@ -286,7 +286,21 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  color:var(--panel);font-size:27px;
 }
 
-\n</style>
+\n/* LYRA: aprovechar todo el ancho disponible */
+#music > div:last-child{
+  width:calc(100% + 24px)!important;
+  margin-left:-12px;
+  height:calc(100dvh - 145px)!important;
+  min-height:460px!important;
+  border-radius:14px!important;
+  overflow:hidden;
+}
+#music iframe{
+  display:block;
+  width:100%;
+  height:100%;
+}
+</style>
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>

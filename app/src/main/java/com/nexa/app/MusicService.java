@@ -17,7 +17,10 @@ public class MusicService extends MediaSessionService {
         super.onCreate();
         player = new ExoPlayer.Builder(this).build();
         mediaSession = new MediaSession.Builder(this, player).build();
-        setMediaNotificationProvider(new DefaultMediaNotificationProvider.Builder(this).setSmallIcon(R.drawable.ic_music_notification).build());
+        DefaultMediaNotificationProvider notificationProvider =
+                new DefaultMediaNotificationProvider(this);
+        notificationProvider.setSmallIcon(R.drawable.ic_music_notification);
+        setMediaNotificationProvider(notificationProvider);
     }
 
     @Override

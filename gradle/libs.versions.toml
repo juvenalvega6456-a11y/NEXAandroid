@@ -38,7 +38,6 @@ newpipeextractor = "v0.25.2"
 innertubex = "v0.11.6"
 tinypinyin = "2.0.3"
 protobuf = "4.33.5"
-protobufPlugin = "0.9.6"
 smoothCorner = "v1.0.0"
 lottie = "6.6.2"
 work = "2.10.0"
@@ -154,4 +153,3 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-protobufPlugin = { id = "com.google.protobuf", version.ref = "protobufPlugin" }

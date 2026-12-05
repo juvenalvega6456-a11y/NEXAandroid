@@ -5,6 +5,7 @@ import androidx.media3.common.MediaMetadata;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
+import androidx.media3.session.DefaultMediaNotificationProvider;
 
 public class MusicService extends MediaSessionService {
 
@@ -16,6 +17,7 @@ public class MusicService extends MediaSessionService {
         super.onCreate();
         player = new ExoPlayer.Builder(this).build();
         mediaSession = new MediaSession.Builder(this, player).build();
+        setMediaNotificationProvider(new DefaultMediaNotificationProvider.Builder(this).setSmallIcon(R.drawable.ic_music_notification).build());
     }
 
     @Override

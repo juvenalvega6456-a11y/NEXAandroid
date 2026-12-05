@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace 'com.nexa.app'
+    namespace 'com.mochyy.mochymusic'
     compileSdk 37
 
     defaultConfig {
@@ -16,6 +16,8 @@ android {
         targetSdk 37
         versionCode 1
         versionName '1.0'
+        buildConfigField 'String', 'DROPBOX_APP_KEY', '""'
+        buildConfigField 'String', 'ONEDRIVE_CLIENT_ID', '""'
     }
     compileOptions {
         coreLibraryDesugaringEnabled true

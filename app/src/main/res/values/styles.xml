@@ -1,4 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="NexaTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101722</item>
+        <item name="android:windowSplashScreenBackground">#101722</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/black</item>
@@ -6,7 +15,6 @@
         <item name="postSplashScreenTheme">@style/Theme.mochy</item>
     </style>
 
-    <!-- the anime icons' splash, only told apart on android 12+ (values-v31) -->
     <style name="Theme.App.Starting.Icon" parent="Theme.App.Starting" />
 
     <style name="Theme.mochy" parent="android:Theme.Material.NoActionBar">
@@ -23,7 +31,6 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Widget Theme with Material 3 colors fallback for API < 31 -->
     <style name="Theme.Widget.mochy" parent="@android:style/Theme.DeviceDefault">
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>

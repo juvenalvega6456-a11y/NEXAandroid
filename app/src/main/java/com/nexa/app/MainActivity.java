@@ -1,23 +1,13 @@
 package com.nexa.app;
 
 import android.app.Activity;
-import android.content.ComponentName;
-import android.content.Intent;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.MediaMetadata;
-import androidx.media3.session.MediaController;
-import androidx.media3.session.SessionToken;
-import com.google.common.util.concurrent.ListenableFuture;
-
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
-import android.os.Build;
 import android.os.Environment;
 import android.webkit.WebView;
-import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
 import android.webkit.JavascriptInterface;
@@ -44,10 +34,6 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
-    private MediaController musicController;
-    private ListenableFuture<MediaController> controllerFuture;
-    private boolean musicPageLoaded = false;
-    private boolean musicControllerReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,25 +46,13 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        CookieManager cookieManager = CookieManager.getInstance();
-        cookieManager.setAcceptCookie(true);
-        cookieManager.setAcceptThirdPartyCookies(web, true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
 
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
-                musicPageLoaded = true;
-                notifyMusicReady();
-            }
-        });
+        web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new NEXABridge(), "Nexa");
 
         setContentView(web);
-        connectMusicController();
 
         try {
             YtDlp.init(getApplicationContext());
@@ -87,30 +61,6 @@ public class MainActivity extends Activity {
         }
 
         web.loadUrl("file:///android_asset/index.html");
-    }
-
-    private void connectMusicController() {
-        SessionToken token = new SessionToken(
-            this,
-            new ComponentName(this, MusicService.class)
-        );
-
-        controllerFuture = new MediaController.Builder(this, token).buildAsync();
-        controllerFuture.addListener(() -> {
-            try {
-                musicController = controllerFuture.get();
-                musicControllerReady = true;
-                notifyMusicReady();
-            } catch (Exception error) {
-                error.printStackTrace();
-            }
-        }, Runnable::run);
-    }
-
-    private void notifyMusicReady() {
-        if (musicPageLoaded && musicControllerReady) {
-            sendJS("window.onNativeMusicReady && window.onNativeMusicReady()");
-        }
     }
 
     private void sendJS(String script) {
@@ -185,135 +135,6 @@ public class MainActivity extends Activity {
                         JSONObject.quote(platform) + ",false," +
                         JSONObject.quote(message) + ")"
                     );
-                }
-            });
-        }
-
-        @JavascriptInterface
-    public void startLyraBackground() {
-        Intent intent = new Intent(MainActivity.this, LyraKeepAliveService.class);
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
-        else startService(intent);
-    }
-
-    @JavascriptInterface
-        public void playMusic(String streamUrl, String title, String artist, String artwork) {
-            runOnUiThread(() -> {
-                if (musicController == null) {
-                    sendJS("window.onNativeMusicError && window.onNativeMusicError('El reproductor todavía está conectando. Intenta de nuevo.')");
-                    return;
-                }
-                try {
-                    MediaMetadata metadata = new MediaMetadata.Builder()
-                        .setTitle(title)
-                        .setArtist(artist)
-                        .setArtworkUri(artwork == null || artwork.isEmpty() ? null : Uri.parse(artwork))
-                        .build();
-
-                    MediaItem item = new MediaItem.Builder()
-                        .setUri(streamUrl)
-                        .setMediaMetadata(metadata)
-                        .build();
-
-                    musicController.setMediaItem(item);
-                    musicController.prepare();
-                    musicController.play();
-                } catch (Exception error) {
-                    sendJS("window.onNativeMusicError && window.onNativeMusicError('No se pudo iniciar la reproducción.')");
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void setMusicQueue(String queueJson, int startIndex) {
-            runOnUiThread(() -> {
-                if (musicController == null) {
-                    sendJS("window.onNativeMusicError && window.onNativeMusicError('El reproductor todavía está conectando.')");
-                    return;
-                }
-                try {
-                    JSONArray tracks = new JSONArray(queueJson);
-                    java.util.ArrayList<MediaItem> items = new java.util.ArrayList<>();
-
-                    for (int i = 0; i < tracks.length(); i++) {
-                        JSONObject track = tracks.getJSONObject(i);
-                        MediaMetadata metadata = new MediaMetadata.Builder()
-                            .setTitle(track.optString("title", "Sin título"))
-                            .setArtist(track.optString("artist", "Artista"))
-                            .setArtworkUri(track.optString("artwork", "").isEmpty()
-                                ? null : Uri.parse(track.optString("artwork")))
-                            .build();
-
-                        items.add(new MediaItem.Builder()
-                            .setUri(track.getString("url"))
-                            .setMediaMetadata(metadata)
-                            .build());
-                    }
-
-                    if (items.isEmpty()) return;
-
-                    int index = Math.max(0, Math.min(startIndex, items.size() - 1));
-                    musicController.setMediaItems(items, index, 0);
-                    musicController.prepare();
-                    musicController.play();
-                } catch (Exception error) {
-                    sendJS("window.onNativeMusicError && window.onNativeMusicError('No se pudo cargar la cola de música.')");
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void pauseMusic() {
-            runOnUiThread(() -> {
-                if (musicController != null) musicController.pause();
-            });
-        }
-
-        @JavascriptInterface
-        public void resumeMusic() {
-            runOnUiThread(() -> {
-                if (musicController != null) musicController.play();
-            });
-        }
-
-        @JavascriptInterface
-        public void nextMusic() {
-            runOnUiThread(() -> {
-                if (musicController != null && musicController.hasNextMediaItem()) {
-                    musicController.seekToNextMediaItem();
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void previousMusic() {
-            runOnUiThread(() -> {
-                if (musicController != null && musicController.hasPreviousMediaItem()) {
-                    musicController.seekToPreviousMediaItem();
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public String getMusicState() {
-            JSONObject state = new JSONObject();
-            try {
-                if (musicController != null) {
-                    state.put("position", musicController.getCurrentPosition());
-                    state.put("duration", musicController.getDuration());
-                    state.put("playing", musicController.isPlaying());
-                }
-                return state.toString();
-            } catch (Exception error) {
-                return "{}";
-            }
-        }
-
-        @JavascriptInterface
-        public void seekMusic(long positionMs) {
-            runOnUiThread(() -> {
-                if (musicController != null) {
-                    musicController.seekTo(positionMs);
                 }
             });
         }
@@ -461,11 +282,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (controllerFuture != null) {
-            MediaController.releaseFuture(controllerFuture);
-            controllerFuture = null;
-            musicController = null;
-        }
         executor.shutdown();
         super.onDestroy();
     }

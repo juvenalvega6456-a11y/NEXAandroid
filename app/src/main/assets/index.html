@@ -97,7 +97,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .module .ico{font-size:36px;text-shadow:0 0 14px var(--n)}
 .module strong{font-size:15px;letter-spacing:.5px}
 .module small{font-size:12px;color:#c4ceda}
-.music,.ai,.discover{border-color:var(--n);box-shadow:0 0 12px var(--glow),inset 0 0 22px var(--glow)}
+.ai,.discover{border-color:var(--n);box-shadow:0 0 12px var(--glow),inset 0 0 22px var(--glow)}
 .smart{
  position:relative;overflow:hidden;margin-top:15px;width:100%;
  border:1px solid var(--n);border-radius:18px;
@@ -188,105 +188,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .intro-screen video{
  width:100%;height:100%;object-fit:cover;object-position:center center;
 }
-
-/* NEXA MUSIC */
-.music-head{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 15px}
-.music-head .page-title{margin:5px 0}
-.music-head .page-title span{color:var(--n)}
-.music-kicker{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:800}
-.music-library-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--n);background:var(--panel2);color:white;font-size:22px}
-.music-search{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid var(--n);border-radius:15px;background:#080e16;margin-bottom:16px;box-shadow:0 0 12px var(--glow)}
-.music-search span{font-size:23px;color:var(--n)}
-.music-search input{width:100%;background:none;border:0;outline:0;color:white;font:inherit;font-size:14px}
-.music-tabs{display:flex;gap:8px;margin:0 0 18px;overflow:auto}
-.music-tab{white-space:nowrap;padding:10px 15px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:#c5cfda;font:inherit;font-size:12px}
-.music-tab.active{background:var(--n);border-color:var(--n);color:#080b10;font-weight:800}
-.music-view{display:none}.music-view.active{display:block}
-.music-hero{position:relative;overflow:hidden;isolation:isolate;padding:23px 19px;border:1px solid var(--n);border-radius:22px;background:linear-gradient(125deg,#172b40,#090f19 75%);box-shadow:0 0 18px var(--glow),inset 0 0 25px var(--glow);min-height:190px}
-.music-hero-glow{position:absolute;z-index:-1;width:170px;height:170px;border-radius:50%;right:-35px;top:10px;background:var(--glow);filter:blur(55px);opacity:.55}
-.music-hero h2{font-size:29px;line-height:1.12;margin:12px 0 8px;letter-spacing:-.5px}
-.music-hero p{font-size:12px;color:#c1ccda;max-width:230px;line-height:1.5}
-.music-equalizer{display:flex;align-items:center;gap:4px;height:25px;margin-top:15px}
-.music-equalizer i{display:block;width:4px;border-radius:5px;background:var(--n);box-shadow:0 0 8px var(--glow)}
-.music-equalizer i:nth-child(1),.music-equalizer i:nth-child(7){height:9px}
-.music-equalizer i:nth-child(2),.music-equalizer i:nth-child(6){height:17px}
-.music-equalizer i:nth-child(3),.music-equalizer i:nth-child(5){height:22px}
-.music-equalizer i:nth-child(4){height:13px}
-.music-section-title{font-size:16px;margin:23px 2px 12px}
-.music-genres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.music-genres button{padding:13px 10px;text-align:left;border:1px solid var(--line);border-radius:13px;background:linear-gradient(120deg,var(--panel2),var(--panel));color:white;font:inherit;font-size:12px}
-.music-genres button.selected{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
-.music-empty{padding:22px 16px;text-align:center;border:1px dashed #526174;border-radius:16px;background:#0b121dcc}
-.music-empty>span{display:block;color:var(--n);font-size:28px;margin-bottom:7px}
-.music-empty strong{font-size:13px}
-.music-empty p{font-size:12px;line-height:1.5;color:#aebdcc;margin:7px 0 0}
-.music-empty.compact{padding:17px}
-.music-library-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.music-library-grid button{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);color:var(--n);font-size:23px}
-.music-library-grid strong{font-size:12px;color:white}
-
-/* NEXA MUSIC MINI PLAYER */
-.music-mini-player{
- display:none;position:fixed;z-index:12;left:12px;right:12px;bottom:78px;
- align-items:center;gap:11px;padding:10px;
- border:1px solid var(--n);border-radius:16px;
- background:var(--panel2);box-shadow:0 0 16px var(--glow);
-}
-.music-mini-player.visible{display:flex}
-.music-mini-player img{
- width:47px;height:47px;object-fit:cover;border-radius:10px;background:var(--panel);
-}
-.music-mini-info{min-width:0;flex:1}
-.music-mini-info strong,.music-mini-info span{
- display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.music-mini-info strong{font-size:12px;color:white}
-.music-mini-info span{font-size:10px;color:#aebdcc;margin-top:4px}
-.music-mini-controls{display:flex;align-items:center;gap:9px}
-.music-mini-controls button{
- border:0;background:none;color:white;font-size:20px;padding:5px;
-}
-.music-mini-controls .music-mini-toggle{
- width:36px;height:36px;border-radius:50%;background:var(--n);color:#080b10;
-}
-.music-mini-progress{
- position:absolute;left:10px;right:10px;bottom:0;height:2px;
- background:var(--line);border-radius:4px;overflow:hidden;
-}
-.music-mini-progress i{display:block;width:0;height:100%;background:var(--n)}
-
-
-/* NEXA MUSIC FULL PLAYER */
-.music-full-player{
- display:none;position:fixed;inset:0;z-index:30;
- padding:24px 22px 35px;background:var(--panel);
- color:var(--n);overflow-y:auto;
- flex-direction:column;justify-content:space-between;
-}
-.music-full-player.visible{display:flex}
-.music-full-top{display:flex;align-items:center;justify-content:space-between}
-.music-full-top button,.music-full-controls button{
- border:0;background:none;color:var(--n);font-size:25px;padding:9px;
-}
-.music-full-heading{text-align:center;font-size:12px;letter-spacing:2px}
-.music-full-art{
- display:block;width:min(78vw,360px);aspect-ratio:1;
- object-fit:cover;border-radius:20px;margin:22px auto;
- background:var(--panel2);box-shadow:0 12px 35px var(--glow);
-}
-.music-full-info{margin-top:12px}
-.music-full-info strong,.music-full-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.music-full-info strong{font-size:21px}
-.music-full-info span{font-size:14px;opacity:.7;margin-top:6px}
-.music-full-seek{width:100%;accent-color:var(--n);margin:20px 0 5px}
-.music-full-times{display:flex;justify-content:space-between;font-size:11px;opacity:.7}
-.music-full-controls{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0}
-.music-full-controls .main-play{
- width:66px;height:66px;border-radius:50%;background:var(--n);
- color:var(--panel);font-size:27px;
-}
-
-\n</style>
+</style>
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -310,7 +212,6 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </div>
 <div class="grid" id="moduleGrid">
 <button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
-<button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Tu música favorita</small></button>
 <button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
 <button class="module discover" data-search="discover descubrir documentales" onclick="openTab('discover')"><span class="ico">◉</span><strong>DISCOVER</strong><small>Descubre el mundo</small></button>
 </div>
@@ -334,15 +235,6 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="progress-area" id="progress-facebook"><div class="progress-info"><span class="status">Preparando descarga...</span><strong class="percent">0%</strong></div><div class="progress-track"><div class="progress-fill"></div></div><div class="message"></div></div></div>
 <div class="card"><h3>Mis descargas</h3><div id="downloadsList"><p class="empty">Cargando videos...</p></div><button class="action" onclick="loadDownloads()">Actualizar lista</button></div>
 </section>
-
-<section id="music" class="page">
-<div class="music-head">
-  <div><span class="music-kicker">TU UNIVERSO SONORO</span><h2 class="page-title">NEXA <span>LYRA</span> ♫</h2></div>
-</div>
-<div style="width:100%;height:calc(100vh - 170px);min-height:600px;overflow:hidden;border-radius:16px;background:#101722">
-  <iframe src="https://listen.lyramusic.app/" title="Lyra Music" allow="autoplay; encrypted-media; picture-in-picture" style="width:100%;height:100%;border:0" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</div>
-</section>
 <section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
@@ -362,23 +254,8 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </section>
 </div>
 
-<div class="music-mini-player" id="musicMiniPlayer" onclick="openMusicPlayer()">
-<img id="musicMiniArt" src="" alt="Portada">
-<div class="music-mini-info">
-<strong id="musicMiniTitle">Sin reproducción</strong>
-<span id="musicMiniArtist">NEXA MUSIC</span>
-</div>
-<div class="music-mini-controls">
-<button type="button" onclick="event.stopPropagation();previousMusicTrack()">⏮</button>
-<button type="button" class="music-mini-toggle" id="musicMiniToggle" onclick="event.stopPropagation();toggleMusicPlayback()">▶</button>
-<button type="button" onclick="event.stopPropagation();nextMusicTrack()">⏭</button>
-</div>
-<div class="music-mini-progress"><i id="musicMiniProgress"></i></div>
-</div>
-
 <nav class="bottom">
 <button class="nav active" data-tab="home" onclick="openTab('home')"><span>⌂</span>Inicio</button>
-<button class="nav" data-tab="music" onclick="openTab('music')"><span>♫</span>Música</button>
 <button class="nav" data-tab="ai" onclick="openTab('ai')"><span>✧</span>IA</button>
 <button class="nav" data-tab="discover" onclick="openTab('discover')"><span>◉</span>Discover</button>
 <button class="nav" data-tab="more" onclick="openTab('more')"><span>☰</span>Más</button>
@@ -459,7 +336,6 @@ function resumeNexaMedia(){
  }
 }
 
-
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)pauseNexaMedia();
  else resumeNexaMedia();
@@ -467,232 +343,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',pauseNexaMedia);
 window.addEventListener('pageshow',resumeNexaMedia);
 
-const AUDIUS_API='https://discoveryprovider.audius.co/v1';
-let audiusAudio=null;
-
-async function audiusRequest(path){
- const r=await fetch(AUDIUS_API+path+(path.includes('?')?'&':'?')+'app_name=NEXA');
- if(!r.ok)throw Error('Catálogo no disponible');
- return r.json();
-}
-function renderAudiusTracks(tracks,targetId='audiusTracks'){
- const box=document.getElementById(targetId);
- if(!box)return;
- if(!tracks||!tracks.length){
-  box.innerHTML='<p class="empty">No encontramos canciones.</p>';
-  return;
- }
- box.replaceChildren();
- tracks.forEach((track,index)=>{
-  const item=document.createElement('div');
-  item.className='download-item';
-  const img=document.createElement('img');
-  img.className='download-thumb';
-  img.src=track.artwork?.['150x150']||'';
-  img.alt='Portada';
-  const name=document.createElement('div');
-  name.className='download-name';
-  name.textContent=track.title+' — '+(track.user?.name||'Artista');
-  const play=document.createElement('button');
-  play.className='action';
-  play.textContent='▶ Reproducir';
-  play.onclick=()=>{
-   window.musicQueue=tracks;
-   window.musicQueueIndex=index;
-   playAudiusTrack(track,play);
-  };
-  item.append(img,name,play);
-  box.appendChild(item);
- });
-}
-async function loadAudiusTrending(){
- const box=document.getElementById('audiusTracks');
- if(!box)return;
- box.innerHTML='<p class="empty">Buscando canciones...</p>';
- try{
-  const r=await audiusRequest('/tracks/trending?limit=15&time=week');
-  renderAudiusTracks(r.data);
- }catch(e){
-  box.innerHTML='<p class="empty">No se pudo conectar. Intenta de nuevo.</p>';
- }
-}
-async function searchAudius(query){
- if(!query.trim())return loadAudiusTrending();
- musicView('explorar');
- const box=document.getElementById('audiusSearchResults');
- if(!box)return;
- box.innerHTML='<p class="empty">Buscando...</p>';
- try{
-  const r=await audiusRequest('/tracks/search?query='+encodeURIComponent(query)+'&limit=20');
-  renderAudiusTracks(r.data,'audiusSearchResults');
- }catch(e){
-  box.innerHTML='<p class="empty">Error al buscar.</p>';
- }
-}
-function updateMusicMiniPlayer(track){
- const player=document.getElementById('musicMiniPlayer');
- if(!player||!track)return;
- document.getElementById('musicMiniTitle').textContent=track.title||'Sin título';
- document.getElementById('musicMiniArtist').textContent=track.user?.name||'Artista';
- document.getElementById('musicMiniArt').src=
-  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
- document.getElementById('musicMiniToggle').textContent='Ⅱ';
- document.getElementById('musicFullTitle').textContent=track.title||'Sin título';
- document.getElementById('musicFullArtist').textContent=track.user?.name||'Artista';
- document.getElementById('musicFullArt').src=
-  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
- document.getElementById('musicFullToggle').textContent='Ⅱ';
- player.classList.add('visible');
-}
-
-async function playAudiusTrack(track,button){
- try{
-  document.querySelectorAll('.music-play-status').forEach(el=>el.textContent='');
-  button.textContent='Cargando...';
-
-  if(!window.nexaMusicReady){
-   window.pendingNexaMusic={track,button};
-   button.textContent='Conectando reproductor...';
-   return;
-  }
-
-  if(!window.Nexa || !window.Nexa.setMusicQueue){
-   throw Error('Cola nativa no disponible');
-  }
-
-  const queue=window.musicQueue&&window.musicQueue.length
-   ?window.musicQueue:[track];
-
-  const tracks=queue.map(item=>({
-   url:AUDIUS_API+'/tracks/'+encodeURIComponent(item.id)+'/stream?app_name=NEXA',
-   title:item.title||'Sin título',
-   artist:item.user?.name||'Artista',
-   artwork:item.artwork?.['480x480']||item.artwork?.['150x150']||''
-  }));
-
-  let index=queue.indexOf(track);
-  if(index<0)index=0;
-
-  window.Nexa.setMusicQueue(JSON.stringify(tracks),index);
-
-  button.textContent='Ⅱ Enviado al reproductor';
-  window.currentNexaTrack=track;
-  updateMusicMiniPlayer(track);
- }catch(e){
-  button.textContent='No se pudo reproducir';
-  console.error('NEXA MUSIC:',e);
- }
-}
-window.onNativeMusicError=function(message){
- alert(message||'No se pudo iniciar la música.');
-};
-
-window.nexaMusicReady=false;
-window.onNativeMusicReady=function(){
- window.nexaMusicReady=true;
- const pending=window.pendingNexaMusic;
- if(pending){
-  window.pendingNexaMusic=null;
-  playAudiusTrack(pending.track,pending.button);
- }
-};
-
-
-function formatMusicTime(ms){
- const seconds=Math.max(0,Math.floor(ms/1000));
- return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-}
-function seekMusic(value){
- if(!window.Nexa||!window.Nexa.seekMusic)return;
- const duration=window.musicDuration||0;
- window.Nexa.seekMusic(duration*Number(value)/100);
-}
-function refreshMusicProgress(){
- if(!window.Nexa||!window.Nexa.getMusicState)return;
- try{
-  const state=JSON.parse(window.Nexa.getMusicState());
-  const duration=Number(state.duration)||0;
-  const position=Number(state.position)||0;
-  window.musicDuration=duration;
-  const percent=duration>0?Math.min(100,position/duration*100):0;
-  const mini=document.getElementById('musicMiniProgress');
-  const seek=document.getElementById('musicFullSeek');
-  if(mini)mini.style.width=percent+'%';
-  if(seek)seek.value=percent;
-  const current=document.getElementById('musicCurrentTime');
-  const total=document.getElementById('musicDuration');
-  if(current)current.textContent=formatMusicTime(position);
-  if(total)total.textContent=formatMusicTime(duration);
-  const symbol=state.playing?'Ⅱ':'▶';
-  const miniButton=document.getElementById('musicMiniToggle');
-  const fullButton=document.getElementById('musicFullToggle');
-  if(miniButton&&window.currentNexaTrack)miniButton.textContent=symbol;
-  if(fullButton&&window.currentNexaTrack)fullButton.textContent=symbol;
- }catch(error){}
-}
-setInterval(refreshMusicProgress,1000);
-
-function toggleMusicPlayback(){
- const button=document.getElementById('musicMiniToggle');
- if(!window.Nexa)return;
- if(button&&button.textContent.trim()==='Ⅱ'){
-  window.Nexa.pauseMusic();
-  button.textContent='▶';
- }else{
-  window.Nexa.resumeMusic();
-  if(button)button.textContent='Ⅱ';
- }
-}
-function playMusicQueueItem(index){
- const queue=window.musicQueue||[];
- if(!queue.length)return;
- index=(index+queue.length)%queue.length;
- window.musicQueueIndex=index;
- const track=queue[index];
- const button=document.querySelector('.music-play-status');
- playAudiusTrack(track,button||{textContent:''});
-}
-function nextMusicTrack(){
- if(window.musicQueue&&window.musicQueue.length){
-  playMusicQueueItem((window.musicQueueIndex||0)+1);
- }else if(window.Nexa&&window.Nexa.nextMusic){
-  window.Nexa.nextMusic();
- }
-}
-function previousMusicTrack(){
- if(window.musicQueue&&window.musicQueue.length){
-  playMusicQueueItem((window.musicQueueIndex||0)-1);
- }else if(window.Nexa&&window.Nexa.previousMusic){
-  window.Nexa.previousMusic();
- }
-}
-function openMusicPlayer(){
- document.getElementById('musicFullPlayer').classList.add('visible');
-}
-function closeMusicPlayer(){
- document.getElementById('musicFullPlayer').classList.remove('visible');
-}
-
-function musicView(view,button){
- document.querySelectorAll('.music-view').forEach(v=>v.classList.remove('active'));
- const target=document.getElementById('music-'+view);
- if(target)target.classList.add('active');
- document.querySelectorAll('.music-tab').forEach(b=>b.classList.remove('active'));
- if(button)button.classList.add('active');
- else document.querySelectorAll('.music-tab').forEach(b=>{
-  if(b.textContent.trim()===(view==='inicio'?'Inicio':view==='explorar'?'Explorar':'Mi biblioteca'))b.classList.add('active');
- });
-}
-function musicGenre(button){
- document.querySelectorAll('.music-genres button').forEach(b=>b.classList.remove('selected'));
- button.classList.add('selected');
-}
-function musicSearchChanged(value){
- if(value.trim())musicView('explorar');
-}
-resumeNexaMedia();
 function openTab(id){
- if(id==='music'&&window.Nexa)window.Nexa.startLyraBackground();
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
@@ -783,7 +434,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{loadAudiusTrending();if(window.Nexa)loadDownloads()});
+window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
 </script>
 </body>
 </html>

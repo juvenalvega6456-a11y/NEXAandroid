@@ -16,8 +16,25 @@ android {
         targetSdk 37
         versionCode 1
         versionName '1.0'
+        buildConfigField 'boolean', 'CAST_AVAILABLE', 'false'
+        buildConfigField 'String', 'ARCHITECTURE', '"universal"'
+        buildConfigField 'long', 'BUILD_TIME_MILLIS', '0L'
         buildConfigField 'String', 'DROPBOX_APP_KEY', '""'
         buildConfigField 'String', 'ONEDRIVE_CLIENT_ID', '""'
+    }
+    flavorDimensions 'abi', 'variant'
+    productFlavors {
+        foss { dimension 'variant'; buildConfigField 'boolean', 'CAST_AVAILABLE', 'false' }
+        fdroid { dimension 'variant'; buildConfigField 'boolean', 'CAST_AVAILABLE', 'false' }
+        gms { dimension 'variant'; buildConfigField 'boolean', 'CAST_AVAILABLE', 'true' }
+        universal { dimension 'abi'; buildConfigField 'String', 'ARCHITECTURE', '"universal"'; ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64' } }
+        arm64 { dimension 'abi'; buildConfigField 'String', 'ARCHITECTURE', '"arm64"'; ndk { abiFilters 'arm64-v8a' } }
+        armeabi { dimension 'abi'; buildConfigField 'String', 'ARCHITECTURE', '"armeabi"'; ndk { abiFilters 'armeabi-v7a' } }
+        x86 { dimension 'abi'; buildConfigField 'String', 'ARCHITECTURE', '"x86"'; ndk { abiFilters 'x86' } }
+        x86_64 { dimension 'abi'; buildConfigField 'String', 'ARCHITECTURE', '"x86_64"'; ndk { abiFilters 'x86_64' } }
+    }
+    sourceSets {
+        fdroid { java.srcDirs += 'src/foss/kotlin'; res.srcDirs += 'src/foss/res' }
     }
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -39,6 +56,9 @@ android {
 }
 
 dependencies {
+    implementation(libs.compose.material.icons.core)
+    implementation(libs.compose.material.icons.extended)
+
 
     implementation(libs.guava)
     implementation(libs.coroutines.guava)
@@ -65,6 +85,9 @@ dependencies {
     implementation(libs.shimmer)
     implementation(libs.media3)
     implementation(libs.media3.session)
+    gmsImplementation(libs.media3.cast)
+    gmsImplementation(libs.mediarouter)
+    gmsImplementation(libs.cast.framework)
     implementation(libs.car.app)
     implementation(libs.car.app.projected)
     implementation(libs.androidx.media)

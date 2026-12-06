@@ -1,0 +1,80 @@
+// a module's sign-in in a sheet over its page: the library import's own browser bar, web view and apple scripts
+
+package com.mochyy.mochymusic.ui.screens.settings.modules
+
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.importer.account.AccountService
+import com.mochyy.mochymusic.module.AccountState
+import com.mochyy.mochymusic.module.MochyModule
+import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
+import com.mochyy.mochymusic.modules.security.ModuleUrlGuard
+import com.mochyy.mochymusic.ui.component.PopupSheetState
+import com.mochyy.mochymusic.ui.screens.settings.importsync.CaptureWebContent
+import com.mochyy.mochymusic.ui.screens.settings.importsync.onSignInTick
+import com.mochyy.mochymusic.ui.screens.settings.importsync.showBrowserSignInSheet
+import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProviderSquircle
+import com.mochyy.mochymusic.viewmodels.ModulesViewModel
+
+// domains belonging to mochy's own logins that a third-party module can't hijack via shared webview cookies
+private val ProtectedSignInHosts = setOf(
+    "google.com", "youtube.com", "googleapis.com", "discord.com", "discordapp.com",
+    "spotify.com", "dropbox.com", "onedrive.live.com", "live.com", "microsoftonline.com",
+    "last.fm", "libre.fm", "listenbrainz.org", "musicbrainz.org", "feed.mochy.fun", "mochy-module-feed.mochyy.workers.dev",
+)
+
+private fun isAllowedSignInUrl(url: String, builtIn: Boolean): Boolean {
+    if (!url.startsWith("https://", ignoreCase = true)) return false
+    if (!ModuleUrlGuard.isSafeRemoteUrl(url)) return false
+    if (builtIn) return true
+    val host = runCatching { java.net.URI(url).host?.lowercase()?.trimEnd('.') }.getOrNull() ?: return false
+    return ProtectedSignInHosts.none { blocked -> host == blocked || host.endsWith(".$blocked") }
+}
+
+/** opens the module's sign-in; [onDone] hears how it went once the account is in, the sheet closes itself */
+fun PopupSheetState.showModuleSignInSheet(module: MochyModule, viewModel: ModulesViewModel, onDone: (AccountState) -> Unit) {
+    val spec = module.signIn ?: return
+    val builtIn = module.info.id == AppleMusicModule.Id
+    if (!isAllowedSignInUrl(spec.startUrl, builtIn) || spec.sessionOrigins.any { !isAllowedSignInUrl(it, builtIn) }) {
+        onDone(AccountState.Expired("lol nice try"))
+        return
+    }
+    val id = module.info.id
+    // apple music is the import's apple music: same page, same scripts pressing sign in and reading musickit's tokens
+    val importService = if (id == AppleMusicModule.Id) AccountService.APPLE_MUSIC else null
+    showBrowserSignInSheet(
+        title = { stringResource(R.string.module_sign_in_to, module.info.name) },
+        icon = {
+            if (importService != null) ProviderSquircle(importService, size = 38.dp) else ModuleLogo(id, module.info.name, size = 38)
+        },
+        startUrl = spec.startUrl,
+    ) { onUrlChange, close, modifier ->
+        val finish: (AccountState) -> Unit = { state ->
+            close()
+            onDone(state)
+        }
+        DisposableEffect(Unit) {
+            viewModel.resetSignIn()
+            onDispose { }
+        }
+        CaptureWebContent(
+            startUrl = spec.startUrl,
+            playerOrigins = spec.sessionOrigins,
+            apiHosts = importService?.apiHosts.orEmpty(),
+            desktopSite = spec.desktopSite,
+            onHeader = { name, value, at -> viewModel.onSignInHeader(id, name, value, at, finish) },
+            onTick = { view ->
+                importService?.onSignInTick(
+                    view,
+                    onApplePageProbe = { viewModel.onApplePageProbe(id, it, finish) },
+                    onCookies = { viewModel.onAppleCookies(id, it, finish) },
+                )
+            },
+            onExit = close,
+            onUrlChange = onUrlChange,
+            modifier = modifier,
+        )
+    }
+}

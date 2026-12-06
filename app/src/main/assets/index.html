@@ -310,7 +310,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </div>
 <div class="grid" id="moduleGrid">
 <button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
-<button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Tu música favorita</small></button>
+<button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Música en NEXA</small></button>
 <button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
 <button class="module discover" data-search="discover descubrir documentales" onclick="openTab('discover')"><span class="ico">◉</span><strong>DISCOVER</strong><small>Descubre el mundo</small></button>
 </div>
@@ -337,10 +337,19 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 <section id="music" class="page">
 <div class="music-head">
-  <div><span class="music-kicker">TU UNIVERSO SONORO</span><h2 class="page-title">NEXA <span>LYRA</span> ♫</h2></div>
+<div>
+<span class="music-kicker">TU UNIVERSO SONORO</span>
+<h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span> ♫</h2>
 </div>
-<div style="width:100%;height:calc(100vh - 170px);min-height:600px;overflow:hidden;border-radius:16px;background:#101722">
-  <iframe src="https://listen.lyramusic.app/" title="Lyra Music" allow="autoplay; encrypted-media; picture-in-picture" style="width:100%;height:100%;border:0" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+<div class="music-hero">
+<div class="music-hero-glow"></div>
+<div style="font-size:42px">♫</div>
+<h2>Música en NEXA</h2>
+<p>Disfruta de toda la música del mundo directamente desde NEXA. Próximamente estará disponible.</p>
+<div class="music-equalizer">
+<i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+</div>
 </div>
 </section>
 <section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
@@ -517,7 +526,7 @@ async function loadAudiusTrending(){
  }
 }
 async function searchAudius(query){
- if(!query.trim())return loadAudiusTrending();
+ if(!query.trim())return 
  musicView('explorar');
  const box=document.getElementById('audiusSearchResults');
  if(!box)return;
@@ -692,7 +701,7 @@ function musicSearchChanged(value){
 }
 resumeNexaMedia();
 function openTab(id){
- if(id==='music'&&window.Nexa)window.Nexa.startLyraBackground();
+ 
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
@@ -783,7 +792,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{loadAudiusTrending();if(window.Nexa)loadDownloads()});
+window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
 </script>
 </body>
 </html>

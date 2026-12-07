@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - integracion-bitchord-nexa
 
 permissions:
   contents: write

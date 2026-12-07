@@ -2,6 +2,8 @@
 
 package com.mochyy.mochymusic.ui.screens
 
+import com.music.bitchord.BitChordEmbeddedScreen
+
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -202,6 +204,8 @@ fun NavGraphBuilder.navigationBuilder(
     activity: Activity,
     snackbarHostState: SnackbarHostState
 ) {
+    composable("bitchord") { BitChordEmbeddedScreen() }
+
     composable(
         route = Screens.Home.route,
         // opening a cover, home sinks back and dims while the card grows toward you then comes forward again on the way back in step with the card so a back swipe scrubs both

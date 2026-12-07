@@ -548,7 +548,7 @@ class MainActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BitChordApp(
+fun BitChordApp(
     darkTheme: Boolean,
     /** The width of the window this is laid out in — see the call site. */
     windowWidth: Dp,
@@ -6669,3 +6669,38 @@ private suspend fun LazyListState.scrollToTopEased() {
 
 /** Safely converts a nullable Float to non-null, defaulting to 0f for null. */
 private fun Float?.orZero(): Float = this ?: 0f
+
+
+@Composable
+fun BitChordEmbeddedScreen() {
+    val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
+    val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
+    val liquidGlassEnabled by AppSettings.liquidGlass.collectAsStateWithLifecycle()
+    val iosOverscrollFactory = rememberIosOverscrollFactory()
+    val darkTheme = when (theme) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    BitChordTheme(darkTheme = darkTheme, font = appFont) {
+        val windowBackground = MaterialTheme.colorScheme.background
+        val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
+            { drawRect(windowBackground); drawContent() }
+        }
+        val appBackdrop = rememberLayerBackdrop(onDraw = paintBackdrop)
+        CompositionLocalProvider(
+            LocalOverscrollFactory provides iosOverscrollFactory,
+            LocalLiquidGlassEnabled provides liquidGlassEnabled,
+            LocalAppBackdrop provides appBackdrop
+        ) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                BitChordApp(
+                    darkTheme = darkTheme,
+                    windowWidth = maxWidth,
+                    windowHeight = maxHeight,
+                    appBackdrop = appBackdrop
+                )
+            }
+        }
+    }
+}

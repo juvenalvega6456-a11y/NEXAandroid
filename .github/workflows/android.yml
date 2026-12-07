@@ -14,8 +14,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar proyecto
+      - name: Descargar proyecto y BitChord
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Configurar Java
         uses: actions/setup-java@v4

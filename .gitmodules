@@ -1,0 +1,3 @@
+[submodule "BitChord-source"]
+	path = BitChord-source
+	url = https://github.com/kushagrasinghx/BitChord.git

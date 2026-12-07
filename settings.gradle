@@ -20,3 +20,12 @@ include ':app'
 
 include ':local-libs:yt-dlp-android'
 project(':local-libs:yt-dlp-android').projectDir = file('local-libs/yt-dlp-android')
+
+
+// BitChord: módulos compartidos
+include ':shared', ':sharedUi'
+project(':shared').projectDir = file('BitChord-source/shared')
+project(':sharedUi').projectDir = file('BitChord-source/sharedUi')
+
+include ':bitchord'
+project(':bitchord').projectDir = file('bitchord-integration')

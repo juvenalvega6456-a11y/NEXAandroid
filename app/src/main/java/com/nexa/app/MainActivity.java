@@ -190,6 +190,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+    public void openBitChord() {
+        runOnUiThread(() -> startActivity(
+            new Intent(MainActivity.this, com.music.bitchord.MainActivity.class)
+        ));
+    }
+
+        @JavascriptInterface
     public void startLyraBackground() {
         Intent intent = new Intent(MainActivity.this, LyraKeepAliveService.class);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent);

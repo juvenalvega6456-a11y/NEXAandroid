@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Icono NEXA exclusivo: evita colision con recursos de BitChord -->
     <application
         android:name=".NexaApplication"
         android:allowBackup="false"

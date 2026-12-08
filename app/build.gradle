@@ -28,6 +28,8 @@ dependencies {
     implementation 'io.coil-kt.coil3:coil:3.0.4'
     // Required on the app compile classpath because BitChordApplication implements WorkManager Configuration.Provider.
     implementation 'androidx.work:work-runtime-ktx:2.10.1'
+    // Package ONNX Runtime in the final APK; Android library modules cannot embed local AAR files.
+    implementation files('../bitchord-integration/libs/onnxruntime-android-1.28.0-automix.aar')
 }
 
 dependencies {

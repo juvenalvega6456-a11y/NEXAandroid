@@ -1,9 +1,6 @@
 name: Android APK build
 
 on:
-  push:
-    branches:
-      - integracion-bitchord-nexa
   workflow_dispatch:
 
 permissions:

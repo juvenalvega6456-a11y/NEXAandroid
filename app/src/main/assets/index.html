@@ -346,7 +346,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="music-hero-glow"></div>
 <div style="font-size:42px">♫</div>
 <h2>Música en NEXA</h2>
-<p>Tu experiencia musical completa, integrada en NEXA.</p><button class="music-tab active" onclick="Nexa.openBitChord()" style="width:100%;padding:16px;margin-top:15px">♫ ABRIR BITChord</button>
+<p>Tu experiencia musical completa, integrada en NEXA.</p>
 <div class="music-equalizer">
 <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
 </div>
@@ -707,6 +707,7 @@ function openTab(id){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
+ if(id==='music' && window.Nexa)Nexa.openBitChord();
 }
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);

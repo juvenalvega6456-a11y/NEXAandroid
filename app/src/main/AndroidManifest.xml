@@ -14,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/NexaTheme"
         android:usesCleartextTraffic="true"
-        tools:replace="android:allowBackup,android:label,android:roundIcon,android:theme,android:usesCleartextTraffic">
+        tools:replace="android:allowBackup,android:icon,android:label,android:roundIcon,android:theme,android:usesCleartextTraffic">
 
         <activity
             android:name=".MainActivity"

@@ -295,7 +295,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
-<video id="nexaBackground" class="video-background" muted loop playsinline preload="none" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
+<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
 <div class="video-tint" aria-hidden="true"></div>
 
 <div class="app">
@@ -471,16 +471,10 @@ window.addEventListener('pageshow',resumeNexaMedia);
 const AUDIUS_API='https://discoveryprovider.audius.co/v1';
 let audiusAudio=null;
 
-const audiusCache=new Map();
 async function audiusRequest(path){
- const cached=audiusCache.get(path);
- if(cached && Date.now()-cached.time<300000)return cached.data;
  const r=await fetch(AUDIUS_API+path+(path.includes('?')?'&':'?')+'app_name=NEXA');
  if(!r.ok)throw Error('Catálogo no disponible');
- const data=await r.json();
- audiusCache.set(path,{data,time:Date.now()});
- if(audiusCache.size>30)audiusCache.delete(audiusCache.keys().next().value);
- return data;
+ return r.json();
 }
 function renderAudiusTracks(tracks,targetId='audiusTracks'){
  const box=document.getElementById(targetId);
@@ -494,7 +488,7 @@ function renderAudiusTracks(tracks,targetId='audiusTracks'){
   const item=document.createElement('div');
   item.className='download-item';
   const img=document.createElement('img');
-  img.className='download-thumb';img.loading='lazy';img.decoding='async';
+  img.className='download-thumb';
   img.src=track.artwork?.['150x150']||'';
   img.alt='Portada';
   const name=document.createElement('div');
@@ -542,12 +536,12 @@ function updateMusicMiniPlayer(track){
  document.getElementById('musicMiniTitle').textContent=track.title||'Sin título';
  document.getElementById('musicMiniArtist').textContent=track.user?.name||'Artista';
  document.getElementById('musicMiniArt').src=
-  track.artwork?.['150x150']||'';
+  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
  document.getElementById('musicMiniToggle').textContent='Ⅱ';
  document.getElementById('musicFullTitle').textContent=track.title||'Sin título';
  document.getElementById('musicFullArtist').textContent=track.user?.name||'Artista';
  document.getElementById('musicFullArt').src=
-  track.artwork?.['150x150']||'';
+  track.artwork?.['480x480']||track.artwork?.['150x150']||'';
  document.getElementById('musicFullToggle').textContent='Ⅱ';
  player.classList.add('visible');
 }
@@ -637,16 +631,7 @@ function refreshMusicProgress(){
   if(fullButton&&window.currentNexaTrack)fullButton.textContent=symbol;
  }catch(error){}
 }
-let musicProgressTimer=setInterval(refreshMusicProgress,1500);
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden){
-  clearInterval(musicProgressTimer);
- }else{
-  refreshMusicProgress();
-  clearInterval(musicProgressTimer);
-  musicProgressTimer=setInterval(refreshMusicProgress,1500);
- }
-});
+setInterval(refreshMusicProgress,1000);
 
 function toggleMusicPlayback(){
  const button=document.getElementById('musicMiniToggle');

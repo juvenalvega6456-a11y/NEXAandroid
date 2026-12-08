@@ -10,8 +10,8 @@
         android:name=".NexaApplication"
         android:allowBackup="false"
         android:label="NEXA"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:icon="@mipmap/nexa_launcher"
+        android:roundIcon="@mipmap/nexa_launcher"
         android:theme="@style/NexaTheme"
         android:usesCleartextTraffic="true"
         tools:replace="android:allowBackup,android:icon,android:label,android:roundIcon,android:theme,android:usesCleartextTraffic">

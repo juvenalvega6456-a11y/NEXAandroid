@@ -22,6 +22,9 @@ android {
 
 dependencies {
     implementation project(':local-libs:yt-dlp-android')
+    implementation project(':bitchord')
+
+    implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-session:1.11.1'
     // BitChordApplication exposes Coil 3 types in its superclass signature.
@@ -30,8 +33,4 @@ dependencies {
     implementation 'androidx.work:work-runtime-ktx:2.10.1'
     // Package ONNX Runtime in the final APK; Android library modules cannot embed local AAR files.
     implementation files('../bitchord-integration/libs/onnxruntime-android-1.28.0-automix.aar')
-}
-
-dependencies {
-    implementation project(":bitchord")
 }

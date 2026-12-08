@@ -1,6 +1,8 @@
 package com.nexa.app;
 
-import android.app.Activity;
+import androidx.activity.ComponentActivity;
+import android.view.View;
+import android.widget.FrameLayout;
 import android.content.ComponentName;
 import android.content.Intent;
 import androidx.media3.common.MediaItem;
@@ -40,9 +42,11 @@ import java.util.concurrent.Future;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
 
     private WebView web;
+    private FrameLayout root;
+    private View bitChordView;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
@@ -77,7 +81,9 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new NEXABridge(), "Nexa");
 
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         connectMusicController();
 
         try {
@@ -191,9 +197,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
     public void openBitChord() {
-        runOnUiThread(() -> startActivity(
-            new Intent(MainActivity.this, com.music.bitchord.MainActivity.class)
-        ));
+        runOnUiThread(() -> {
+            if (bitChordView == null) {
+                bitChordView = com.music.bitchord.BitChordHost.create(MainActivity.this);
+                root.addView(bitChordView, new FrameLayout.LayoutParams(-1, -1));
+            }
+            web.setVisibility(View.GONE);
+            bitChordView.setVisibility(View.VISIBLE);
+            bitChordView.bringToFront();
+        });
     }
 
         @JavascriptInterface
@@ -459,6 +471,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (bitChordView != null && bitChordView.getVisibility() == View.VISIBLE) {
+            bitChordView.setVisibility(View.GONE);
+            web.setVisibility(View.VISIBLE);
+            return;
+        }
         if (web != null && web.canGoBack()) {
             web.goBack();
         } else {

@@ -34,6 +34,13 @@ jobs:
       - name: Instalar Android 17 SDK
         run: sdkmanager --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
 
+      - name: Corregir compileSdk de los módulos BitChord
+        run: |
+          set -e
+          sed -i 's/compileSdk = 36/compileSdk = 37/' BitChord-source/shared/build.gradle.kts
+          sed -i 's/compileSdk = 36/compileSdk = 37/' BitChord-source/sharedUi/build.gradle.kts
+          grep -n 'compileSdk' BitChord-source/shared/build.gradle.kts BitChord-source/sharedUi/build.gradle.kts
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:

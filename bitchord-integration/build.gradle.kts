@@ -360,7 +360,8 @@ dependencies {
     // ABI than the published AAR, which carries every operator plus the WebGPU,
     // NNAPI and XNNPACK providers. Its Java API and JNI library are the official
     // ones. Rebuilt by native/onnxruntime/build.sh; rerun it when a model changes.
-    implementation(files("libs/onnxruntime-android-1.28.0-automix.aar"))
+    // El AAR local se empaqueta desde la app; aquí solo se usa para compilar el módulo biblioteca.
+    compileOnly(files("libs/onnxruntime-android-1.28.0-automix.aar"))
 
     // ---- Casting: Google Cast sender + the route discovery it sits on ----
     // The framework and the router only. media3-cast is left out on purpose:

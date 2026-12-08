@@ -13,12 +13,19 @@ android {
         versionCode 1
         versionName '1.0'
     }
+    packaging {
+        resources {
+            pickFirsts += ['META-INF/LICENSE.md', 'META-INF/LICENSE.txt', 'META-INF/NOTICE.md']
+        }
+    }
 }
 
 dependencies {
     implementation project(':local-libs:yt-dlp-android')
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-session:1.11.1'
+    // BitChordApplication exposes Coil 3 types in its superclass signature.
+    implementation 'io.coil-kt.coil3:coil:3.0.4'
 }
 
 dependencies {

@@ -87,6 +87,9 @@ android {
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
+        // Version propia de BitChord: necesaria para BuildConfig en un módulo Android library.
+        buildConfigField("int", "VERSION_CODE", "43")
+        buildConfigField("String", "VERSION_NAME", "\"1.10.1\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

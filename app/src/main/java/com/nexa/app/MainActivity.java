@@ -15,6 +15,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 import android.util.Base64;
+import android.util.LruCache;
 import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
 import android.os.Build;
@@ -53,6 +54,13 @@ public class MainActivity extends ComponentActivity {
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
     private boolean musicControllerReady = false;
+    private final LruCache<String, String> thumbnailCache =
+        new LruCache<String, String>(512 * 1024) {
+            @Override
+            protected int sizeOf(String key, String value) {
+                return value.length();
+            }
+        };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -406,22 +414,28 @@ public class MainActivity extends ComponentActivity {
                         JSONObject item = new JSONObject();
                         item.put("name", name);
                         item.put("uri", uri.toString());
-                        String thumbnail = "";
-                        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-                        try {
-                            retriever.setDataSource(MainActivity.this, uri);
-                            Bitmap frame = retriever.getFrameAtTime(1000000);
-                            if (frame != null) {
-                                Bitmap small = Bitmap.createScaledBitmap(frame, 160, 90, true);
-                                ByteArrayOutputStream output = new ByteArrayOutputStream();
-                                small.compress(Bitmap.CompressFormat.JPEG, 65, output);
-                                thumbnail = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
-                                small.recycle();
-                                frame.recycle();
+                        String thumbnail = thumbnailCache.get(uri.toString());
+                        if (thumbnail == null) {
+                            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                            try {
+                                retriever.setDataSource(MainActivity.this, uri);
+                                Bitmap frame = retriever.getFrameAtTime(
+                                    1000000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                                );
+                                if (frame != null) {
+                                    Bitmap small = Bitmap.createScaledBitmap(frame, 160, 90, true);
+                                    ByteArrayOutputStream output = new ByteArrayOutputStream(8192);
+                                    small.compress(Bitmap.CompressFormat.JPEG, 60, output);
+                                    thumbnail = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+                                    thumbnailCache.put(uri.toString(), thumbnail);
+                                    if (small != frame) small.recycle();
+                                    frame.recycle();
+                                }
+                            } catch (Exception ignored) {
+                            } finally {
+                                try { retriever.release(); } catch (Exception ignored) {}
                             }
-                        } catch (Exception ignored) {
-                        } finally {
-                            try { retriever.release(); } catch (Exception ignored) {}
+                            if (thumbnail == null) thumbnail = "";
                         }
                         item.put("thumbnail", thumbnail);
                         result.put(item);
@@ -490,7 +504,7 @@ public class MainActivity extends ComponentActivity {
                 throw new Exception("No se pudo escribir el video.");
             }
 
-            byte[] buffer = new byte[65536];
+            byte[] buffer = new byte[262144];
             int count;
 
             while ((count = input.read(buffer)) != -1) {
@@ -531,6 +545,15 @@ public class MainActivity extends ComponentActivity {
             musicController = null;
         }
         executor.shutdown();
+        if (web != null) {
+            web.stopLoading();
+            web.removeJavascriptInterface("Nexa");
+            if (root != null) root.removeView(web);
+            web.destroy();
+            web = null;
+        }
+        bitChordView = null;
+        root = null;
         super.onDestroy();
     }
 }

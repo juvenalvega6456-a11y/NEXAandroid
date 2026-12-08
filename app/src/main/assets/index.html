@@ -174,6 +174,11 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 }
 .video-background:focus{outline:none}
 .app{position:relative;z-index:1}
+.app.music-mode>header,.app.music-mode>.search{display:none!important}
+.music-head{margin:0 2px 8px}
+.music-head .page-title{font-size:14px;letter-spacing:2px;margin:0;font-weight:800}
+.bitchord-slot{width:100%;height:calc(100dvh - 180px);min-height:1px}
+
 .bottom{z-index:10}
 .video-tint{
  position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -336,21 +341,8 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </section>
 
 <section id="music" class="page">
-<div class="music-head">
-<div>
-<span class="music-kicker">TU UNIVERSO SONORO</span>
-<h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span> ♫</h2>
-</div>
-</div>
-<div class="music-hero">
-<div class="music-hero-glow"></div>
-<div style="font-size:42px">♫</div>
-<h2>Música en NEXA</h2>
-<p>Tu experiencia musical completa, integrada en NEXA.</p>
-<div class="music-equalizer">
-<i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-</div>
-</div>
+<div class="music-head"><h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span></h2></div>
+<div id="bitchord-slot" class="bitchord-slot"></div>
 </section>
 <section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
@@ -700,6 +692,21 @@ function musicSearchChanged(value){
  if(value.trim())musicView('explorar');
 }
 resumeNexaMedia();
+function positionBitChord(){
+ const slot=document.getElementById('bitchord-slot');
+ const nav=document.querySelector('.bottom');
+ const mini=document.getElementById('musicMiniPlayer');
+ if(!slot||!nav||!document.getElementById('music').classList.contains('active'))return;
+ const navTop=nav.getBoundingClientRect().top;
+ const bottom=mini&&mini.classList.contains('visible')?Math.min(navTop,mini.getBoundingClientRect().top-8):navTop-8;
+ const top=slot.getBoundingClientRect().top;
+ slot.style.height=Math.max(1,bottom-top)+'px';
+ const r=slot.getBoundingClientRect();
+ if(window.Nexa)Nexa.positionBitChord(r.left,r.top,r.width,r.height);
+}
+window.addEventListener('resize',()=>{if(document.getElementById('music').classList.contains('active'))requestAnimationFrame(positionBitChord)});
+const miniObserver=new MutationObserver(()=>{if(document.getElementById('music').classList.contains('active'))requestAnimationFrame(positionBitChord)});
+miniObserver.observe(document.getElementById('musicMiniPlayer'),{attributes:true,attributeFilter:['class']});
 function openTab(id){
  
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -707,7 +714,11 @@ function openTab(id){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
- if(id==='music' && window.Nexa)Nexa.openBitChord();
+ document.querySelector('.app').classList.toggle('music-mode',id==='music');
+ if(window.Nexa){
+  if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}
+  else Nexa.closeBitChord();
+ }
 }
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);

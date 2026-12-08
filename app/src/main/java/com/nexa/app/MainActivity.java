@@ -2,6 +2,7 @@ package com.nexa.app;
 
 import androidx.activity.ComponentActivity;
 import android.view.View;
+import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -200,11 +201,50 @@ public class MainActivity extends ComponentActivity {
         runOnUiThread(() -> {
             if (bitChordView == null) {
                 bitChordView = com.music.bitchord.BitChordHost.create(MainActivity.this);
-                root.addView(bitChordView, new FrameLayout.LayoutParams(-1, -1));
+                FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                    1, 1, Gravity.TOP | Gravity.LEFT
+                );
+                root.addView(bitChordView, params);
             }
-            web.setVisibility(View.GONE);
             bitChordView.setVisibility(View.VISIBLE);
             bitChordView.bringToFront();
+        });
+    }
+
+    @JavascriptInterface
+    public void positionBitChord(float left, float top, float width, float height) {
+        runOnUiThread(() -> {
+            if (bitChordView == null || web == null || root == null) return;
+
+            float density = getResources().getDisplayMetrics().density;
+            int[] webLocation = new int[2];
+            int[] rootLocation = new int[2];
+            web.getLocationOnScreen(webLocation);
+            root.getLocationOnScreen(rootLocation);
+
+            int x = webLocation[0] - rootLocation[0] + Math.round(left * density);
+            int y = webLocation[1] - rootLocation[1] + Math.round(top * density);
+            int w = Math.max(1, Math.round(width * density));
+            int h = Math.max(1, Math.round(height * density));
+
+            FrameLayout.LayoutParams params =
+                (FrameLayout.LayoutParams) bitChordView.getLayoutParams();
+            params.width = w;
+            params.height = h;
+            params.gravity = Gravity.TOP | Gravity.LEFT;
+            params.setMargins(x, y, 0, 0);
+            bitChordView.setLayoutParams(params);
+            bitChordView.setVisibility(View.VISIBLE);
+            bitChordView.bringToFront();
+        });
+    }
+
+    @JavascriptInterface
+    public void closeBitChord() {
+        runOnUiThread(() -> {
+            if (bitChordView != null) {
+                bitChordView.setVisibility(View.GONE);
+            }
         });
     }
 

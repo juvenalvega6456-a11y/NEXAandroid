@@ -810,16 +810,16 @@ function openTab(id){
 }
 const nexaTourSteps=[
  {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
- {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader para pegar enlaces de TikTok, Instagram o Facebook y guardar videos.'},
- {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Abre el módulo musical. Puedes descubrir canciones, buscar artistas y entrar a tu biblioteca.'},
- {tab:'music',selector:'.music-tabs',title:'Explorar y biblioteca',text:'Cambia entre Inicio, Explorar y Mi biblioteca. Usa el buscador para encontrar canciones y artistas.'},
- {tab:'music',selector:'#audiusTracks',title:'Canciones y reproducción',text:'Elige una canción y toca Reproducir. El reproductor inferior permite pausar, avanzar, retroceder y abrir la vista completa.'},
- {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Es el asistente inteligente de NEXA. La conexión actual usa OpenAI API: requiere una clave y saldo disponible en esa cuenta; ChatGPT Plus no incluye ese saldo.'},
- {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
- {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje entras a los ajustes de NEXA, cambias el color y revisas el rendimiento.'},
- {tab:'more',selector:'#performanceCard',title:'Rendimiento y almacenamiento',text:'Aquí ves el espacio total, usado y libre del teléfono, el tamaño aproximado de NEXA y lo que ocupan tus descargas.'},
- {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura y temperatura',text:'Actualiza para revisar el estado térmico y la temperatura de la batería. Limpiar caché elimina solo archivos temporales de NEXA: nunca tus descargas ni documentos.'},
- {tab:'home',selector:'.bottom',title:'Navegación',text:'Esta barra permite cambiar entre Inicio, Música, IA, Discover y Más.'}
+ {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader, pega el enlace de TikTok, Instagram o Facebook y pulsa Descargar. Verás el progreso.'},
+ {tab:'music',selector:'#bitchord-slot',title:'NEXA Music',text:'Aquí está el módulo musical BitChord integrado. Conservamos esta versión de Música tal como estaba en la compilación 120.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre el chat de NEXA IA. Escribe tu pregunta y envíala. Gemini responde usando la conexión configurada.'},
+ {tab:'ai',selector:'.ai-compose',title:'Chat de NEXA IA',text:'Escribe aquí. La conversación usa los colores de la apariencia elegida en NEXA.'},
+ {tab:'ai',selector:'#aiConfig',title:'Conectar Gemini',text:'Pega tu clave de Google AI Studio y guárdala. Se cifra en este teléfono. El nivel gratuito tiene cuotas y límites.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Entra para explorar los contenidos y funciones de Discover.'},
+ {tab:'home',selector:'.settings',title:'Ajustes',text:'Pulsa el engranaje para abrir personalización y rendimiento.'},
+ {tab:'more',selector:'#performanceCard',title:'Rendimiento',text:'Consulta almacenamiento total, usado, libre, tamaño aproximado de NEXA, descargas y temperatura de batería.'},
+ {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura',text:'Limpia solo caché temporal. No elimina tus descargas, música ni archivos personales.'},
+ {tab:'home',selector:'.bottom',title:'Navegación',text:'Usa esta barra para cambiar entre los módulos de NEXA.'}
 ];
 let nexaTourIndex=0;
 function renderNexaTour(){

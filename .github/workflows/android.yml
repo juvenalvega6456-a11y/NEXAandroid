@@ -1,5 +1,5 @@
 name: Construir NEXA APK
-# Rebuild after fixing NEXA IA section nesting that hid the More tab
+# Rebuild after asynchronous performance stats, automatic thermal mode and AI connection fixes
 
 on:
   workflow_dispatch:

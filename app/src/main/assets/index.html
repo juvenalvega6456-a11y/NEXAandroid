@@ -112,6 +112,8 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .arrow{margin-left:auto;font-size:27px}
 .page{display:none;padding:8px 0;animation:pagein .35s ease}
 .page.active{display:block}
+#more.page.active{display:block!important;visibility:visible!important;min-height:55vh;padding:14px 0 110px}
+#more .card{display:block!important;visibility:visible!important;opacity:1}
 @keyframes pagein{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .page-title{font-size:23px;text-shadow:0 0 12px var(--glow);letter-spacing:.5px}
 .card{
@@ -795,18 +797,16 @@ window.addEventListener('resize',()=>{if(document.getElementById('music').classL
 const miniObserver=new MutationObserver(()=>{if(document.getElementById('music').classList.contains('active'))requestAnimationFrame(positionBitChord)});
 miniObserver.observe(document.getElementById('musicMiniPlayer'),{attributes:true,attributeFilter:['class']});
 function openTab(id){
- 
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
+ const page=document.getElementById(id);
+ if(!page){console.error('NEXA: módulo no encontrado',id);return}
+ document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none';});
+ page.classList.add('active');page.style.display='block';
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
+ const app=document.querySelector('.app');if(app)app.classList.toggle('music-mode',id==='music');
  window.scrollTo(0,0);
- if(id==='downloads')loadDownloads();
- if(id==='more')refreshNexaPerformance();
- document.querySelector('.app').classList.toggle('music-mode',id==='music');
- if(window.Nexa){
-  if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}
-  else Nexa.closeBitChord();
- }
+ if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
+ if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}
+ if(window.Nexa){try{if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}else Nexa.closeBitChord();}catch(e){console.error('NEXA module bridge',e);}}
 }
 const nexaTourSteps=[
  {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},

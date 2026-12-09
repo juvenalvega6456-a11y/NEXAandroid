@@ -65,6 +65,7 @@ public class MainActivity extends ComponentActivity {
     private View bitChordView;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService statsExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -209,18 +210,22 @@ public class MainActivity extends ComponentActivity {
         }
 
         private long directoryBytes(File f){if(f==null||!f.exists())return 0L;if(f.isFile())return f.length();long n=0;File[] children=f.listFiles();if(children!=null)for(File x:children)n+=directoryBytes(x);return n;}
-        @JavascriptInterface public String getDeviceStats(){
-            JSONObject d=new JSONObject();
-            try{
-                StatFs st=new StatFs(Environment.getDataDirectory().getPath());long total=st.getTotalBytes(),free=st.getAvailableBytes();
-                long app=directoryBytes(getFilesDir())+directoryBytes(getCacheDir())+directoryBytes(getNoBackupFilesDir())+directoryBytes(new File(getApplicationInfo().dataDir,"code_cache"));
-                try{app+=new File(getApplicationInfo().sourceDir).length();String[] splits=getApplicationInfo().splitSourceDirs;if(splits!=null)for(String s:splits)app+=new File(s).length();}catch(Exception ignored){}
-                File[] ext=getExternalFilesDirs(null);if(ext!=null)for(File f:ext)app+=directoryBytes(f);
-                long downloads=0;String path=Environment.DIRECTORY_MOVIES+"/NEXA/";
-                try(Cursor cur=getContentResolver().query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,new String[]{MediaStore.Video.Media.SIZE},MediaStore.MediaColumns.RELATIVE_PATH+"=?",new String[]{path},null)){if(cur!=null)while(cur.moveToNext())downloads+=Math.max(0,cur.getLong(0));}
-                d.put("totalBytes",total);d.put("availableBytes",free);d.put("usedBytes",Math.max(0,total-free));d.put("appBytes",app);d.put("downloadsBytes",downloads);d.put("thermalStatus",thermalLabel());d.put("batteryTempC",batteryTemp());d.put("batteryLevel",batteryLevel());
-            }catch(Exception e){try{d.put("error",e.getMessage()==null?"No se pudieron leer los datos.":e.getMessage());}catch(Exception ignored){}}
-            return d.toString();
+        @JavascriptInterface public void refreshDeviceStats(){
+            // El cálculo del tamaño de la app puede recorrer muchos archivos: no bloquear el WebView.
+            statsExecutor.execute(()->{
+                JSONObject d=new JSONObject();
+                try{
+                    StatFs st=new StatFs(Environment.getDataDirectory().getPath());
+                    long total=st.getTotalBytes(),free=st.getAvailableBytes();
+                    long app=directoryBytes(getFilesDir())+directoryBytes(getCacheDir())+directoryBytes(getNoBackupFilesDir())+directoryBytes(new File(getApplicationInfo().dataDir,"code_cache"));
+                    try{app+=new File(getApplicationInfo().sourceDir).length();String[] splits=getApplicationInfo().splitSourceDirs;if(splits!=null)for(String path:splits)app+=new File(path).length();}catch(Exception ignored){}
+                    File[] ext=getExternalFilesDirs(null);if(ext!=null)for(File f:ext)app+=directoryBytes(f);
+                    long downloads=0;String path=Environment.DIRECTORY_MOVIES+"/NEXA/";
+                    try(Cursor cur=getContentResolver().query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,new String[]{MediaStore.Video.Media.SIZE},MediaStore.MediaColumns.RELATIVE_PATH+"=?",new String[]{path},null)){if(cur!=null)while(cur.moveToNext())downloads+=Math.max(0,cur.getLong(0));}
+                    d.put("totalBytes",total);d.put("availableBytes",free);d.put("usedBytes",Math.max(0,total-free));d.put("appBytes",app);d.put("downloadsBytes",downloads);d.put("thermalStatus",thermalLabel());d.put("batteryTempC",batteryTemp());d.put("batteryLevel",batteryLevel());
+                }catch(Exception e){try{d.put("error",e.getMessage()==null?"No se pudieron leer los datos.":e.getMessage());}catch(Exception ignored){}}
+                sendJS("window.onNexaDeviceStats&&window.onNexaDeviceStats("+JSONObject.quote(d.toString())+")");
+            });
         }
         private String thermalLabel(){
             if(Build.VERSION.SDK_INT<29)return "No disponible en esta versión de Android";
@@ -640,6 +645,7 @@ public class MainActivity extends ComponentActivity {
         }
         executor.shutdown();
         aiExecutor.shutdownNow();
+        statsExecutor.shutdownNow();
         super.onDestroy();
     }
 }

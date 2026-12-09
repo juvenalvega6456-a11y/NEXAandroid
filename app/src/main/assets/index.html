@@ -894,8 +894,21 @@ window.onNexaAIResponse=function(answer){
 };
 window.onNexaAIError=function(message){
  const detail=String(message||'');
+ const invalidKey=/api key not valid|invalid api key|api_key_invalid|unauthorized|forbidden/i.test(detail);
  const billing=/quota|resource_exhausted|rate limit|429/i.test(detail);
- const friendly=billing?'Gemini alcanzó el límite gratuito o temporal. Espera un momento o revisa las cuotas de Google AI Studio.':'No pude conectar con el servicio: '+detail;
+ let friendly;
+ if(invalidKey){
+  if(window.Nexa)Nexa.clearGeminiKey();
+  const config=document.getElementById('aiConfig');
+  if(config)config.open=true;
+  const status=document.getElementById('aiKeyStatus');
+  if(status)status.textContent='La clave guardada fue rechazada. Genera una clave nueva en Google AI Studio y guárdala aquí.';
+  friendly='La clave de Gemini que estaba guardada no es válida. La eliminé del almacenamiento de NEXA para evitar repetir el error. Crea una clave nueva en Google AI Studio y pégala en “Configurar conexión de Gemini”.';
+ }else if(billing){
+  friendly='Gemini alcanzó el límite gratuito o temporal. Espera a que se renueve la cuota; no es un error de NEXA.';
+ }else{
+  friendly='No pude conectar con Gemini: '+detail;
+ }
  addNexaAIMessage('assistant',friendly);
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;

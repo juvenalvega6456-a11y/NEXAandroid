@@ -229,52 +229,89 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
+        private double parseHistoryDuration(Object value) {
+            if (value == null) return 0;
+            if (value instanceof Number) return ((Number) value).doubleValue();
+            String raw = String.valueOf(value).trim();
+            try {
+                if (raw.matches("\\d+(\\.\\d+)?")) return Double.parseDouble(raw);
+                String[] parts = raw.split(":");
+                double total = 0;
+                for (String part : parts) total = total * 60 + Double.parseDouble(part);
+                return total;
+            } catch (Exception ignored) { return 0; }
+        }
+
         @JavascriptInterface public void searchNexaHistory(String rawQuery) {
             executor.execute(() -> {
                 HttpURLConnection connection = null;
                 try {
                     String query = rawQuery == null ? "" : rawQuery.trim();
-                    if (query.isEmpty()) throw new Exception("Escribe un tema para buscar.");
-                    String[] words = query.toLowerCase(java.util.Locale.ROOT).split("\\s+");
-                    StringBuilder expression = new StringBuilder();
-                    for (String word : words) {
-                        String clean = word.replaceAll("[^\\p{L}\\p{N}_-]", "");
-                        if (clean.isEmpty()) continue;
-                        if (expression.length() > 0) expression.append(" AND ");
-                        expression.append("(title:").append(clean).append(" OR description:").append(clean).append(")");
-                    }
-                    if (expression.length() == 0) throw new Exception("Escribe un tema válido.");
-                    String q = "mediatype:movies AND (" + expression + ")";
-                    String address = "https://archive.org/advancedsearch.php?q=" + java.net.URLEncoder.encode(q, "UTF-8")
-                        + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=description&fl%5B%5D=licenseurl&rows=18&page=1&output=json";
-                    connection = (HttpURLConnection) new URL(address).openConnection();
-                    connection.setRequestMethod("GET");
-                    connection.setConnectTimeout(15000);
-                    connection.setReadTimeout(20000);
-                    connection.setRequestProperty("Accept", "application/json");
-                    connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
-                    int code = connection.getResponseCode();
-                    if (code < 200 || code >= 300) throw new Exception("Internet Archive respondió con HTTP " + code + ".");
-                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                    try (java.io.InputStream in = connection.getInputStream()) {
-                        byte[] chunk = new byte[4096]; int count;
-                        while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
-                    }
-                    JSONObject payload = new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
-                    JSONArray source = payload.optJSONObject("response") == null ? new JSONArray() : payload.getJSONObject("response").optJSONArray("docs");
+                    if (query.isEmpty()) throw new Exception("Escribe el nombre de una historia.");
+                    String normalized = java.text.Normalizer.normalize(query, java.text.Normalizer.Form.NFD)
+                        .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
+
                     JSONArray filtered = new JSONArray();
-                    if (source != null) for (int i = 0; i < source.length(); i++) {
-                        JSONObject item = source.optJSONObject(i);
-                        if (item == null) continue;
-                        String license = item.optString("licenseurl", "").toLowerCase(java.util.Locale.ROOT);
-                        if (license.contains("creativecommons.org/publicdomain") ||
-                            license.contains("creativecommons.org/licenses/by/") ||
-                            license.contains("creativecommons.org/licenses/by-sa/")) {
-                            JSONObject safe = new JSONObject();
-                            safe.put("identifier", item.optString("identifier", ""));
-                            safe.put("title", item.optString("title", "Vídeo histórico"));
-                            safe.put("description", item.optString("description", ""));
-                            filtered.put(safe);
+
+                    // Catálogo verificado: largometraje completo de dominio público.
+                    // Noah's Ark (1928), 1 h 47 min 20 s; dominio público desde 2024.
+                    if (normalized.contains("noah") || normalized.contains("noe") || normalized.contains("arca")) {
+                        JSONObject story = new JSONObject();
+                        story.put("identifier", "noahsark1928");
+                        story.put("title", "El Arca de Noé (Noah's Ark, 1928)");
+                        story.put("description", "Película completa de 1 h 47 min. Relato cinematográfico clásico sobre el diluvio y el Arca de Noé. Obra de dominio público.");
+                        story.put("length", 6439.783);
+                        story.put("duration", "1 h 47 min");
+                        story.put("rights", "Dominio público");
+                        filtered.put(story);
+                    } else {
+                        String[] words = normalized.split("\\s+");
+                        StringBuilder expression = new StringBuilder();
+                        for (String word : words) {
+                            String clean = word.replaceAll("[^\\p{L}\\p{N}_-]", "");
+                            if (clean.isEmpty()) continue;
+                            if (expression.length() > 0) expression.append(" AND ");
+                            expression.append("(title:").append(clean).append(" OR description:").append(clean).append(")");
+                        }
+                        if (expression.length() == 0) throw new Exception("Escribe un tema válido.");
+                        String q = "mediatype:movies AND length:[1800 TO *] AND (" + expression + ") AND (licenseurl:creativecommons OR rights:public)";
+                        String address = "https://archive.org/advancedsearch.php?q=" + java.net.URLEncoder.encode(q, "UTF-8")
+                            + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=description&fl%5B%5D=licenseurl&fl%5B%5D=rights&fl%5B%5D=length&rows=30&page=1&output=json";
+                        connection = (HttpURLConnection) new URL(address).openConnection();
+                        connection.setRequestMethod("GET");
+                        connection.setConnectTimeout(15000);
+                        connection.setReadTimeout(20000);
+                        connection.setRequestProperty("Accept", "application/json");
+                        connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
+                        int code = connection.getResponseCode();
+                        if (code < 200 || code >= 300) throw new Exception("Internet Archive respondió con HTTP " + code + ".");
+                        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                        try (java.io.InputStream in = connection.getInputStream()) {
+                            byte[] chunk = new byte[4096]; int count;
+                            while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                        }
+                        JSONObject payload = new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+                        JSONObject response = payload.optJSONObject("response");
+                        JSONArray source = response == null ? new JSONArray() : response.optJSONArray("docs");
+                        if (source != null) for (int i = 0; i < source.length(); i++) {
+                            JSONObject item = source.optJSONObject(i);
+                            if (item == null) continue;
+                            double seconds = parseHistoryDuration(item.opt("length"));
+                            String license = item.optString("licenseurl", "").toLowerCase(java.util.Locale.ROOT);
+                            String rights = item.optString("rights", "").toLowerCase(java.util.Locale.ROOT);
+                            boolean allowed = rights.contains("public domain") || rights.contains("public-domain") ||
+                                license.contains("creativecommons.org/publicdomain") ||
+                                license.contains("creativecommons.org/licenses/by/") ||
+                                license.contains("creativecommons.org/licenses/by-sa/");
+                            if (seconds < 1800 || !allowed) continue;
+                            JSONObject story = new JSONObject();
+                            story.put("identifier", item.optString("identifier", ""));
+                            story.put("title", item.optString("title", "Historia completa"));
+                            story.put("description", item.optString("description", "Video histórico completo").replaceAll("<[^>]*>", " "));
+                            story.put("length", seconds);
+                            story.put("duration", String.format(java.util.Locale.ROOT, "%d h %02d min", (long)(seconds / 3600), (long)((seconds % 3600) / 60)));
+                            story.put("rights", rights.contains("public") ? "Dominio público" : "Creative Commons");
+                            filtered.put(story);
                         }
                     }
                     JSONObject result = new JSONObject().put("docs", filtered);

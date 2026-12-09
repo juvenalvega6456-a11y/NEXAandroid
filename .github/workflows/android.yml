@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - integracion-bitchord-nexa
+      - nexa-120-gemini-ajustes-tutorial
 
 permissions:
   contents: write

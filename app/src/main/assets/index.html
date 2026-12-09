@@ -315,6 +315,42 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 @media(max-height:650px){.nexa-ai-page{height:calc(100dvh - 125px)}}
 
 .ai-model-card{display:grid;grid-template-columns:1fr auto;gap:7px 10px;padding:12px;border:1px solid var(--n);border-radius:14px;background:var(--panel2)}.ai-model-card strong,.ai-model-card small{display:block}.ai-model-card strong{font-size:12px}.ai-model-card small{font-size:10px;color:#aebdcc;margin-top:4px}.ai-model-card button,.ai-memory-toggle,.ai-memory-clear,.ai-memory-item button,.ai-action-card button{border:1px solid var(--n);border-radius:10px;background:var(--panel2);color:white;padding:9px;font:inherit;font-size:11px}.ai-model-card button{grid-row:span 2;align-self:center;max-width:130px}.ai-model-progress{display:none;grid-column:1/-1;height:7px;border-radius:9px;background:#263444;overflow:hidden}.ai-model-progress div{height:100%;width:0;background:var(--n)}.ai-model-card>small{grid-column:1/-1}.ai-memory-toggle{width:100%;text-align:left}.ai-memory-panel{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.ai-memory-panel p{font-size:11px;color:#aebdcc}.ai-memory-item{display:grid;grid-template-columns:1fr auto auto;gap:5px;margin:7px 0}.ai-memory-item textarea{min-width:0;background:#0b121b;color:white;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:11px}.ai-memory-item button{padding:6px}.ai-action-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border:1px solid var(--n);border-radius:12px;background:var(--panel2)}.ai-action-card span{flex:1 1 100%;font-size:12px}.ai-action-card button:first-of-type{background:var(--n)}
+
+/* NEXA IA: interfaz vertical adaptada al móvil */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{padding-left:0;padding-right:0}
+.app{width:100%;min-width:0}
+.page{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
+.app.ai-mode>header,.app.ai-mode>.search{display:none!important}
+.app.ai-mode{height:100dvh;overflow:hidden}
+.nexa-ai-page{display:none;min-width:0;box-sizing:border-box}
+.nexa-ai-page.active{display:flex!important;flex-direction:column;gap:9px;position:fixed;z-index:5;top:0;bottom:calc(68px + env(safe-area-inset-bottom));left:0;right:0;width:min(100%,520px);height:auto;min-height:0;margin:0 auto;padding:calc(env(safe-area-inset-top) + 9px) 14px 8px;overflow:hidden;background:transparent}
+.ai-top{flex:0 0 auto;min-width:0;padding:2px 0}
+.ai-heading{min-width:0;flex:1}
+.ai-top .page-title{font-size:22px;line-height:1.1}
+.ai-subtitle{font-size:11px}
+.ai-emblem{width:42px;height:42px;flex:0 0 42px}
+.ai-clear{flex:0 0 38px;width:38px;height:38px;padding:0}
+.ai-engine-state{flex:0 0 auto;min-width:0;padding:7px 10px;font-size:11px}
+.ai-model-card{flex:0 0 auto;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:9px 10px;border-radius:13px}
+.ai-model-copy{min-width:0}
+.ai-model-card strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-model-card small{font-size:9px;line-height:1.3;overflow-wrap:anywhere}
+.ai-model-card button{grid-row:1/3;grid-column:2;max-width:112px;padding:8px;font-size:10px}
+.ai-model-card>small{grid-column:1/-1}
+.ai-model-progress{grid-column:1/-1}
+.ai-chat{flex:1 1 auto;min-height:0;width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding:8px 2px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ai-welcome{max-width:100%;margin:auto;padding:18px 10px}
+.ai-message{max-width:88%;min-width:0;overflow-wrap:anywhere}
+.ai-composer{flex:0 0 auto;width:100%;min-width:0;padding:7px;gap:7px}
+.ai-composer textarea{min-width:0;width:0;flex:1;font-size:14px}
+.ai-composer button{flex:0 0 42px;width:42px;height:42px}
+.ai-footnote{flex:0 0 auto;font-size:9px;padding-bottom:2px}
+.bottom{z-index:30;left:0;right:0;bottom:0;width:100%;max-width:520px;padding:8px 2px max(8px,env(safe-area-inset-bottom))}
+.bottom .nav{min-width:0;flex:1;font-size:10px}
+.bottom .nav span{font-size:21px}
+body.ai-mode{overflow:hidden}
+@media(max-height:650px){.nexa-ai-page.active{gap:6px;padding-top:calc(env(safe-area-inset-top) + 5px)}.ai-top{padding:0}.ai-emblem{width:36px;height:36px;flex-basis:36px}.ai-engine-state{padding:5px 8px}.ai-model-card{padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -369,27 +405,12 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div id="bitchord-slot" class="bitchord-slot"></div>
 </section>
 <section id="ai" class="page nexa-ai-page">
-  <div class="ai-top">
-    <div class="ai-emblem"><div class="ai-core"><span>N</span></div></div>
-    <div><h2 class="page-title">NEXA <span style="color:var(--n)">IA</span></h2><p class="ai-subtitle">Asistente inteligente local</p></div>
-    <button class="ai-clear" type="button" onclick="clearNexaChat()" aria-label="Limpiar conversación">⌫</button>
-  </div>
-  <div class="ai-engine-state" id="aiEngineState"><span class="ai-state-dot"></span><span>Comprobando motor local…</span></div>
-  <div class="ai-model-card"><div><strong>Modelo local GGUF</strong><small id="aiModelDescription">Qwen3 0.6B · Q4_K_M · descarga aproximada 484 MB</small></div><button id="aiModelButton" onclick="manageNexaModel()">Preparar modelo</button><div class="ai-model-progress" id="aiModelProgress"><div id="aiModelProgressFill"></div></div><small id="aiModelStatus">Se guarda en el almacenamiento privado. Tras descargarlo funciona sin conexión.</small></div>
-  <button class="ai-memory-toggle" onclick="toggleNexaMemory()">◈ Memoria local · <span id="aiMemoryCount">0</span></button><div class="ai-memory-panel" id="aiMemoryPanel" hidden><p>Memoria automática local. Puedes corregir o eliminar cualquier recuerdo.</p><div id="aiMemoryList"></div><button class="ai-memory-clear" onclick="clearNexaMemory()">Eliminar toda la memoria</button></div>
-  <div class="ai-chat" id="aiChat" aria-live="polite">
-    <div class="ai-welcome" id="aiWelcome">
-      <div class="ai-welcome-mark">✧</div>
-      <h3>Bienvenido a NEXA.</h3>
-      <p>Tu asistente inteligente está preparado.</p>
-      <span>Conocimiento · Análisis · Control de NEXA</span>
-    </div>
-  </div>
-  <div class="ai-composer">
-    <textarea id="aiPrompt" rows="1" maxlength="4000" placeholder="Escribe un mensaje…" aria-label="Mensaje para NEXA IA" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendNexaMessage()}"></textarea>
-    <button type="button" id="aiSend" onclick="sendNexaMessage()" aria-label="Enviar mensaje">➤</button>
-  </div>
-  <p class="ai-footnote">Conversaciones guardadas en este dispositivo.</p>
+<div class="ai-top"><div class="ai-emblem"><div class="ai-core"><span>N</span></div></div><div class="ai-heading"><h2 class="page-title">NEXA <span style="color:var(--n)">IA</span></h2><p class="ai-subtitle">Tu asistente inteligente</p></div><button class="ai-clear" type="button" onclick="clearNexaChat()" aria-label="Nueva conversación">＋</button></div>
+<div class="ai-engine-state" id="aiEngineState"><span class="ai-state-dot"></span><span>Comprobando motor local…</span></div>
+<div class="ai-model-card"><div class="ai-model-copy"><strong>Modelo local · Qwen3 0.6B</strong><small id="aiModelDescription">Q3_K_M · 414 MB · funciona sin conexión</small></div><button id="aiModelButton" onclick="manageNexaModel()">Preparar IA</button><div class="ai-model-progress" id="aiModelProgress"><div id="aiModelProgressFill"></div></div><small id="aiModelStatus">El modelo se guarda en el dispositivo.</small></div>
+<div class="ai-chat" id="aiChat" aria-live="polite"><div class="ai-welcome" id="aiWelcome"><div class="ai-welcome-mark">✧</div><h3>Bienvenido a NEXA.</h3><p>Tu asistente inteligente está preparado.</p><span>Conocimiento · Análisis · Control de NEXA</span></div></div>
+<div class="ai-composer"><textarea id="aiPrompt" rows="1" maxlength="4000" placeholder="Escribe un mensaje…" aria-label="Mensaje para NEXA IA" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendNexaMessage()}"></textarea><button type="button" id="aiSend" onclick="sendNexaMessage()" aria-label="Enviar mensaje">➤</button></div>
+<p class="ai-footnote">Tus conversaciones se guardan en este dispositivo.</p>
 </section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
@@ -405,7 +426,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
 <button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
 </div></div>
-<div class="card"><h3>Memoria de NEXA IA</h3><p class="empty">Consulta, corrige o elimina los recuerdos guardados localmente por tu asistente.</p><button class="action" onclick="openTab('ai');setTimeout(toggleNexaMemory,100)">Administrar memoria local</button></div>
+<div class="card"><h3>Memoria de NEXA IA · <span id="aiMemoryCount">0</span> recuerdos</h3><p class="empty">Consulta, corrige o elimina los recuerdos guardados localmente por tu asistente.</p><button class="action" onclick="toggleNexaMemory()">Administrar memoria local</button><div class="ai-memory-panel" id="aiMemoryPanel" hidden><p>Memoria automática local. Puedes corregir o eliminar cualquier recuerdo.</p><div id="aiMemoryList"></div><button class="ai-memory-clear" onclick="clearNexaMemory()">Eliminar toda la memoria</button></div></div>
 <div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
 </section>
 </div>
@@ -762,6 +783,8 @@ function openTab(id){
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
  document.querySelector('.app').classList.toggle('music-mode',id==='music');
+ document.querySelector('.app').classList.toggle('ai-mode',id==='ai');
+ document.body.classList.toggle('ai-mode',id==='ai');
  if(window.Nexa){
   if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}
   else Nexa.closeBitChord();

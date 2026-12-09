@@ -16,6 +16,8 @@ import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.StatFs;
@@ -193,17 +195,35 @@ public class MainActivity extends ComponentActivity {
                     }
                     JSONObject generation=new JSONObject().put("maxOutputTokens",600).put("temperature",0.65);
                     JSONObject body=new JSONObject().put("systemInstruction",new JSONObject().put("parts",new JSONArray().put(new JSONObject().put("text","Eres NEXA IA, asistente inteligente integrado en NEXA. Responde en español con estilo técnico, preciso y avanzado. Prioriza respuestas claras y directas; amplía cuando el usuario lo pida. Si no sabes algo, dilo.")))).put("contents",contents).put("generationConfig",generation);
-                    URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+java.net.URLEncoder.encode(key,"UTF-8"));
+                    URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+java.net.URLEncoder.encode(key,"UTF-8"));
                     c=(HttpURLConnection)url.openConnection();c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(45000);c.setDoOutput(true);c.setUseCaches(false);c.setRequestProperty("Content-Type","application/json; charset=utf-8");
                     try(OutputStream out=c.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
-                    int status=c.getResponseCode();java.io.InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
-                    ByteArrayOutputStream buf=new ByteArrayOutputStream();byte[] chunk=new byte[4096];int n;while((n=in.read(chunk))!=-1)buf.write(chunk,0,n);in.close();
-                    JSONObject response=new JSONObject(new String(buf.toByteArray(),StandardCharsets.UTF_8));
-                    if(status<200||status>=300){JSONObject err=response.optJSONObject("error");String detail=err==null?"Error de Gemini ("+status+").":err.optString("message","Error de Gemini.");throw new Exception(detail);}
-                    JSONArray candidates=response.optJSONArray("candidates");String answer="";
-                    if(candidates!=null&&candidates.length()>0){JSONArray parts=candidates.getJSONObject(0).optJSONObject("content").optJSONArray("parts");if(parts!=null)for(int i=0;i<parts.length();i++)answer+=parts.getJSONObject(i).optString("text","");}
-                    if(answer.trim().isEmpty())throw new Exception("Gemini no devolvió texto. Inténtalo otra vez.");
-                    sendJS("window.onNexaAIResponse&&window.onNexaAIResponse("+JSONObject.quote(answer)+")");
+                    int status=c.getResponseCode();
+                    if(status<200||status>=300){
+                        java.io.InputStream err=c.getErrorStream();ByteArrayOutputStream errorBuf=new ByteArrayOutputStream();
+                        if(err!=null){byte[] chunk=new byte[2048];int count;while((count=err.read(chunk))!=-1)errorBuf.write(chunk,0,count);err.close();}
+                        JSONObject response=new JSONObject(new String(errorBuf.toByteArray(),StandardCharsets.UTF_8));
+                        JSONObject error=response.optJSONObject("error");
+                        throw new Exception(error==null?"Error de Gemini ("+status+").":error.optString("message","Error de Gemini."));
+                    }
+                    StringBuilder answer=new StringBuilder();
+                    try(BufferedReader reader=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
+                        String line;
+                        while((line=reader.readLine())!=null){
+                            if(!line.startsWith("data:"))continue;
+                            String data=line.substring(5).trim();if(data.isEmpty()||data.equals("[DONE]"))continue;
+                            JSONObject event=new JSONObject(data);JSONArray candidates=event.optJSONArray("candidates");
+                            if(candidates==null||candidates.length()==0)continue;
+                            JSONObject content= candidates.getJSONObject(0).optJSONObject("content");
+                            if(content==null)continue;JSONArray parts=content.optJSONArray("parts");if(parts==null)continue;
+                            for(int i=0;i<parts.length();i++){
+                                String piece=parts.getJSONObject(i).optString("text","");
+                                if(!piece.isEmpty()){answer.append(piece);sendJS("window.onNexaAIChunk&&window.onNexaAIChunk("+JSONObject.quote(piece)+")");}
+                            }
+                        }
+                    }
+                    if(answer.toString().trim().isEmpty())throw new Exception("Gemini no devolvió texto. Inténtalo otra vez.");
+                    sendJS("window.onNexaAIResponse&&window.onNexaAIResponse("+JSONObject.quote(answer.toString())+")");
                 }catch(Exception e){String msg=e.getMessage()==null?"No se pudo conectar con Gemini.":e.getMessage();sendJS("window.onNexaAIError&&window.onNexaAIError("+JSONObject.quote(msg)+")");}
                 finally{if(c!=null)c.disconnect();}
             });

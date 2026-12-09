@@ -199,11 +199,11 @@ class NexaLocalAIManager(
                     thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0)
                 )
 
-                conversation = activeEngine.createConversation(config)
-                activeConversation = conversation
+                val currentConversation = activeEngine.createConversation(config)
+                conversation = currentConversation
+                activeConversation = currentConversation
                 generating = true
                 val responseText = StringBuilder()
-                val currentConversation = conversation
 
                 currentConversation.sendMessageStream(userText, object : MessageCallback {
                     override fun onMessage(message: Message) {

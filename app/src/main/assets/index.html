@@ -291,7 +291,23 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  color:var(--panel);font-size:27px;
 }
 
-\n</style>
+\n
+/* NEXA IA + AJUSTES */
+.nexa-chat{border:1px solid var(--n);border-radius:18px;background:rgba(7,13,22,.92);box-shadow:0 0 14px var(--glow);overflow:hidden;display:flex;flex-direction:column;min-height:62vh}
+.nexa-chat-head{display:flex;align-items:center;gap:11px;padding:13px;border-bottom:1px solid var(--line);background:#101a26}
+.nexa-core{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--n);font-size:26px;border:1px solid var(--n);box-shadow:0 0 14px var(--glow)}
+.nexa-chat-head strong,.nexa-chat-head small{display:block}.nexa-chat-head small{font-size:10px;color:#aebdcc;margin-top:3px}
+.nexa-online{margin-left:auto;font-size:9px;color:#52e89a}
+.nexa-chat-messages{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:270px;max-height:52vh;overflow:auto}
+.nexa-bubble{max-width:90%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.nexa-bot{align-self:flex-start;background:#172434;border:1px solid var(--line);color:#f4f7fb}
+.nexa-user{align-self:flex-end;background:color-mix(in srgb,var(--n) 24%,#101923);border:1px solid var(--n);color:white}
+.nexa-chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.nexa-chat-compose input{min-width:0;flex:1;background:#080e16;border:1px solid #344657;border-radius:12px;padding:12px;color:white;font:inherit;outline:none}
+.nexa-chat-compose button{width:46px;border:0;border-radius:12px;background:var(--n);color:#071019;font-size:20px;font-weight:bold}
+.nexa-chat-note{font-size:10px;color:#8f9cab;text-align:center;margin:0;padding:0 8px 10px}
+
+</style>
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -344,22 +360,31 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="music-head"><h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span></h2></div>
 <div id="bitchord-slot" class="bitchord-slot"></div>
 </section>
-<section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
+<section id="ai" class="page">
+<h2 class="page-title">NEXA IA <span style="color:var(--n)">✧</span></h2>
+<div class="nexa-chat">
+ <div class="nexa-chat-head"><div class="nexa-core">✧</div><div><strong>NEXA IA</strong><small>Asistente local · Disponible sin API key</small></div><span class="nexa-online">● LOCAL</span></div>
+ <div id="nexaChatMessages" class="nexa-chat-messages"><div class="nexa-bubble nexa-bot">Bienvenido a NEXA. Tu asistente inteligente está preparado. Puedo explicarte cómo funciona cada módulo y ayudarte a usar la aplicación.</div></div>
+ <div class="nexa-chat-compose"><input id="nexaChatInput" type="text" placeholder="Escribe tu mensaje..." autocomplete="off" onkeydown="if(event.key==='Enter')sendNexaMessage()"><button onclick="sendNexaMessage()" aria-label="Enviar">➤</button></div>
+ <p class="nexa-chat-note">Modo local: respuestas integradas, sin cobros ni clave externa.</p>
+</div></section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
-<h2 class="page-title">NEXA · Personalización</h2>
-<div class="card"><h3>Elige tu color neón</h3><p class="empty">El color seleccionado cambia los bordes, luces, botones y detalles.</p>
-<div class="colors">
-<button class="color-option" onclick="setTheme('#00f06a')"><div class="dot" style="background:#00f06a;box-shadow:0 0 13px #00f06a"></div>Verde</button>
-<button class="color-option" onclick="setTheme('#078bff')"><div class="dot" style="background:#078bff;box-shadow:0 0 13px #078bff"></div>Azul</button>
-<button class="color-option" onclick="setTheme('#a52cff')"><div class="dot" style="background:#a52cff;box-shadow:0 0 13px #a52cff"></div>Morado</button>
-<button class="color-option" onclick="setTheme('#ff27a8')"><div class="dot" style="background:#ff27a8;box-shadow:0 0 13px #ff27a8"></div>Rosa</button>
-<button class="color-option" onclick="setTheme('#ff2424')"><div class="dot" style="background:#ff2424;box-shadow:0 0 13px #ff2424"></div>Rojo</button>
-<button class="color-option" onclick="setTheme('#ffc928')"><div class="dot" style="background:#ffc928;box-shadow:0 0 13px #ffc928"></div>Dorado</button>
-<button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
-<button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
+<h2 class="page-title">NEXA · Ajustes</h2>
+<div class="card"><h3>🎨 Apariencia</h3><p class="empty">Cambia el color neón de NEXA y del chat. El fondo galaxia se conserva.</p><div class="colors">
+<button class="color-option" onclick="setTheme('#00f06a')"><div class="dot" style="background:#00f06a"></div>Verde</button>
+<button class="color-option" onclick="setTheme('#078bff')"><div class="dot" style="background:#078bff"></div>Azul</button>
+<button class="color-option" onclick="setTheme('#a52cff')"><div class="dot" style="background:#a52cff"></div>Morado</button>
+<button class="color-option" onclick="setTheme('#ff27a8')"><div class="dot" style="background:#ff27a8"></div>Rosa</button>
+<button class="color-option" onclick="setTheme('#ff2424')"><div class="dot" style="background:#ff2424"></div>Rojo</button>
+<button class="color-option" onclick="setTheme('#ffc928')"><div class="dot" style="background:#ffc928"></div>Dorado</button>
+<button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df"></div>Turquesa</button>
+<button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff"></div>Blanco</button>
 </div></div>
-<div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
+<div class="card"><h3>📱 Rendimiento y almacenamiento</h3><div id="deviceStats" class="empty">Pulsa actualizar para consultar el dispositivo.</div><button class="action" onclick="refreshDeviceStats()">Actualizar información</button></div>
+<div class="card"><h3>🌡️ Temperatura y consumo</h3><div id="batteryStats" class="empty">Temperatura de batería disponible cuando Android la informa.</div><p class="empty">Para reducir el calentamiento: baja el brillo, evita usar varias apps pesadas a la vez, cierra descargas cuando no las necesites y deja descansar el teléfono si está caliente. NEXA no puede enfriar físicamente el dispositivo.</p><button class="action" onclick="refreshDeviceStats()">Actualizar temperatura</button></div>
+<div class="card"><h3>🧹 Limpieza segura</h3><p class="empty">Elimina únicamente archivos temporales de caché de NEXA. No borra música, videos ni tus descargas.</p><div id="cleanResult" class="empty"></div><button class="action" onclick="clearNexaCache()">Limpiar caché de NEXA</button></div>
+<div class="card"><h3>➜ Tutorial interactivo</h3><p class="empty">Guía paso a paso con indicaciones para conocer cada función.</p><button class="action" onclick="startNexaTutorial()">Iniciar tutorial</button></div>
 </section>
 </div>
 
@@ -727,10 +752,62 @@ function setTheme(color){
  if(video)video.style.filter='none';
  document.documentElement.style.setProperty('--video-tint',color);
  localStorage.setItem('nexa-theme',color);
+ document.querySelectorAll('.nexa-chat').forEach(el=>el.style.borderColor=color);
 }
 const savedTheme=localStorage.getItem('nexa-theme');
 if(savedTheme)setTheme(savedTheme);
 
+
+function refreshDeviceStats(){
+ const box=document.getElementById('deviceStats'),bat=document.getElementById('batteryStats');
+ try{
+  if(!window.Nexa||!Nexa.getDeviceInfo){box.textContent='Datos del dispositivo no disponibles en esta versión.';return}
+  const d=JSON.parse(Nexa.getDeviceInfo()),gb=n=>(n/1073741824).toFixed(2)+' GB';
+  box.innerHTML='<b>Almacenamiento del teléfono</b><br>Total: '+gb(d.total)+'<br>Disponible: '+gb(d.free)+'<br>Ocupado: '+gb(d.total-d.free)+'<br><br><b>Datos internos de NEXA:</b> '+d.appMB.toFixed(1)+' MB<br><b>Descargas administradas por NEXA:</b> '+d.downloadsMB.toFixed(1)+' MB';
+  bat.textContent=d.batteryTemp>=0?'Temperatura de batería: '+(d.batteryTemp/10).toFixed(1)+' °C':'Android no informó la temperatura de batería.';
+ }catch(e){box.textContent='No se pudo consultar el almacenamiento.'}
+}
+function clearNexaCache(){
+ if(!window.Nexa||!Nexa.clearNexaCache)return;
+ if(!confirm('¿Eliminar únicamente los archivos temporales de caché de NEXA?'))return;
+ const freed=Nexa.clearNexaCache();
+ document.getElementById('cleanResult').textContent='Caché limpiada. Espacio liberado: '+Number(freed).toFixed(1)+' MB.';
+ refreshDeviceStats();
+}
+const nexaTour=[['Inicio','Aquí encuentras los módulos principales de NEXA.'],['Downloader','Pega enlaces de TikTok, Instagram o Facebook y revisa Mis descargas.'],['Música','Abre NEXA Music para explorar y reproducir música.'],['NEXA IA','Habla con tu asistente y pregunta cómo usar la aplicación.'],['Discover','Explora contenido y descubre nuevos temas.'],['Ajustes','Cambia la apariencia, revisa almacenamiento y temperatura, limpia solo la caché y vuelve a abrir este tutorial.']];
+function startNexaTutorial(){
+ let i=0,overlay=document.createElement('div');
+ overlay.style.cssText='position:fixed;inset:0;z-index:100;background:#000c;display:flex;align-items:center;justify-content:center;padding:22px';
+ const card=document.createElement('div');card.style.cssText='width:100%;max-width:360px;background:#101a26;border:1px solid var(--n);border-radius:18px;padding:20px;color:white;box-shadow:0 0 22px var(--glow)';
+ const title=document.createElement('h3'),desc=document.createElement('p'),next=document.createElement('button'),close=document.createElement('button');
+ next.className='action';close.className='action';close.textContent='Salir';card.append(title,desc,next,close);overlay.append(card);document.body.append(overlay);
+ function draw(){title.textContent='➜ '+nexaTour[i][0];desc.textContent=nexaTour[i][1];next.textContent=i===nexaTour.length-1?'Finalizar':'Siguiente'}
+ next.onclick=()=>{if(i===nexaTour.length-1)overlay.remove();else{ i++;draw();}};
+ close.onclick=()=>overlay.remove();draw();
+}
+const nexaKnowledge=[
+ [/hola|buenas|buenos días|buenas tardes/i,'¡Hola! Soy NEXA IA. Puedo explicarte los módulos, los ajustes, las descargas y NEXA Music. ¿Qué necesitas saber?'],
+ [/m[uú]sica|bitchord|reproductor/i,'NEXA Music está integrado dentro de la aplicación. Entra desde la pestaña Música de la barra inferior; el reproductor aparece dentro de NEXA y puedes seguir usando la navegación inferior.'],
+ [/descarg|tiktok|instagram|facebook/i,'En Downloader selecciona TikTok, Instagram o Facebook, pega el enlace del contenido y pulsa Descargar video. Tus elementos aparecen en Mis descargas y se guardan en Movies/NEXA.'],
+ [/ajustes|apariencia|color|tema/i,'En Ajustes puedes elegir entre verde, azul, morado, rosa, rojo, dorado, turquesa y blanco. El color cambia los detalles visuales y el chat; el fondo galaxia se mantiene.'],
+ [/almacenamiento|espacio|peso|memoria/i,'En Ajustes > Rendimiento y almacenamiento pulsa Actualizar información. Verás espacio total, disponible, ocupado, datos internos de NEXA y descargas administradas por la app.'],
+ [/temperatura|calor|calienta|recalienta|bater[ií]a/i,'En Ajustes > Temperatura y consumo puedes consultar la temperatura de batería si Android la informa. Para bajar el calor, reduce brillo, evita varias apps pesadas y deja descansar el teléfono si está caliente.'],
+ [/limpiar|limpieza|cach[eé]/i,'La limpieza de NEXA elimina solo archivos temporales de caché. No borra tus descargas ni la música guardada.'],
+ [/tutorial|gu[ií]a|aprender/i,'Entra en Ajustes y pulsa Iniciar tutorial. Verás una guía paso a paso de Inicio, Downloader, Música, NEXA IA, Discover y Ajustes.'],
+ [/discover|descubrir/i,'Discover es el espacio de NEXA para explorar contenido, temas y recomendaciones.'],
+ [/qui[eé]n eres|qu[eé] eres|nexa ia/i,'Soy NEXA IA, el asistente integrado de esta versión. Funcionó en modo local con información y ayuda sobre las funciones de NEXA; no requiere una API key.']
+];
+function nexaLocalAnswer(q){
+ for(const [re,answer] of nexaKnowledge)if(re.test(q))return answer;
+ return 'Puedo ayudarte con Downloader, NEXA Music, Discover, apariencia, almacenamiento, temperatura, limpieza y el tutorial. Esta versión funciona sin conexión a una IA generativa externa; todavía no tiene un modelo de lenguaje local completo.';
+}
+function sendNexaMessage(){
+ const input=document.getElementById('nexaChatInput'),box=document.getElementById('nexaChatMessages');
+ if(!input||!box)return;const q=input.value.trim();if(!q)return;
+ const user=document.createElement('div');user.className='nexa-bubble nexa-user';user.textContent=q;box.append(user);input.value='';
+ const answer=document.createElement('div');answer.className='nexa-bubble nexa-bot';answer.textContent=nexaLocalAnswer(q);box.append(answer);box.scrollTop=box.scrollHeight;
+ try{const history=JSON.parse(localStorage.getItem('nexa-chat-history')||'[]');history.push({q,a:answer.textContent});localStorage.setItem('nexa-chat-history',JSON.stringify(history.slice(-30)));}catch(e){}
+}
 function searchModules(value){
  const q=value.toLowerCase();
  document.querySelectorAll('.module').forEach(m=>{

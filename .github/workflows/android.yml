@@ -1,4 +1,5 @@
 name: Construir NEXA APK
+# Rebuild after fixing NEXA IA section nesting that hid the More tab
 
 on:
   workflow_dispatch:

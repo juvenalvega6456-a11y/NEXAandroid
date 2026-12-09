@@ -5,6 +5,7 @@ plugins {
 android {
     namespace 'com.nexa.app'
     compileSdk 37
+    ndkVersion '27.2.12479018'
 
     defaultConfig {
         applicationId 'com.nexa.app'
@@ -12,6 +13,13 @@ android {
         targetSdk 35
         versionCode 1
         versionName '1.0'
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild {
+            cmake { arguments '-DANDROID_STL=c++_shared' }
+        }
+    }
+    externalNativeBuild {
+        cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' }
     }
     packaging {
         resources {
@@ -23,14 +31,10 @@ android {
 dependencies {
     implementation project(':local-libs:yt-dlp-android')
     implementation project(':bitchord')
-
     implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-session:1.11.1'
-    // BitChordApplication exposes Coil 3 types in its superclass signature.
     implementation 'io.coil-kt.coil3:coil:3.0.4'
-    // Required on the app compile classpath because BitChordApplication implements WorkManager Configuration.Provider.
     implementation 'androidx.work:work-runtime-ktx:2.10.1'
-    // Package ONNX Runtime in the final APK; Android library modules cannot embed local AAR files.
     implementation files('../bitchord-integration/libs/onnxruntime-android-1.28.0-automix.aar')
 }

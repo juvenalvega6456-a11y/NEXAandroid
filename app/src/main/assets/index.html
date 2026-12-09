@@ -368,6 +368,7 @@ body.ai-mode{overflow:hidden}
 .nexa-tutorial-actions button{border:1px solid #40516a;border-radius:11px;padding:10px 13px;background:#1a2a40;color:#fff;font-size:12px;font-weight:700}
 .nexa-tutorial-actions #nexaTutorialNext{background:var(--n);border-color:var(--n);color:#fff}
 .nexa-tutorial-actions button:disabled{opacity:.35}
+.nexa-tutorial-arrow{position:fixed;z-index:1203;display:none;pointer-events:none;color:var(--n);font-size:38px;font-weight:900;line-height:1;text-shadow:0 0 14px var(--glow);filter:drop-shadow(0 2px 5px #000)}
 .nexa-tutorial-focus{position:relative!important;z-index:1201!important;outline:2px solid var(--n)!important;outline-offset:4px!important;border-radius:12px!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--n) 25%,transparent),0 0 25px var(--glow)!important}
 @media(max-height:680px){.nexa-tutorial-card{bottom:calc(72px + env(safe-area-inset-bottom));padding:14px}.nexa-tutorial-card h2{font-size:18px;margin:8px 0 5px}.nexa-tutorial-card p{font-size:12px;margin-bottom:9px}}
 </style>
@@ -452,7 +453,7 @@ body.ai-mode{overflow:hidden}
 </div>
 
 <div class="nexa-tutorial" id="nexaTutorial" hidden aria-modal="true" role="dialog" aria-labelledby="nexaTutorialTitle">
-<div class="nexa-tutorial-shade"></div>
+<div class="nexa-tutorial-shade"></div><div class="nexa-tutorial-arrow" id="nexaTutorialArrow" aria-hidden="true">⬆</div>
 <div class="nexa-tutorial-card">
 <div class="nexa-tutorial-brand"><span>✧</span> NEXA · GUÍA INICIAL <span id="nexaTutorialCount">1 / 8</span></div>
 <h2 id="nexaTutorialTitle">Bienvenido a NEXA</h2>
@@ -948,7 +949,7 @@ const nexaTutorialSteps=[
 let nexaTutorialIndex=0;
 let nexaTutorialTarget=null;
 function clearNexaTutorialFocus(){
- if(nexaTutorialTarget){nexaTutorialTarget.classList.remove("nexa-tutorial-focus");nexaTutorialTarget=null;}
+ if(nexaTutorialTarget){nexaTutorialTarget.classList.remove("nexa-tutorial-focus");nexaTutorialTarget=null;}const arrow=document.getElementById("nexaTutorialArrow");if(arrow)arrow.style.display="none";
 }
 function renderNexaTutorial(){
  const step=nexaTutorialSteps[nexaTutorialIndex];
@@ -958,8 +959,8 @@ function renderNexaTutorial(){
  if(step.tab && document.querySelector(".page.active")?.id!==step.tab)openTab(step.tab);
  if(step.target){
   nexaTutorialTarget=document.querySelector(step.target);
-  if(nexaTutorialTarget){nexaTutorialTarget.classList.add("nexa-tutorial-focus");}
- }
+  if(nexaTutorialTarget){nexaTutorialTarget.scrollIntoView({behavior:"smooth",block:"center"});nexaTutorialTarget.classList.add("nexa-tutorial-focus");const r=nexaTutorialTarget.getBoundingClientRect(),arrow=document.getElementById("nexaTutorialArrow");if(arrow){arrow.style.display="block";arrow.style.left=Math.max(8,Math.min(innerWidth-48,r.left+r.width/2-18))+"px";arrow.style.top=Math.max(8,Math.min(innerHeight-55,r.bottom+5))+"px";}}
+ }else{const arrow=document.getElementById("nexaTutorialArrow");if(arrow)arrow.style.display="none";}
  document.getElementById("nexaTutorialTitle").textContent=step.title;
  document.getElementById("nexaTutorialText").textContent=step.text;
  document.getElementById("nexaTutorialCount").textContent=(nexaTutorialIndex+1)+" / "+nexaTutorialSteps.length;

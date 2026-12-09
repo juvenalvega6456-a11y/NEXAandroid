@@ -25,6 +25,16 @@ import android.content.ContentValues;
 import android.provider.MediaStore;
 import android.database.Cursor;
 import android.net.Uri;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import java.security.KeyStore;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 import dev.ffmpegkit_maintained.ytdlp.YtDlp;
 import dev.ffmpegkit_maintained.ytdlp.YtDlpRequest;
@@ -44,6 +54,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -120,6 +131,142 @@ public class MainActivity extends Activity {
     }
 
     private class NEXABridge {
+
+
+        private static final String AI_PREFS = "nexa_ai_secure";
+        private static final String AI_KEY = "openai_key";
+        private static final String AI_ALIAS = "NEXA_OpenAI_Key";
+
+        private SecretKey getAISecretKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
+            keyStore.load(null);
+            if (keyStore.containsAlias(AI_ALIAS)) {
+                return ((KeyStore.SecretKeyEntry) keyStore.getEntry(AI_ALIAS, null)).getSecretKey();
+            }
+            KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            generator.init(new KeyGenParameterSpec.Builder(
+                AI_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
+            ).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+             .setRandomizedEncryptionRequired(true)
+             .build());
+            return generator.generateKey();
+        }
+
+        private String readAIKey() throws Exception {
+            String packed = getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString(AI_KEY, "");
+            if (packed == null || packed.isEmpty()) return "";
+            byte[] data = Base64.decode(packed, Base64.NO_WRAP);
+            byte[] iv = java.util.Arrays.copyOfRange(data, 0, 12);
+            byte[] encrypted = java.util.Arrays.copyOfRange(data, 12, data.length);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, getAISecretKey(), new GCMParameterSpec(128, iv));
+            return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+        }
+
+        @JavascriptInterface
+        public boolean hasOpenAIKey() {
+            try { return !readAIKey().isEmpty(); } catch (Exception error) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean saveOpenAIKey(String key) {
+            try {
+                String clean = key == null ? "" : key.trim();
+                if (!clean.startsWith("sk-") || clean.length() < 20) return false;
+                Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+                cipher.init(Cipher.ENCRYPT_MODE, getAISecretKey());
+                byte[] encrypted = cipher.doFinal(clean.getBytes(StandardCharsets.UTF_8));
+                byte[] iv = cipher.getIV();
+                byte[] packed = new byte[iv.length + encrypted.length];
+                System.arraycopy(iv, 0, packed, 0, iv.length);
+                System.arraycopy(encrypted, 0, packed, iv.length, encrypted.length);
+                getSharedPreferences(AI_PREFS, MODE_PRIVATE).edit()
+                    .putString(AI_KEY, Base64.encodeToString(packed, Base64.NO_WRAP))
+                    .apply();
+                return true;
+            } catch (Exception error) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void clearOpenAIKey() {
+            getSharedPreferences(AI_PREFS, MODE_PRIVATE).edit().remove(AI_KEY).apply();
+        }
+
+        @JavascriptInterface
+        public void chatWithOpenAI(String messagesJson) {
+            aiExecutor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    String apiKey = readAIKey();
+                    if (apiKey.isEmpty()) throw new Exception("Primero configura tu clave de OpenAI.");
+                    JSONArray messages = new JSONArray(messagesJson);
+                    JSONArray input = new JSONArray();
+                    int start = Math.max(0, messages.length() - 14);
+                    for (int i = start; i < messages.length(); i++) {
+                        JSONObject message = messages.getJSONObject(i);
+                        String role = message.optString("role", "user");
+                        if (!role.equals("user") && !role.equals("assistant")) continue;
+                        JSONObject item = new JSONObject();
+                        item.put("role", role);
+                        item.put("content", message.optString("content", ""));
+                        input.put(item);
+                    }
+                    JSONObject body = new JSONObject();
+                    body.put("model", "gpt-4.1-mini");
+                    body.put("instructions", "Eres NEXA IA, el asistente inteligente integrado en la aplicación NEXA. Responde en español de forma clara, útil, precisa y amable. Si no sabes algo, dilo con honestidad.");
+                    body.put("input", input);
+
+                    connection = (HttpURLConnection) new URL("https://api.openai.com/v1/responses").openConnection();
+                    connection.setRequestMethod("POST");
+                    connection.setConnectTimeout(20000);
+                    connection.setReadTimeout(45000);
+                    connection.setDoOutput(true);
+                    connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+                    connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+                    connection.getOutputStream().write(payload);
+
+                    int status = connection.getResponseCode();
+                    java.io.InputStream stream = status >= 200 && status < 300
+                        ? connection.getInputStream() : connection.getErrorStream();
+                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                    byte[] chunk = new byte[4096];
+                    int count;
+                    while ((count = stream.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                    stream.close();
+                    JSONObject response = new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+                    if (status < 200 || status >= 300) {
+                        JSONObject apiError = response.optJSONObject("error");
+                        String detail = apiError == null ? "Error de conexión (" + status + ")." : apiError.optString("message", "Error de OpenAI.");
+                        throw new Exception(detail);
+                    }
+                    JSONArray output = response.optJSONArray("output");
+                    String answer = "";
+                    if (output != null) {
+                        for (int i = 0; i < output.length(); i++) {
+                            JSONArray content = output.getJSONObject(i).optJSONArray("content");
+                            if (content == null) continue;
+                            for (int k = 0; k < content.length(); k++) {
+                                JSONObject part = content.getJSONObject(k);
+                                if ("output_text".equals(part.optString("type"))) answer += part.optString("text", "");
+                            }
+                        }
+                    }
+                    if (answer.trim().isEmpty()) throw new Exception("OpenAI no devolvió texto. Inténtalo otra vez.");
+                    sendJS("window.onNexaAIResponse && window.onNexaAIResponse(" + JSONObject.quote(answer) + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage();
+                    if (message == null || message.isEmpty()) message = "No se pudo conectar con OpenAI.";
+                    sendJS("window.onNexaAIError && window.onNexaAIError(" + JSONObject.quote(message) + ")");
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
+        }
 
         @JavascriptInterface
         public void downloadVideo(String platform, String url) {
@@ -467,6 +614,7 @@ public class MainActivity extends Activity {
             musicController = null;
         }
         executor.shutdown();
+        aiExecutor.shutdownNow();
         super.onDestroy();
     }
 }

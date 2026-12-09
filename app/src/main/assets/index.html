@@ -855,6 +855,7 @@ function endNexaTour(){
 function startNexaTour(){try{if(localStorage.getItem('nexa-tour-done-v2'))return}catch(e){}nexaTourIndex=0;renderNexaTour()}
 
 const nexaAIHistory=[];
+let nexaAIStreamingBubble=null;
 function addNexaAIMessage(role,content){
  const box=document.getElementById('aiMessages');
  const bubble=document.createElement('div');
@@ -893,13 +894,19 @@ function sendNexaAI(){
  document.getElementById('aiTyping').hidden=false;
  try{Nexa.chatWithGemini(JSON.stringify(nexaAIHistory));}catch(error){window.onNexaAIError(error.message||'No se pudo iniciar la conexión.');}
 }
+window.onNexaAIChunk=function(chunk){
+ if(!nexaAIStreamingBubble){addNexaAIMessage('assistant','');nexaAIStreamingBubble=document.getElementById('aiMessages').lastElementChild;}
+ nexaAIStreamingBubble.textContent+=chunk;
+ const box=document.getElementById('aiMessages');box.scrollTop=box.scrollHeight;
+};
 window.onNexaAIResponse=function(answer){
  nexaAIHistory.push({role:'assistant',content:answer});
- addNexaAIMessage('assistant',answer);
+ if(nexaAIStreamingBubble){nexaAIStreamingBubble.textContent=answer;nexaAIStreamingBubble=null;}else addNexaAIMessage('assistant',answer);
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
 };
 window.onNexaAIError=function(message){
+ nexaAIStreamingBubble=null;
  const detail=String(message||'');
  const invalidKey=/api key not valid|invalid api key|api_key_invalid|unauthorized|forbidden/i.test(detail);
  const billing=/quota|resource_exhausted|rate limit|429/i.test(detail);

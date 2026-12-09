@@ -188,7 +188,7 @@ public class MainActivity extends ComponentActivity {
                         contents.put(new JSONObject().put("role",role.equals("assistant")?"model":"user").put("parts",new JSONArray().put(part)));
                     }
                     JSONObject body=new JSONObject().put("systemInstruction",new JSONObject().put("parts",new JSONArray().put(new JSONObject().put("text","Eres NEXA IA, asistente inteligente integrado en NEXA. Responde en español, claro, útil, preciso y amable. Si no sabes algo, dilo.")))).put("contents",contents);
-                    URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+java.net.URLEncoder.encode(key,"UTF-8"));
+                    URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+java.net.URLEncoder.encode(key,"UTF-8"));
                     c=(HttpURLConnection)url.openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");
                     try(OutputStream out=c.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
                     int status=c.getResponseCode();java.io.InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();

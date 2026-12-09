@@ -923,6 +923,7 @@ function refreshNexaAIStatus(){
   nexaAIReady=false;
   if(button){button.hidden=false;button.disabled=false}
   setNexaAIStatus('El modelo todavía no está instalado. Descarga única: aproximadamente 977 MB.');
+  Nexa.prepareLocalAI();
   return;
  }
  if(button)button.hidden=true;
@@ -932,6 +933,10 @@ function refreshNexaAIStatus(){
 function downloadNexaAIModel(){
  if(!window.Nexa||!Nexa.downloadLocalAI){setNexaAIStatus('No se pudo iniciar la descarga.');return}
  const button=document.getElementById('aiDownloadButton');
+ if(Nexa.hasLocalAIModel()){
+  if(button){button.disabled=true;button.textContent='Preparando IA…'}
+  setNexaAIStatus('Volviendo a preparar el modelo local…');Nexa.prepareLocalAI();return;
+ }
  if(button){button.disabled=true;button.textContent='Descargando modelo…'}
  const progress=document.getElementById('aiDownloadProgress');
  if(progress)progress.style.display='block';
@@ -997,7 +1002,7 @@ window.onNexaAIError=function(message){
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
  const downloadButton=document.getElementById('aiDownloadButton');
- if(downloadButton&&!Nexa.hasLocalAIModel()){downloadButton.disabled=false;downloadButton.textContent='Reintentar descarga · 977 MB';downloadButton.hidden=false}
+ if(downloadButton){downloadButton.disabled=false;downloadButton.hidden=false;downloadButton.textContent=Nexa.hasLocalAIModel()?'Reintentar preparación de IA':'Reintentar descarga · 977 MB'}
  setNexaAIStatus(detail);
 };
 

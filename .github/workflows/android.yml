@@ -1,5 +1,5 @@
 name: Construir NEXA APK
-# Rebuild after asynchronous performance stats, automatic thermal mode and AI connection fixes
+# Rebuild after NEXA IA incremental streaming and final thermal/performance integration
 
 on:
   workflow_dispatch:

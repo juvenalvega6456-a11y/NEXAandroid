@@ -31,10 +31,10 @@ Java_com_nexa_app_MainActivity_nativeGenerate(JNIEnv *env, jclass, jstring input
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_model) return env->NewStringUTF("El modelo local no está cargado.");
     llama_context_params cp = llama_context_default_params();
-    cp.n_ctx = 2048;
-    cp.n_batch = 2048;
-    cp.n_threads = 4;
-    cp.n_threads_batch = 4;
+    cp.n_ctx = 1536;
+    cp.n_batch = 512;
+    cp.n_threads = 2;
+    cp.n_threads_batch = 2;
     llama_context * ctx = llama_init_from_model(g_model, cp);
     if (!ctx) return env->NewStringUTF("No se pudo iniciar el contexto de inferencia.");
     const llama_vocab * vocab = llama_model_get_vocab(g_model);

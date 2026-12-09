@@ -542,7 +542,7 @@ function pauseNexaMedia(){
 
 function resumeNexaMedia(){
  if(document.hidden)return;
- if(introFinished || backgroundStarted){
+ if((introFinished || backgroundStarted) && !document.querySelector('.app')?.classList.contains('music-mode') && !document.body.classList.contains('nexa-low-power')){
   if(backgroundElement)backgroundElement.play().catch(()=>{});
  }
  if(!introFinished && introElement){
@@ -811,6 +811,7 @@ function openTab(id){
  if(backgroundElement){if(id==='music'||document.body.classList.contains('nexa-low-power'))backgroundElement.pause();else if(introFinished&&!document.hidden)backgroundElement.play().catch(()=>{});}
  window.scrollTo(0,0);
  if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
+ if(id==='ai'&&typeof refreshNexaAIKeyStatus==='function')refreshNexaAIKeyStatus();
  if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}
  if(window.Nexa){try{if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}else Nexa.closeBitChord();}catch(e){console.error('NEXA module bridge',e);}}
 }

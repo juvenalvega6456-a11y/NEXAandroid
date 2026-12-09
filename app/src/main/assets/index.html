@@ -1017,7 +1017,6 @@ const savedTheme=localStorage.getItem('nexa-theme');
 if(savedTheme)setTheme(savedTheme);
 
 
-const NEXA_HISTORY_API='https://archive.org/advancedsearch.php';
 function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
 async function searchNexaHistory(term){
  const input=document.getElementById('historyQuery');
@@ -1028,24 +1027,24 @@ async function searchNexaHistory(term){
  if(input)input.value=query;
  status.textContent='Buscando vídeos con licencia pública…';
  results.innerHTML='';
- const words=query.replace(/[():"]/g,' ').split(/\s+/).filter(Boolean);
- const expression=words.map(w=>'(title:'+w+' OR description:'+w+')').join(' AND ');
- const q='mediatype:movies AND '+expression;
- const url=NEXA_HISTORY_API+'?q='+encodeURIComponent(q)+'&fl[]='+encodeURIComponent('identifier,title,description,licenseurl')+'&rows=18&page=1&output=json';
- try{
-  const response=await fetch(url,{headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  const data=await response.json();
-  const docs=(data.response?.docs||[]).filter(item=>{
-   const license=String(item.licenseurl||'').toLowerCase();
-   return license.includes('creativecommons.org/publicdomain')||license.includes('creativecommons.org/licenses/by/')||license.includes('creativecommons.org/licenses/by-sa/');
-  });
-  if(!docs.length){status.textContent='No encontramos vídeos con licencia pública compatible para este tema. Prueba otra búsqueda.';return;}
-  status.textContent=docs.length+' vídeos encontrados · licencias públicas o Creative Commons compatibles.';
-  results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Reproducir</button></div></article>').join('');
-  results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
- }catch(error){status.textContent='No se pudo consultar el catálogo ahora. Comprueba tu conexión e inténtalo de nuevo.';console.warn('NEXA HISTORIA',error);}
+ if(!window.Nexa||typeof Nexa.searchNexaHistory!=='function'){
+  status.textContent='La búsqueda nativa no está disponible. Cierra y vuelve a abrir NEXA.';
+  return;
+ }
+ Nexa.searchNexaHistory(query);
 }
+window.onNexaHistoryResults=function(data){
+ const status=document.getElementById('historyStatus');
+ const results=document.getElementById('historyResults');
+ const docs=(data&&Array.isArray(data.docs)?data.docs:[]);
+ if(!docs.length){status.textContent='No encontramos vídeos con licencia pública compatible para este tema. Prueba otra búsqueda.';return;}
+ status.textContent=docs.length+' vídeos encontrados · licencias públicas o Creative Commons compatibles.';
+ results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Reproducir</button></div></article>').join('');
+ results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
+};
+window.onNexaHistoryError=function(message){
+ document.getElementById('historyStatus').textContent='No se pudo consultar el catálogo: '+String(message||'Error de conexión')+' Prueba de nuevo.';
+};
 function playNexaHistory(identifier,title){
  if(!/^[a-zA-Z0-9._-]+$/.test(identifier))return;
  const card=document.getElementById('historyPlayerCard');

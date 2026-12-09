@@ -7,6 +7,7 @@ on:
       - main
       - integracion-bitchord-nexa
       - nexa-120-gemini-ajustes-tutorial
+      - fix/nexa-120-ia-ajustes
 
 permissions:
   contents: write

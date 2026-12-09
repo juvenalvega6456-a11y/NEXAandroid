@@ -159,6 +159,30 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .nav span{font-size:23px}
 .nav.active{color:var(--n);text-shadow:0 0 10px var(--n);transform:translateY(-3px)}
 .credit{text-align:center;color:#aeb8c3;font-size:12px;padding:17px}
+
+/* NEXA IA: colores vinculados a Apariencias */
+.ai-shell{border:1px solid var(--n);border-radius:20px;overflow:hidden;background:linear-gradient(150deg,#111c29,#070c13);box-shadow:0 0 15px var(--glow)}
+.ai-top{padding:15px;border-bottom:1px solid var(--n);display:flex;align-items:center;gap:11px}
+.ai-orb{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:var(--glow);border:1px solid var(--n);color:var(--n);font-size:22px;box-shadow:0 0 15px var(--glow)}
+.ai-top strong{display:block}.ai-top small{color:#aebdcc;font-size:11px}
+.ai-messages{height:min(48vh,440px);min-height:230px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px}
+.ai-bubble{max-width:88%;padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-bubble.user{align-self:flex-end;background:var(--glow);border:1px solid var(--n);color:#fff;border-bottom-right-radius:5px}
+.ai-bubble.assistant{align-self:flex-start;background:#172331;border:1px solid #344657;color:#f2f6fc;border-bottom-left-radius:5px}
+.ai-compose{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.ai-compose textarea{flex:1;min-width:0;resize:none;max-height:110px;padding:12px;border:1px solid #344657;border-radius:13px;background:#080e16;color:white;font:inherit;outline:none}
+.ai-compose textarea:focus,.ai-key-input:focus{border-color:var(--n);box-shadow:0 0 10px var(--glow)}
+.ai-send{width:48px;border:1px solid var(--n);border-radius:13px;background:var(--glow);color:white;font-size:21px}
+.ai-send:disabled{opacity:.45}
+.ai-config{margin-top:13px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#0d1520}
+.ai-config summary{cursor:pointer;color:#dce7f5;font-size:13px}
+.ai-key-row{display:flex;gap:8px;margin-top:12px}
+.ai-key-input{flex:1;min-width:0;padding:11px;border:1px solid #344657;border-radius:10px;background:#080e16;color:white;font:inherit}
+.ai-save{padding:10px 13px;border:1px solid var(--n);border-radius:10px;background:var(--glow);color:white}
+.ai-config-note{font-size:11px;color:#aebdcc;line-height:1.5;margin:10px 0 0}
+.ai-status{font-size:11px;color:#aebdcc;margin-top:8px}
+.ai-typing{color:var(--n);font-size:12px;padding:0 14px 10px}
+
 @media(hover:hover){.module:hover{transform:translateY(-4px);box-shadow:0 0 22px var(--n),inset 0 0 25px var(--glow)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
@@ -361,7 +385,22 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </div>
 </div>
 </section>
-<section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
+<section id="ai" class="page">
+<h2 class="page-title">NEXA <span style="color:var(--n)">IA</span> ✧</h2>
+<div class="ai-shell">
+ <div class="ai-top"><div class="ai-orb">✧</div><div><strong>NEXA IA</strong><small>Asistente inteligente · OpenAI</small></div></div>
+ <div class="ai-messages" id="aiMessages"><div class="ai-bubble assistant">Hola, soy NEXA IA. Estoy lista para ayudarte. ¿Qué quieres saber?</div></div>
+ <div class="ai-typing" id="aiTyping" hidden>NEXA IA está pensando…</div>
+ <div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="Escribe tu mensaje…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendNexaAI()}"></textarea><button class="ai-send" id="aiSend" onclick="sendNexaAI()" aria-label="Enviar">➤</button></div>
+</div>
+<details class="ai-config" id="aiConfig">
+ <summary>⚙ Configurar conexión de OpenAI</summary>
+ <div class="ai-key-row"><input class="ai-key-input" id="aiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API"><button class="ai-save" onclick="saveNexaAIKey()">Guardar</button></div>
+ <p class="ai-config-note">La clave se cifra y guarda en este teléfono. No se sube al repositorio. El uso de la API puede generar cargos en tu cuenta de OpenAI.</p>
+ <div class="ai-status" id="aiKeyStatus">Conexión sin configurar.</div>
+ <button class="ai-save" style="margin-top:9px" onclick="removeNexaAIKey()">Eliminar clave guardada</button>
+</details>
+</section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
@@ -731,7 +770,7 @@ const nexaTourSteps=[
  {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
  {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader para pegar enlaces de TikTok, Instagram o Facebook y guardar videos.'},
  {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Entra aquí para explorar música, reproducir canciones y controlar la reproducción.'},
- {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Este espacio será tu asistente conversacional. La conexión de IA real aún requiere configurar un proveedor y una clave.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre NEXA IA para conversar con el asistente inteligente y configurar tu conexión de OpenAI.'},
  {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
  {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje puedes entrar a personalización y ajustar el aspecto de NEXA.'},
  {tab:'home',selector:'.bottom',title:'Navegación',text:'Esta barra permite cambiar entre Inicio, Música, IA, Discover y Más.'}
@@ -772,6 +811,58 @@ function setTheme(color){
 }
 const savedTheme=localStorage.getItem('nexa-theme');
 if(savedTheme)setTheme(savedTheme);
+
+
+const nexaAIHistory=[];
+function addNexaAIMessage(role,content){
+ const box=document.getElementById('aiMessages');
+ const bubble=document.createElement('div');
+ bubble.className='ai-bubble '+role;
+ bubble.textContent=content;
+ box.appendChild(bubble);
+ box.scrollTop=box.scrollHeight;
+}
+function refreshNexaAIKeyStatus(){
+ const ok=!!(window.Nexa&&Nexa.hasOpenAIKey());
+ const status=document.getElementById('aiKeyStatus');
+ if(status)status.textContent=ok?'✓ Clave guardada en este dispositivo.':'Conexión sin configurar.';
+}
+function saveNexaAIKey(){
+ const input=document.getElementById('aiKey'),key=input.value.trim();
+ if(!key){document.getElementById('aiKeyStatus').textContent='Pega tu clave API primero.';return}
+ if(!window.Nexa||!Nexa.saveOpenAIKey(key)){document.getElementById('aiKeyStatus').textContent='No se pudo guardar. Revisa la clave e inténtalo otra vez.';return}
+ input.value='';
+ document.getElementById('aiKeyStatus').textContent='✓ Clave guardada cifrada en este teléfono.';
+ document.getElementById('aiConfig').open=false;
+}
+function removeNexaAIKey(){
+ if(window.Nexa)Nexa.clearOpenAIKey();
+ document.getElementById('aiKeyStatus').textContent='Clave eliminada de este dispositivo.';
+ document.getElementById('aiConfig').open=true;
+}
+function sendNexaAI(){
+ const input=document.getElementById('aiInput'),message=input.value.trim();
+ if(!message)return;
+ if(!window.Nexa){addNexaAIMessage('assistant','No se pudo conectar con Android.');return}
+ if(!Nexa.hasOpenAIKey()){document.getElementById('aiConfig').open=true;document.getElementById('aiKeyStatus').textContent='Configura tu clave API para comenzar.';return}
+ addNexaAIMessage('user',message);
+ nexaAIHistory.push({role:'user',content:message});
+ input.value='';
+ document.getElementById('aiSend').disabled=true;
+ document.getElementById('aiTyping').hidden=false;
+ Nexa.chatWithOpenAI(JSON.stringify(nexaAIHistory));
+}
+window.onNexaAIResponse=function(answer){
+ nexaAIHistory.push({role:'assistant',content:answer});
+ addNexaAIMessage('assistant',answer);
+ document.getElementById('aiTyping').hidden=true;
+ document.getElementById('aiSend').disabled=false;
+};
+window.onNexaAIError=function(message){
+ addNexaAIMessage('assistant','No pude responder: '+message);
+ document.getElementById('aiTyping').hidden=true;
+ document.getElementById('aiSend').disabled=false;
+};
 
 function searchModules(value){
  const q=value.toLowerCase();
@@ -846,7 +937,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
+window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIKeyStatus()}});
 </script>
 </body>
 </html>

@@ -377,6 +377,46 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
+
+        @JavascriptInterface
+        public String getDeviceInfo() {
+            try {
+                android.os.StatFs stat = new android.os.StatFs(android.os.Environment.getDataDirectory().getAbsolutePath());
+                long total=stat.getTotalBytes(), free=stat.getAvailableBytes();
+                File movies=getExternalFilesDir(Environment.DIRECTORY_MOVIES);
+                long downloads=directorySize(movies);
+                long appBytes=directorySize(getFilesDir())+directorySize(getCacheDir());
+                android.content.Intent battery=registerReceiver(null,new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+                int temp=battery==null?-1:battery.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE,-1);
+                JSONObject info=new JSONObject();
+                info.put("total",total);info.put("free",free);info.put("appMB",appBytes/1048576.0);info.put("downloadsMB",downloads/1048576.0);info.put("batteryTemp",temp);
+                return info.toString();
+            } catch(Exception e) { return "{\"total\":0,\"free\":0,\"appMB\":0,\"downloadsMB\":0,\"batteryTemp\":-1}"; }
+        }
+
+        @JavascriptInterface
+        public double clearNexaCache() {
+            long before=directorySize(getCacheDir());
+            deleteContents(getCacheDir());
+            return Math.round(before/1048576.0*10.0)/10.0;
+        }
+
+        private long directorySize(File file) {
+            if(file==null||!file.exists())return 0;
+            if(file.isFile())return file.length();
+            long size=0;File[] children=file.listFiles();
+            if(children!=null)for(File child:children)size+=directorySize(child);
+            return size;
+        }
+
+        private void deleteContents(File directory) {
+            File[] children=directory.listFiles();
+            if(children!=null)for(File child:children){
+                if(child.isDirectory()){deleteContents(child);child.delete();}
+                else child.delete();
+            }
+        }
+
         @JavascriptInterface
         public String getDownloads() {
             JSONArray result = new JSONArray();

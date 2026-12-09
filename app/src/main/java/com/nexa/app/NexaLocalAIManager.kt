@@ -88,13 +88,13 @@ class NexaLocalAIManager(
 
                 val availableBytes = StatFs(appContext.filesDir.absolutePath).availableBytes
                 if (availableBytes < REQUIRED_FREE_BYTES) {
-                    throw IllegalStateException("Se necesitan al menos 1,3 GB libres para descargar el modelo de IA.")
+                    throw IllegalStateException("Se necesitan al menos 500 MB libres para descargar el modelo de IA.")
                 }
                 if (!modelDirectory.exists() && !modelDirectory.mkdirs()) {
                     throw IllegalStateException("No se pudo crear el espacio privado para el modelo.")
                 }
                 temporaryFile.delete()
-                listener.onStatus("Descargando modelo Qwen3 1.7B. Se necesitan aproximadamente 977 MB…")
+                listener.onStatus("Descargando modelo Qwen3 0.6B. Se necesitan aproximadamente 345 MB…")
 
                 connection = (URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = true
@@ -302,12 +302,12 @@ class NexaLocalAIManager(
     }
 
     companion object {
-        const val MODEL_FILE_NAME = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm"
+        const val MODEL_FILE_NAME = "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
         const val MODEL_URL =
-            "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/main/Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm?download=true"
-        const val MODEL_ESTIMATED_BYTES = 977_000_000L
-        const val MIN_VALID_MODEL_BYTES = 900_000_000L
-        const val REQUIRED_FREE_BYTES = 1_300_000_000L
+            "https://huggingface.co/litert-community/Qwen3-1.7B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true"
+        const val MODEL_ESTIMATED_BYTES = 345_000_000L
+        const val MIN_VALID_MODEL_BYTES = 300_000_000L
+        const val REQUIRED_FREE_BYTES = 500_000_000L
         const val MODEL_CONTEXT_TOKENS = 4096
         const val MAX_OUTPUT_TOKENS = 384
         const val MAX_HISTORY_MESSAGES = 8

@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - integracion-bitchord-nexa
+      - fix/ajustes-completos-nexa
 
 permissions:
   contents: write

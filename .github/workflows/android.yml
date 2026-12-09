@@ -8,6 +8,10 @@ on:
       - integracion-bitchord-nexa
       - nexa-ia-local-chat
 
+concurrency:
+  group: nexa-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 

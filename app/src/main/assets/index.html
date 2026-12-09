@@ -319,6 +319,20 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .tour-actions{display:flex;gap:9px;justify-content:flex-end}.tour-actions button{border:1px solid var(--n);border-radius:10px;padding:9px 13px;background:#172638;color:#fff;font:inherit}
 .tour-arrow{position:fixed;z-index:42;font-size:34px;color:var(--n);text-shadow:0 0 12px var(--n);pointer-events:none;display:none}
 
+
+.perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.perf-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#101a26;min-width:0}
+.perf-stat small{display:block;color:#b8c5d4;font-size:11px;margin-bottom:7px}
+.perf-stat strong{display:block;color:var(--n);font-size:17px;overflow-wrap:anywhere}
+.perf-track{height:9px;background:#263343;border-radius:9px;overflow:hidden;margin:10px 0 14px}
+.perf-track div{height:100%;width:0;background:var(--n);box-shadow:0 0 12px var(--glow);border-radius:9px;transition:width .3s}
+.perf-thermal{display:flex;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#101a26;font-size:12px}
+.perf-thermal strong{color:var(--n);text-align:right}
+.perf-note{font-size:11px;line-height:1.5;color:#aebdcc;margin:11px 0}
+.perf-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.perf-actions .action{font-size:12px;padding:11px 7px}
+@media(max-width:360px){.perf-actions{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body class="intro-active">
@@ -415,7 +429,27 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
 <button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
 </div></div>
-<div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
+<div class="card" id="performanceCard">
+<h3>⚡ Rendimiento y almacenamiento</h3>
+<p class="empty">Consulta el espacio del teléfono, el tamaño de NEXA y el estado térmico del dispositivo.</p>
+<div class="perf-grid">
+ <div class="perf-stat"><small>Almacenamiento total</small><strong id="perfTotal">—</strong></div>
+ <div class="perf-stat"><small>Espacio utilizado</small><strong id="perfUsed">—</strong></div>
+ <div class="perf-stat"><small>Espacio disponible</small><strong id="perfFree">—</strong></div>
+ <div class="perf-stat"><small>Ocupa NEXA*</small><strong id="perfApp">—</strong></div>
+ <div class="perf-stat"><small>Descargas NEXA</small><strong id="perfDownloads">—</strong></div>
+ <div class="perf-stat"><small>Temperatura batería</small><strong id="perfTemp">—</strong></div>
+</div>
+<div class="perf-track"><div id="perfUsedBar"></div></div>
+<div class="perf-thermal"><span>Estado térmico Android</span><strong id="perfThermal">Consultando…</strong></div>
+<p class="perf-note" id="perfAdvice">Actualiza para consultar los datos del dispositivo.</p>
+<div class="perf-actions">
+ <button class="action" onclick="refreshNexaPerformance()">Actualizar datos</button>
+ <button class="action" id="cleanCacheBtn" onclick="cleanNexaCache()">Limpiar caché de NEXA</button>
+</div>
+<p class="perf-note">*El tamaño de NEXA es una estimación de sus datos privados y archivos de la app; Android puede mostrar una cifra algo distinta. La limpieza solo elimina caché temporal de NEXA: no borra tus videos, música, clave de IA ni archivos personales.</p>
+</div>
+<div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
 </section>
 </div>
 
@@ -772,7 +806,9 @@ const nexaTourSteps=[
  {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Entra aquí para explorar música, reproducir canciones y controlar la reproducción.'},
  {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre NEXA IA para conversar con el asistente inteligente y configurar tu conexión de OpenAI.'},
  {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
- {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje puedes entrar a personalización y ajustar el aspecto de NEXA.'},
+ {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje entras a los ajustes de NEXA, cambias el color y revisas el rendimiento.'},
+ {tab:'more',selector:'#performanceCard',title:'Rendimiento y almacenamiento',text:'Aquí ves el espacio total, usado y libre del teléfono, el tamaño aproximado de NEXA y lo que ocupan tus descargas.'},
+ {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura y temperatura',text:'Actualiza para revisar el estado térmico y la temperatura de la batería. Limpiar caché elimina solo archivos temporales de NEXA: nunca tus descargas ni documentos.'},
  {tab:'home',selector:'.bottom',title:'Navegación',text:'Esta barra permite cambiar entre Inicio, Música, IA, Discover y Más.'}
 ];
 let nexaTourIndex=0;
@@ -864,6 +900,46 @@ window.onNexaAIError=function(message){
  document.getElementById('aiSend').disabled=false;
 };
 
+
+function formatNexaBytes(value){
+ if(!Number.isFinite(value)||value<0)return '—';
+ if(value===0)return '0 B';
+ const units=['B','KB','MB','GB','TB'];let n=value,i=0;
+ while(n>=1024&&i<units.length-1){n/=1024;i++}
+ return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];
+}
+function refreshNexaPerformance(){
+ if(!window.Nexa||!Nexa.getDeviceStats){document.getElementById('perfAdvice').textContent='No se pudo acceder a los datos del teléfono.';return}
+ try{
+  const s=JSON.parse(Nexa.getDeviceStats());
+  if(s.error)throw new Error(s.error);
+  document.getElementById('perfTotal').textContent=formatNexaBytes(s.totalBytes);
+  document.getElementById('perfUsed').textContent=formatNexaBytes(s.usedBytes);
+  document.getElementById('perfFree').textContent=formatNexaBytes(s.availableBytes);
+  document.getElementById('perfApp').textContent=formatNexaBytes(s.appBytes);
+  document.getElementById('perfDownloads').textContent=formatNexaBytes(s.downloadsBytes);
+  document.getElementById('perfTemp').textContent=s.batteryTempC>=0?s.batteryTempC.toFixed(1)+' °C':'No disponible';
+  document.getElementById('perfThermal').textContent=s.thermalStatus||'No disponible';
+  document.getElementById('perfUsedBar').style.width=(s.totalBytes>0?Math.min(100,s.usedBytes/s.totalBytes*100):0)+'%';
+  let advice='El estado térmico lo informa Android. La temperatura indicada corresponde a la batería, no al procesador.';
+  const t=String(s.thermalStatus||'').toLowerCase();
+  if(t.includes('crítica')||t.includes('emergencia')||t.includes('apagado'))advice='El teléfono informa temperatura crítica. Pausa juegos y descargas, desconecta el cargador si es seguro y deja que se enfríe.';
+  else if(t.includes('alta')||t.includes('moderada'))advice='El teléfono está caliente. Reduce el brillo, pausa tareas pesadas y evita usarlo mientras carga.';
+  else if(s.batteryTempC>=40)advice='La batería está caliente. Pausa tareas pesadas y deja descansar el teléfono.';
+  else if(s.batteryTempC>=0)advice='Temperatura de batería informada por Android. Para evitar calor, limita tareas pesadas y descargas largas.';
+  document.getElementById('perfAdvice').textContent=advice;
+ }catch(error){document.getElementById('perfAdvice').textContent='No se pudieron consultar los datos: '+error.message}
+}
+function cleanNexaCache(){
+ if(!window.Nexa||!Nexa.clearNexaCache){alert('Esta función requiere la versión actualizada de NEXA.');return}
+ const button=document.getElementById('cleanCacheBtn');
+ button.disabled=true;
+ const ok=Nexa.clearNexaCache();
+ button.disabled=false;
+ document.getElementById('perfAdvice').textContent=ok?'Caché temporal de NEXA limpiada. Tus descargas y archivos personales siguen intactos.':'No se pudo completar la limpieza de caché.';
+ refreshNexaPerformance();
+}
+
 function searchModules(value){
  const q=value.toLowerCase();
  document.querySelectorAll('.module').forEach(m=>{
@@ -937,7 +1013,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIKeyStatus()}});
+window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIKeyStatus();refreshNexaPerformance()}});
 </script>
 </body>
 </html>

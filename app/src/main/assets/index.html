@@ -996,6 +996,8 @@ window.onNexaAIError=function(message){
  else addNexaAIMessage('assistant','NEXA IA: '+detail);
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
+ const downloadButton=document.getElementById('aiDownloadButton');
+ if(downloadButton&&!Nexa.hasLocalAIModel()){downloadButton.disabled=false;downloadButton.textContent='Reintentar descarga · 977 MB';downloadButton.hidden=false}
  setNexaAIStatus(detail);
 };
 
@@ -1111,7 +1113,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIStatus();refreshNexaPerformance()}});
+window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaPerformance();setNexaAIStatus('Abre NEXA IA para preparar el asistente local.')}});
 </script>
 </body>
 </html>

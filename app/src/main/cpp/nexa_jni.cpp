@@ -32,7 +32,7 @@ Java_com_nexa_app_MainActivity_nativeGenerate(JNIEnv *env, jclass, jstring input
     if (!g_model) return env->NewStringUTF("El modelo local no está cargado.");
     llama_context_params cp = llama_context_default_params();
     cp.n_ctx = 2048;
-    cp.n_batch = 512;
+    cp.n_batch = 2048;
     cp.n_threads = 4;
     cp.n_threads_batch = 4;
     llama_context * ctx = llama_init_from_model(g_model, cp);
@@ -47,6 +47,7 @@ Java_com_nexa_app_MainActivity_nativeGenerate(JNIEnv *env, jclass, jstring input
                            tokens.data(), (int32_t)tokens.size(), true, true);
     }
     if (n <= 0) { llama_free(ctx); return env->NewStringUTF("No se pudo procesar el mensaje."); }
+    if (n > 1700) { tokens.erase(tokens.begin(), tokens.begin() + (n - 1700)); n = 1700; }
     tokens.resize((size_t)n);
     llama_batch batch = llama_batch_get_one(tokens.data(), (int32_t)tokens.size());
     if (llama_decode(ctx, batch) != 0) {

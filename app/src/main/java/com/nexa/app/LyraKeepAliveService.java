@@ -7,10 +7,8 @@ import android.app.NotificationManager;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
-import android.os.PowerManager;
 
 public class LyraKeepAliveService extends Service {
-    private PowerManager.WakeLock wakeLock;
 
     @Override
     public void onCreate() {
@@ -40,11 +38,6 @@ public class LyraKeepAliveService extends Service {
 
         startForeground(2001, notification);
 
-        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-        wakeLock = pm.newWakeLock(
-            PowerManager.PARTIAL_WAKE_LOCK, "NEXA:LyraPlayback"
-        );
-        wakeLock.acquire();
     }
 
     @Override
@@ -54,9 +47,6 @@ public class LyraKeepAliveService extends Service {
 
     @Override
     public void onDestroy() {
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
-        }
         super.onDestroy();
     }
 

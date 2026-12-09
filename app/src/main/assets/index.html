@@ -375,7 +375,7 @@ body.ai-mode{overflow:hidden}
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
-<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
+<video id="nexaBackground" class="video-background" muted loop playsinline preload="none" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
 <div class="video-tint" aria-hidden="true"></div>
 
 <div class="app">
@@ -521,12 +521,7 @@ function startBackground(){
  });
 }
 
-if(backgroundElement){
- backgroundElement.addEventListener('playing',()=>{
-  backgroundReady=true;
-  if(introEnded)finishIntro();
- });
-}
+if(backgroundElement){backgroundElement.pause();backgroundElement.preload='none';}
 
 if(introElement){
  introElement.addEventListener('timeupdate',()=>{
@@ -550,9 +545,7 @@ function pauseNexaMedia(){
 
 function resumeNexaMedia(){
  if(document.hidden)return;
- if(introFinished || backgroundStarted){
-  if(backgroundElement)backgroundElement.play().catch(()=>{});
- }
+ if(backgroundElement)backgroundElement.pause();
  if(!introFinished && introElement){
   if(introElement.duration-introElement.currentTime<=2.5)startBackground();
   introElement.play().catch(()=>{

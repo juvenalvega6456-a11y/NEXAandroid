@@ -15,6 +15,10 @@ import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
 import android.os.Build;
+import android.os.StatFs;
+import android.os.PowerManager;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.os.Environment;
 import android.webkit.WebView;
 import android.webkit.CookieManager;
@@ -463,6 +467,114 @@ public class MainActivity extends Activity {
                     musicController.seekTo(positionMs);
                 }
             });
+        }
+
+
+        private long directoryBytes(File file) {
+            if (file == null || !file.exists()) return 0L;
+            if (file.isFile()) return file.length();
+            long total = 0L;
+            File[] children = file.listFiles();
+            if (children != null) for (File child : children) total += directoryBytes(child);
+            return total;
+        }
+
+        @JavascriptInterface
+        public String getDeviceStats() {
+            JSONObject data = new JSONObject();
+            try {
+                StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
+                long total = stat.getTotalBytes();
+                long available = stat.getAvailableBytes();
+                long appBytes = directoryBytes(getFilesDir())
+                    + directoryBytes(getCacheDir())
+                    + directoryBytes(getNoBackupFilesDir())
+                    + directoryBytes(new File(getApplicationInfo().dataDir, "code_cache"));
+                File[] externalDirs = getExternalFilesDirs(null);
+                if (externalDirs != null) for (File dir : externalDirs) appBytes += directoryBytes(dir);
+                long downloadsBytes = 0L;
+                String relativePath = Environment.DIRECTORY_MOVIES + "/NEXA/";
+                try (Cursor cursor = getContentResolver().query(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    new String[] {MediaStore.Video.Media.SIZE},
+                    MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                    new String[] {relativePath}, null)) {
+                    if (cursor != null) while (cursor.moveToNext()) downloadsBytes += Math.max(0L, cursor.getLong(0));
+                }
+                data.put("totalBytes", total);
+                data.put("availableBytes", available);
+                data.put("usedBytes", Math.max(0L, total - available));
+                data.put("appBytes", appBytes);
+                data.put("downloadsBytes", downloadsBytes);
+                data.put("thermalStatus", getThermalStatusLabel());
+                data.put("batteryTempC", getBatteryTemperatureC());
+                data.put("batteryLevel", getBatteryLevel());
+                data.put("supportedThermalApi", Build.VERSION.SDK_INT >= 29);
+            } catch (Exception error) {
+                try { data.put("error", error.getMessage() == null ? "No se pudieron leer los datos." : error.getMessage()); }
+                catch (Exception ignored) {}
+            }
+            return data.toString();
+        }
+
+        private String getThermalStatusLabel() {
+            if (Build.VERSION.SDK_INT < 29) return "No disponible en esta versión de Android";
+            PowerManager power = (PowerManager) getSystemService(POWER_SERVICE);
+            if (power == null) return "No disponible";
+            switch (power.getCurrentThermalStatus()) {
+                case PowerManager.THERMAL_STATUS_NONE: return "Normal";
+                case PowerManager.THERMAL_STATUS_LIGHT: return "Leve";
+                case PowerManager.THERMAL_STATUS_MODERATE: return "Moderada";
+                case PowerManager.THERMAL_STATUS_SEVERE: return "Alta";
+                case PowerManager.THERMAL_STATUS_CRITICAL: return "Crítica";
+                case PowerManager.THERMAL_STATUS_EMERGENCY: return "Emergencia";
+                case PowerManager.THERMAL_STATUS_SHUTDOWN: return "Apagado térmico";
+                default: return "Desconocida";
+            }
+        }
+
+        private double getBatteryTemperatureC() {
+            Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery == null) return -1;
+            int value = battery.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1);
+            return value < 0 ? -1 : value / 10.0;
+        }
+
+        private int getBatteryLevel() {
+            Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery == null) return -1;
+            int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            return level < 0 || scale <= 0 ? -1 : Math.round(level * 100f / scale);
+        }
+
+        @JavascriptInterface
+        public boolean clearNexaCache() {
+            try {
+                clearDirectoryContents(getCacheDir());
+                clearDirectoryContents(new File(getApplicationInfo().dataDir, "code_cache"));
+                File externalCache = getExternalCacheDir();
+                if (externalCache != null) clearDirectoryContents(externalCache);
+                runOnUiThread(() -> { if (web != null) web.clearCache(true); });
+                return true;
+            } catch (Exception error) {
+                return false;
+            }
+        }
+
+        private void clearDirectoryContents(File directory) {
+            if (directory == null || !directory.exists()) return;
+            File[] children = directory.listFiles();
+            if (children == null) return;
+            for (File child : children) deleteCacheEntry(child);
+        }
+
+        private void deleteCacheEntry(File file) {
+            if (file.isDirectory()) {
+                File[] children = file.listFiles();
+                if (children != null) for (File child : children) deleteCacheEntry(child);
+            }
+            try { file.delete(); } catch (Exception ignored) {}
         }
 
         @JavascriptInterface

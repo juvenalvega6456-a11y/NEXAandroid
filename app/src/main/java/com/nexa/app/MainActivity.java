@@ -271,7 +271,7 @@ public class MainActivity extends ComponentActivity {
                         addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
                             "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
                         addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",
-                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 4235.298, "1 h 10 min");
+                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 5510.0, "1 h 31 min");
                         addCuratedHistory(filtered, "TheTenCommandments1923NR_201503", "Los diez mandamientos (1923)",
                             "Largometraje completo de Cecil B. DeMille: incluye el relato del Éxodo y una historia ambientada en la época moderna.", 8164.0, "2 h 16 min");
                     } else if (normalized.contains("noah") || normalized.contains("noe") || normalized.contains("arca")) {

@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -19,4 +20,5 @@ dependencies {
     implementation project(':local-libs:yt-dlp-android')
     implementation 'androidx.media3:media3-exoplayer:1.11.1'
     implementation 'androidx.media3:media3-session:1.11.1'
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.19.0'
 }

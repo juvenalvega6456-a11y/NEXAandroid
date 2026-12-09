@@ -441,18 +441,21 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <section id="ai" class="page">
 <h2 class="page-title">NEXA <span style="color:var(--n)">IA</span> ✧</h2>
 <div class="ai-shell">
- <div class="ai-top"><div class="ai-orb">✧</div><div><strong>NEXA IA</strong><small>Asistente inteligente · OpenAI</small></div></div>
+ <div class="ai-top"><div class="ai-orb">✧</div><div><strong>NEXA IA</strong><small>Asistente inteligente · Local y gratuito</small></div></div>
  <div class="ai-messages" id="aiMessages"><div class="ai-bubble assistant">Hola, soy NEXA IA. Estoy lista para ayudarte. ¿Qué quieres saber?</div></div>
  <div class="ai-typing" id="aiTyping" hidden>NEXA IA está pensando…</div>
  <div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="Escribe tu mensaje…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendNexaAI()}"></textarea><button class="ai-send" id="aiSend" onclick="sendNexaAI()" aria-label="Enviar">➤</button></div>
 </div>
-<details class="ai-config" id="aiConfig">
- <summary>⚙ Configurar conexión de OpenAI</summary>
- <div class="ai-key-row"><input class="ai-key-input" id="aiKey" type="password" autocomplete="off" placeholder="Pega aquí tu clave API"><button class="ai-save" onclick="saveNexaAIKey()">Guardar</button></div>
- <p class="ai-config-note">La clave se cifra y guarda en este teléfono. No se sube al repositorio. El uso de la API puede generar cargos en tu cuenta de OpenAI.</p>
- <div class="ai-status" id="aiKeyStatus">Conexión sin configurar.</div>
- <button class="ai-save" style="margin-top:9px" onclick="removeNexaAIKey()">Eliminar clave guardada</button>
-</details>
+<div class="ai-config" id="aiConfig">
+ <strong>IA local · Sin pagos ni clave API</strong>
+ <p class="ai-config-note">Descarga única de aproximadamente 977 MB. Después funciona sin internet y no consume créditos ni tiene cuota de mensajes. Usa el procesador para reducir dependencia de la GPU; solo responde texto, no analiza fotos. Recomendado descargar con Wi-Fi.</p>
+ <div class="progress-area" id="aiDownloadProgress">
+  <div class="progress-info"><span class="status">Preparando descarga…</span><strong class="percent">0%</strong></div>
+  <div class="progress-track"><div class="progress-fill"></div></div>
+ </div>
+ <div class="ai-key-row"><button class="ai-save" id="aiDownloadButton" onclick="downloadNexaAIModel()">Descargar modelo gratuito · 977 MB</button></div>
+ <div class="ai-status" id="aiModelStatus">Comprobando el modelo instalado…</div>
+</div>
 </section>
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
@@ -831,13 +834,14 @@ function musicSearchChanged(value){
 }
 resumeNexaMedia();
 function openTab(id){
- 
+ if(id!=='ai'&&window.Nexa&&Nexa.releaseLocalAI){Nexa.releaseLocalAI();nexaAIReady=false}
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
  if(id==='music' && typeof loadAudiusTrending==='function')loadAudiusTrending();
+ if(id==='ai')refreshNexaAIStatus();
 }
 
 const nexaTourSteps=[
@@ -846,7 +850,7 @@ const nexaTourSteps=[
  {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Abre el módulo musical. Puedes descubrir canciones, buscar artistas y entrar a tu biblioteca.'},
  {tab:'music',selector:'.music-tabs',title:'Explorar y biblioteca',text:'Cambia entre Inicio, Explorar y Mi biblioteca. Usa el buscador para encontrar canciones y artistas.'},
  {tab:'music',selector:'#audiusTracks',title:'Canciones y reproducción',text:'Elige una canción y toca Reproducir. El reproductor inferior permite pausar, avanzar, retroceder y abrir la vista completa.'},
- {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Es el asistente inteligente de NEXA. La conexión actual usa OpenAI API: requiere una clave y saldo disponible en esa cuenta; ChatGPT Plus no incluye ese saldo.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Es el asistente inteligente local de NEXA. Descarga una vez el modelo gratuito; después responde sin clave API, sin créditos y sin conexión a internet.'},
  {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
  {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje entras a los ajustes de NEXA, cambias el color y revisas el rendimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento y almacenamiento',text:'Aquí ves el espacio total, usado y libre del teléfono, el tamaño aproximado de NEXA y lo que ocupan tus descargas.'},
@@ -892,6 +896,9 @@ if(savedTheme)setTheme(savedTheme);
 
 
 const nexaAIHistory=[];
+let nexaAIReady=false;
+let nexaAIAssistantBubble=null;
+
 function addNexaAIMessage(role,content){
  const box=document.getElementById('aiMessages');
  const bubble=document.createElement('div');
@@ -899,52 +906,98 @@ function addNexaAIMessage(role,content){
  bubble.textContent=content;
  box.appendChild(bubble);
  box.scrollTop=box.scrollHeight;
+ return bubble;
 }
-function refreshNexaAIKeyStatus(){
- const ok=!!(window.Nexa&&Nexa.hasOpenAIKey());
- const status=document.getElementById('aiKeyStatus');
- if(status)status.textContent=ok?'✓ Clave guardada en este dispositivo.':'Conexión sin configurar.';
+function setNexaAIStatus(message){
+ const status=document.getElementById('aiModelStatus');
+ if(status)status.textContent=message;
 }
-function saveNexaAIKey(){
- const input=document.getElementById('aiKey'),key=input.value.trim();
- if(!key){document.getElementById('aiKeyStatus').textContent='Pega tu clave API primero.';return}
- if(!window.Nexa||!Nexa.saveOpenAIKey(key)){document.getElementById('aiKeyStatus').textContent='No se pudo guardar. Revisa la clave e inténtalo otra vez.';return}
- input.value='';
- document.getElementById('aiKeyStatus').textContent='✓ Clave guardada cifrada en este teléfono.';
- document.getElementById('aiConfig').open=false;
+function refreshNexaAIStatus(){
+ if(!window.Nexa||!Nexa.hasLocalAIModel){
+  setNexaAIStatus('No se pudo conectar con el motor de IA de Android.');
+  return;
+ }
+ const installed=!!Nexa.hasLocalAIModel();
+ const button=document.getElementById('aiDownloadButton');
+ if(!installed){
+  nexaAIReady=false;
+  if(button){button.hidden=false;button.disabled=false}
+  setNexaAIStatus('El modelo todavía no está instalado. Descarga única: aproximadamente 977 MB.');
+  return;
+ }
+ if(button)button.hidden=true;
+ setNexaAIStatus('Modelo instalado. Preparando el asistente en este teléfono…');
+ if(!nexaAIReady)Nexa.prepareLocalAI();
 }
-function removeNexaAIKey(){
- if(window.Nexa)Nexa.clearOpenAIKey();
- document.getElementById('aiKeyStatus').textContent='Clave eliminada de este dispositivo.';
- document.getElementById('aiConfig').open=true;
+function downloadNexaAIModel(){
+ if(!window.Nexa||!Nexa.downloadLocalAI){setNexaAIStatus('No se pudo iniciar la descarga.');return}
+ const button=document.getElementById('aiDownloadButton');
+ if(button){button.disabled=true;button.textContent='Descargando modelo…'}
+ const progress=document.getElementById('aiDownloadProgress');
+ if(progress)progress.style.display='block';
+ setNexaAIStatus('Descargando el modelo gratuito. No cierres NEXA hasta que termine.');
+ Nexa.downloadLocalAI();
 }
+window.onNexaAIStatus=function(message){
+ setNexaAIStatus(String(message||'NEXA IA está trabajando…'));
+};
+window.onNexaAIDownloadProgress=function(percent,downloaded,total){
+ const area=document.getElementById('aiDownloadProgress');
+ if(area)area.style.display='block';
+ const value=Math.max(0,Math.min(100,Number(percent)||0));
+ if(area){
+  area.querySelector('.status').textContent='Descargando modelo… '+formatNexaBytes(Number(downloaded)||0)+' / '+formatNexaBytes(Number(total)||0);
+  area.querySelector('.percent').textContent=value+'%';
+  area.querySelector('.progress-fill').style.width=value+'%';
+ }
+};
+window.onNexaAIReady=function(){
+ nexaAIReady=true;
+ const button=document.getElementById('aiDownloadButton');
+ if(button)button.hidden=true;
+ const progress=document.getElementById('aiDownloadProgress');
+ if(progress)progress.style.display='none';
+ setNexaAIStatus('✓ NEXA IA está lista. Modelo local gratuito, sin clave ni créditos.');
+ document.getElementById('aiTyping').hidden=true;
+ document.getElementById('aiSend').disabled=false;
+};
 function sendNexaAI(){
  const input=document.getElementById('aiInput'),message=input.value.trim();
  if(!message)return;
  if(!window.Nexa){addNexaAIMessage('assistant','No se pudo conectar con Android.');return}
- if(!Nexa.hasOpenAIKey()){document.getElementById('aiConfig').open=true;document.getElementById('aiKeyStatus').textContent='Configura tu clave API para comenzar.';return}
+ if(!Nexa.hasLocalAIModel()){setNexaAIStatus('Primero descarga el modelo gratuito de NEXA IA.');return}
+ if(!nexaAIReady){setNexaAIStatus('NEXA IA todavía se está cargando. Espera un momento.');Nexa.prepareLocalAI();return}
  addNexaAIMessage('user',message);
  nexaAIHistory.push({role:'user',content:message});
  input.value='';
  document.getElementById('aiSend').disabled=true;
  document.getElementById('aiTyping').hidden=false;
- Nexa.chatWithOpenAI(JSON.stringify(nexaAIHistory));
+ nexaAIAssistantBubble=addNexaAIMessage('assistant','');
+ try{Nexa.chatWithLocalAI(JSON.stringify(nexaAIHistory))}
+ catch(error){window.onNexaAIError(error.message||'No se pudo enviar el mensaje.')}
 }
+window.onNexaAIChunk=function(fullText){
+ if(!nexaAIAssistantBubble)nexaAIAssistantBubble=addNexaAIMessage('assistant','');
+ nexaAIAssistantBubble.textContent=String(fullText||'');
+ const box=document.getElementById('aiMessages');box.scrollTop=box.scrollHeight;
+};
 window.onNexaAIResponse=function(answer){
- nexaAIHistory.push({role:'assistant',content:answer});
- addNexaAIMessage('assistant',answer);
+ const finalText=String(answer||'');
+ nexaAIHistory.push({role:'assistant',content:finalText});
+ if(!nexaAIAssistantBubble)nexaAIAssistantBubble=addNexaAIMessage('assistant',finalText);
+ else nexaAIAssistantBubble.textContent=finalText;
+ nexaAIAssistantBubble=null;
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
 };
 window.onNexaAIError=function(message){
- const detail=String(message||'');
- const billing=/no credits|insufficient_quota|billing|credits remaining/i.test(detail);
- const friendly=billing?'Tu conexión de OpenAI no tiene créditos disponibles. La clave está guardada, pero OpenAI API necesita saldo o un método de pago activo. Esto no se soluciona cambiando la clave; puedes revisar el estado de facturación de la cuenta o dejar la IA desconectada por ahora.':'No pude conectar con el servicio: '+detail;
- addNexaAIMessage('assistant',friendly);
+ const detail=String(message||'No se pudo generar la respuesta.');
+ if(nexaAIAssistantBubble){nexaAIAssistantBubble.textContent='NEXA IA: '+detail;nexaAIAssistantBubble=null}
+ else addNexaAIMessage('assistant','NEXA IA: '+detail);
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
+ setNexaAIStatus(detail);
 };
-
 
 function formatNexaBytes(value){
  if(!Number.isFinite(value)||value<0)return '—';
@@ -1058,7 +1111,7 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIKeyStatus();refreshNexaPerformance()}});
+window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIStatus();refreshNexaPerformance()}});
 </script>
 </body>
 </html>

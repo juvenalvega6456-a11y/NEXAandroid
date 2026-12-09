@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - integracion-bitchord-nexa
+      - nexa-ia-local-chat
 
 permissions:
   contents: write
@@ -51,7 +52,7 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Construir APK
+      - name: Construir APK (Android + llama.cpp)
         run: |
           set -o pipefail
           gradle assembleDebug --stacktrace 2>&1 | tee build.log
@@ -70,11 +71,3 @@ jobs:
         with:
           name: NEXA-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Publicar APK para descarga directa
-        if: success()
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: nexa-build-${{ github.run_number }}
-          name: NEXA build ${{ github.run_number }}
-          files: app/build/outputs/apk/debug/app-debug.apk

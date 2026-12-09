@@ -383,21 +383,60 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </section>
 
 <section id="music" class="page">
-<div class="music-head">
-<div>
-<span class="music-kicker">TU UNIVERSO SONORO</span>
-<h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span> ♫</h2>
+<div class="music-head"><div><span class="music-kicker">TU UNIVERSO SONORO</span><h2 class="page-title">NEXA <span>MUSIC</span> ♫</h2></div><button class="music-library-btn" onclick="musicView('biblioteca')">▤</button></div>
+<div class="music-search"><span>⌕</span><input id="musicSearch" placeholder="Canciones, artistas, álbumes..." onkeydown="if(event.key===&quot;Enter&quot;)searchAudius(this.value)"></div>
+<div class="music-tabs">
+<button class="music-tab active" onclick="musicView('inicio',this)">Inicio</button>
+<button class="music-tab" onclick="musicView('explorar',this)">Explorar</button>
+<button class="music-tab" onclick="musicView('biblioteca',this)">Mi biblioteca</button>
 </div>
+<div id="music-inicio" class="music-view active">
+<div class="music-hero"><div class="music-hero-glow"></div><div class="music-kicker">TU MÚSICA. TU MUNDO.</div><h2>Todo lo que<br>suena contigo.</h2><p>Descubre nuevos sonidos y vuelve a tus favoritos.</p><div class="music-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<h3 class="music-section-title">Explora tus géneros</h3>
+<div class="music-genres">
+<button onclick="musicGenre(this)">🎤 Urbano</button><button onclick="musicGenre(this)">🙌 Cristiana</button><button onclick="musicGenre(this)">🎸 Rock</button><button onclick="musicGenre(this)">💿 Pop</button><button onclick="musicGenre(this)">🌴 Tropical</button><button onclick="musicGenre(this)">🎹 Electrónica</button><button onclick="musicGenre(this)">🎻 Clásica</button><button onclick="musicGenre(this)">🌎 Del mundo</button>
 </div>
-<div class="music-hero">
-<div class="music-hero-glow"></div>
-<div style="font-size:42px">♫</div>
-<h2>Música en NEXA</h2>
-<p>Disfruta de toda la música del mundo directamente desde NEXA. Próximamente estará disponible.</p>
-<div class="music-equalizer">
-<i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+<h3 class="music-section-title">Novedades y lanzamientos</h3>
+<div id="audiusTracks"><p class="empty">Cargando música...</p></div>
+<h3 class="music-section-title">Música cristiana</h3>
+<div class="music-empty compact"><span>♫</span><strong>Alabanza, adoración y gospel</strong><p>También tendrá su espacio en NEXA MUSIC.</p></div>
 </div>
+<div id="music-explorar" class="music-view">
+<h3 class="music-section-title">Explorar música</h3><div id="audiusSearchResults"><p class="empty">Busca canciones, artistas o álbumes.</p></div>
+<div class="music-genres"><button onclick="musicGenre(this)">🙌 Cristiana</button><button onclick="musicGenre(this)">🎤 Urbano</button><button onclick="musicGenre(this)">🎸 Rock</button><button onclick="musicGenre(this)">🎼 Instrumental</button><button onclick="musicGenre(this)">🌍 Internacional</button><button onclick="musicGenre(this)">🎧 Electrónica</button></div>
 </div>
+<div id="music-biblioteca" class="music-view">
+<h3 class="music-section-title">Mi biblioteca</h3>
+<div class="music-library-grid"><button>▣<strong>Mis álbumes</strong></button><button>♫<strong>Mis canciones</strong></button><button>♙<strong>Mis artistas</strong></button><button>☷<strong>Mis listas</strong></button></div>
+<div class="music-empty"><span>♫</span><strong>Tu música estará aquí</strong><p>Podrás guardar álbumes completos y canciones individuales para escucharlos sin conexión.</p></div>
+</div>
+
+<div class="music-full-player" id="musicFullPlayer">
+ <div class="music-full-top">
+  <button type="button" onclick="closeMusicPlayer()">⌄</button>
+  <div class="music-full-heading">REPRODUCIENDO EN NEXA MUSIC</div>
+  <span>♫</span>
+ </div>
+ <div>
+  <img class="music-full-art" id="musicFullArt" src="" alt="Portada del álbum">
+  <div class="music-full-info">
+   <strong id="musicFullTitle">Sin reproducción</strong>
+   <span id="musicFullArtist">Elige una canción</span>
+  </div>
+  <input class="music-full-seek" id="musicFullSeek" type="range" min="0" max="100" value="0" onchange="seekMusic(this.value)">
+  <div class="music-full-times">
+   <span id="musicCurrentTime">0:00</span>
+   <span id="musicDuration">0:00</span>
+  </div>
+  <div class="music-full-controls">
+   <button type="button" onclick="previousMusicTrack()">⏮</button>
+   <button type="button" class="main-play" id="musicFullToggle" onclick="toggleMusicPlayback()">▶</button>
+   <button type="button" onclick="nextMusicTrack()">⏭</button>
+  </div>
+ </div>
+ <div class="music-full-heading">NEXA · TU MÚSICA, TU MUNDO</div>
+</div>
+
 </section>
 <section id="ai" class="page">
 <h2 class="page-title">NEXA <span style="color:var(--n)">IA</span> ✧</h2>
@@ -798,13 +837,16 @@ function openTab(id){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
+ if(id==='music' && typeof loadAudiusTrending==='function')loadAudiusTrending();
 }
 
 const nexaTourSteps=[
  {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
  {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader para pegar enlaces de TikTok, Instagram o Facebook y guardar videos.'},
- {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Entra aquí para explorar música, reproducir canciones y controlar la reproducción.'},
- {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre NEXA IA para conversar con el asistente inteligente y configurar tu conexión de OpenAI.'},
+ {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Abre el módulo musical. Puedes descubrir canciones, buscar artistas y entrar a tu biblioteca.'},
+ {tab:'music',selector:'.music-tabs',title:'Explorar y biblioteca',text:'Cambia entre Inicio, Explorar y Mi biblioteca. Usa el buscador para encontrar canciones y artistas.'},
+ {tab:'music',selector:'#audiusTracks',title:'Canciones y reproducción',text:'Elige una canción y toca Reproducir. El reproductor inferior permite pausar, avanzar, retroceder y abrir la vista completa.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Es el asistente inteligente de NEXA. La conexión actual usa OpenAI API: requiere una clave y saldo disponible en esa cuenta; ChatGPT Plus no incluye ese saldo.'},
  {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
  {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje entras a los ajustes de NEXA, cambias el color y revisas el rendimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento y almacenamiento',text:'Aquí ves el espacio total, usado y libre del teléfono, el tamaño aproximado de NEXA y lo que ocupan tus descargas.'},
@@ -895,7 +937,10 @@ window.onNexaAIResponse=function(answer){
  document.getElementById('aiSend').disabled=false;
 };
 window.onNexaAIError=function(message){
- addNexaAIMessage('assistant','No pude responder: '+message);
+ const detail=String(message||'');
+ const billing=/no credits|insufficient_quota|billing|credits remaining/i.test(detail);
+ const friendly=billing?'Tu conexión de OpenAI no tiene créditos disponibles. La clave está guardada, pero OpenAI API necesita saldo o un método de pago activo. Esto no se soluciona cambiando la clave; puedes revisar el estado de facturación de la cuenta o dejar la IA desconectada por ahora.':'No pude conectar con el servicio: '+detail;
+ addNexaAIMessage('assistant',friendly);
  document.getElementById('aiTyping').hidden=true;
  document.getElementById('aiSend').disabled=false;
 };

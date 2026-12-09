@@ -490,6 +490,11 @@ public class MainActivity extends Activity {
                     + directoryBytes(getCacheDir())
                     + directoryBytes(getNoBackupFilesDir())
                     + directoryBytes(new File(getApplicationInfo().dataDir, "code_cache"));
+                try {
+                    appBytes += new File(getApplicationInfo().sourceDir).length();
+                    String[] splits = getApplicationInfo().splitSourceDirs;
+                    if (splits != null) for (String split : splits) appBytes += new File(split).length();
+                } catch (Exception ignored) {}
                 File[] externalDirs = getExternalFilesDirs(null);
                 if (externalDirs != null) for (File dir : externalDirs) appBytes += directoryBytes(dir);
                 long downloadsBytes = 0L;

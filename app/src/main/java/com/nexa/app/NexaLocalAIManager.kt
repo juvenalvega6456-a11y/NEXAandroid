@@ -73,6 +73,7 @@ class NexaLocalAIManager(
 
     fun downloadModel() {
         if (downloading) return
+        releaseRequested = false
         downloading = true
         worker.execute {
             var connection: HttpURLConnection? = null
@@ -144,6 +145,10 @@ class NexaLocalAIManager(
                 }
 
                 listener.onDownloadProgress(100, downloadedBytes, downloadedBytes)
+                if (releaseRequested) {
+                    listener.onStatus("Modelo descargado. Abre NEXA IA para iniciar el asistente.")
+                    return@execute
+                }
                 listener.onStatus("Modelo instalado. Preparando el motor local…")
                 initializeEngine()
                 listener.onReady()

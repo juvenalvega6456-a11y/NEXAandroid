@@ -286,7 +286,16 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  color:var(--panel);font-size:27px;
 }
 
-\n</style>
+\n
+/* Tutorial guiado sobre la interfaz real */
+.tour-shade{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.58);pointer-events:none}
+.tour-focus{position:relative!important;z-index:41!important;outline:3px solid var(--n)!important;outline-offset:5px!important;border-radius:16px;filter:drop-shadow(0 0 12px var(--n))}
+.tour-tip{position:fixed;z-index:42;left:16px;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:490px;margin:auto;padding:16px;background:#101a26;border:1px solid var(--n);border-radius:16px;box-shadow:0 0 24px var(--glow);color:#fff}
+.tour-tip strong{display:block;font-size:15px;margin-bottom:6px}.tour-tip p{font-size:13px;line-height:1.45;color:#d2dbe6;margin:0 0 12px}
+.tour-actions{display:flex;gap:9px;justify-content:flex-end}.tour-actions button{border:1px solid var(--n);border-radius:10px;padding:9px 13px;background:#172638;color:#fff;font:inherit}
+.tour-arrow{position:fixed;z-index:42;font-size:34px;color:var(--n);text-shadow:0 0 12px var(--n);pointer-events:none;display:none}
+
+</style>
 </head>
 <body class="intro-active">
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -383,6 +392,14 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button type="button" onclick="event.stopPropagation();nextMusicTrack()">⏭</button>
 </div>
 <div class="music-mini-progress"><i id="musicMiniProgress"></i></div>
+</div>
+
+
+<div id="tourShade" class="tour-shade" hidden></div>
+<div id="tourArrow" class="tour-arrow" aria-hidden="true">➤</div>
+<div id="tourTip" class="tour-tip" hidden>
+ <strong id="tourTitle">Conoce NEXA</strong><p id="tourText"></p>
+ <div class="tour-actions"><button onclick="endNexaTour()">Saltar</button><button id="tourNext" onclick="nextNexaTour()">Siguiente →</button></div>
 </div>
 
 <nav class="bottom">
@@ -708,6 +725,42 @@ function openTab(id){
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
 }
+
+const nexaTourSteps=[
+ {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
+ {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader para pegar enlaces de TikTok, Instagram o Facebook y guardar videos.'},
+ {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Entra aquí para explorar música, reproducir canciones y controlar la reproducción.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Este espacio será tu asistente conversacional. La conexión de IA real aún requiere configurar un proveedor y una clave.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
+ {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje puedes entrar a personalización y ajustar el aspecto de NEXA.'},
+ {tab:'home',selector:'.bottom',title:'Navegación',text:'Esta barra permite cambiar entre Inicio, Música, IA, Discover y Más.'}
+];
+let nexaTourIndex=0;
+function renderNexaTour(){
+ const step=nexaTourSteps[nexaTourIndex];if(!step)return endNexaTour();
+ openTab(step.tab);
+ document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
+ const target=document.querySelector(step.selector);
+ const shade=document.getElementById('tourShade'),tip=document.getElementById('tourTip'),arrow=document.getElementById('tourArrow');
+ if(!target)return endNexaTour();
+ target.classList.add('tour-focus');
+ shade.hidden=false;tip.hidden=false;
+ document.getElementById('tourTitle').textContent=step.title;
+ document.getElementById('tourText').textContent=step.text;
+ document.getElementById('tourNext').textContent=nexaTourIndex===nexaTourSteps.length-1?'Finalizar ✓':'Siguiente →';
+ const rect=target.getBoundingClientRect();
+ arrow.style.display='block';arrow.style.left=Math.max(12,Math.min(innerWidth-48,rect.left+rect.width/2-16))+'px';
+ arrow.style.top=Math.max(70,rect.top-43)+'px';
+ target.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function nextNexaTour(){nexaTourIndex++;if(nexaTourIndex>=nexaTourSteps.length){endNexaTour();return}renderNexaTour()}
+function endNexaTour(){
+ document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
+ document.getElementById('tourShade').hidden=true;document.getElementById('tourTip').hidden=true;document.getElementById('tourArrow').style.display='none';
+ try{localStorage.setItem('nexa-tour-done','1')}catch(e){}
+}
+function startNexaTour(){try{if(localStorage.getItem('nexa-tour-done'))return}catch(e){}nexaTourIndex=0;renderNexaTour()}
+
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);
  document.documentElement.style.setProperty('--glow',color+'88');

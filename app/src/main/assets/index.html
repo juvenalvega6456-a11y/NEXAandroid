@@ -432,16 +432,16 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 <section id="discover" class="page">
 <h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2>
-<div class="card history-intro"><h3>Historias reales. Grandes relatos. 🌎</h3><p class="empty">Explora relatos bíblicos, civilizaciones antiguas, acontecimientos históricos y misterios documentados.</p><p class="history-source-note">Vídeos alojados en Internet Archive, sin red publicitaria. Solo mostraremos materiales con licencia pública o Creative Commons compatible. No hay descargas.</p></div>
+<div class="card history-intro"><h3>Historias reales. Grandes relatos. 🌎</h3><p class="empty">Películas y documentales completos: relatos bíblicos, civilizaciones antiguas y acontecimientos históricos.</p><p class="history-source-note">Solo largometrajes de 30 minutos o más con derechos de dominio público o licencia Creative Commons compatible. NEXA no inserta anuncios ni descarga videos.</p></div>
 <div class="history-categories">
-<button class="action" onclick="searchNexaHistory('Noah ark')">📖 Historias bíblicas</button>
-<button class="action" onclick="searchNexaHistory('ancient Egypt')">🏛️ Civilizaciones</button>
-<button class="action" onclick="searchNexaHistory('historical documentary')">🎞️ Hechos históricos</button>
-<button class="action" onclick="searchNexaHistory('archaeology mystery')">🔎 Misterios</button>
+<button class="action" onclick="searchNexaHistory('El Arca de Noé')">📖 Historias bíblicas</button>
+<button class="action" onclick="searchNexaHistory('Antiguo Egipto')">🏛️ Civilizaciones</button>
+<button class="action" onclick="searchNexaHistory('Historia antigua')">🎞️ Hechos históricos</button>
+<button class="action" onclick="searchNexaHistory('Arqueología')">🔎 Misterios</button>
 </div>
-<div class="card"><h3>Buscar una historia</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Arca de Noé, Egipto, Pompeya…"><button class="action" onclick="searchNexaHistory()">Buscar</button></div><p class="empty" id="historyStatus">Elige una categoría o busca un tema para encontrar vídeos sin anuncios.</p></div>
+<div class="card"><h3>Buscar una historia</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Arca de Noé, Egipto, Roma…"><button class="action" onclick="searchNexaHistory()">Buscar</button></div><p class="empty" id="historyStatus">Elige una categoría. NEXA prioriza historias completas, no clips.</p></div>
 <div id="historyResults" class="history-results"></div>
-<div class="card" id="historyPlayerCard" hidden><div class="history-player-head"><h3 id="historyPlayingTitle">Reproduciendo</h3><button class="action" onclick="closeNexaHistoryPlayer()">Cerrar</button></div><div class="history-player-wrap"><iframe id="historyPlayer" title="Reproductor de NEXA Historia" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="history-source-note">Reproducción en línea desde Internet Archive. NEXA no descarga ni almacena el vídeo.</p></div>
+<div class="card" id="historyPlayerCard" hidden><div class="history-player-head"><h3 id="historyPlayingTitle">Reproduciendo</h3><button class="action" onclick="closeNexaHistoryPlayer()">Cerrar</button></div><div class="history-player-wrap"><iframe id="historyPlayer" title="Reproductor de NEXA Historia" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="history-source-note">Reproducción completa en línea desde Internet Archive. NEXA no descarga ni almacena el video.</p></div>
 </section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
@@ -1023,12 +1023,12 @@ async function searchNexaHistory(term){
  const query=String(term||input?.value||'').trim();
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
- if(!query){status.textContent='Escribe un tema o selecciona una categoría.';return;}
+ if(!query){status.textContent='Escribe el nombre de una historia o selecciona una categoría.';return;}
  if(input)input.value=query;
- status.textContent='Buscando vídeos con licencia pública…';
+ status.textContent='Buscando historias completas de 30 minutos o más…';
  results.innerHTML='';
  if(!window.Nexa||typeof Nexa.searchNexaHistory!=='function'){
-  status.textContent='La búsqueda nativa no está disponible. Cierra y vuelve a abrir NEXA.';
+  status.textContent='La búsqueda de NEXA HISTORIA no está disponible. Cierra y vuelve a abrir NEXA.';
   return;
  }
  Nexa.searchNexaHistory(query);
@@ -1037,9 +1037,9 @@ window.onNexaHistoryResults=function(data){
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
  const docs=(data&&Array.isArray(data.docs)?data.docs:[]);
- if(!docs.length){status.textContent='No encontramos vídeos con licencia pública compatible para este tema. Prueba otra búsqueda.';return;}
- status.textContent=docs.length+' vídeos encontrados · licencias públicas o Creative Commons compatibles.';
- results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Reproducir</button></div></article>').join('');
+ if(!docs.length){status.textContent='No encontramos una historia completa con derechos compatibles para ese tema. Prueba otro título.';return;}
+ status.textContent=docs.length+' historia(s) completa(s) · mínimo 30 minutos · dominio público o Creative Commons.';
+ results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Historia completa')+'</h3><p>'+historyEscape(String(item.description||'Relato histórico completo').replace(/<[^>]*>/g,' ').slice(0,180))+'</p><p class="history-source-note">⏱ '+historyEscape(item.duration||'Duración completa')+' · '+historyEscape(item.rights||'Derechos compatibles')+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Ver historia completa</button></div></article>').join('');
  results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
 };
 window.onNexaHistoryError=function(message){

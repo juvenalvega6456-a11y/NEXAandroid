@@ -229,6 +229,17 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
+        private void addCuratedHistory(JSONArray target, String id, String title, String description, double seconds, String duration) throws Exception {
+            JSONObject story = new JSONObject();
+            story.put("identifier", id);
+            story.put("title", title);
+            story.put("description", description);
+            story.put("length", seconds);
+            story.put("duration", duration);
+            story.put("rights", "Obra histórica de dominio público en Estados Unidos");
+            target.put(story);
+        }
+
         private double parseHistoryDuration(Object value) {
             if (value == null) return 0;
             if (value instanceof Number) return ((Number) value).doubleValue();
@@ -253,17 +264,25 @@ public class MainActivity extends ComponentActivity {
 
                     JSONArray filtered = new JSONArray();
 
-                    // Catálogo verificado: largometraje completo de dominio público.
-                    // Noah's Ark (1928), 1 h 47 min 20 s; dominio público desde 2024.
-                    if (normalized.contains("noah") || normalized.contains("noe") || normalized.contains("arca")) {
-                        JSONObject story = new JSONObject();
-                        story.put("identifier", "noahsark1928");
-                        story.put("title", "El Arca de Noé (Noah's Ark, 1928)");
-                        story.put("description", "Película completa de 1 h 47 min. Relato cinematográfico clásico sobre el diluvio y el Arca de Noé. Obra de dominio público.");
-                        story.put("length", 6439.783);
-                        story.put("duration", "1 h 47 min");
-                        story.put("rights", "Dominio público");
-                        filtered.put(story);
+                    // Catálogo editorial de largometrajes completos con ficha y duración contrastadas.
+                    // Los derechos indicados corresponden al estado de dominio público en EE. UU.;
+                    // la disponibilidad y las excepciones de cada copia dependen del país y del archivo.
+                    if (normalized.contains("biblia")) {
+                        addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
+                            "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
+                        addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",
+                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 4235.298, "1 h 10 min");
+                        addCuratedHistory(filtered, "TheTenCommandments1923NR_201503", "Los diez mandamientos (1923)",
+                            "Largometraje completo de Cecil B. DeMille: incluye el relato del Éxodo y una historia ambientada en la época moderna.", 8164.0, "2 h 16 min");
+                    } else if (normalized.contains("noah") || normalized.contains("noe") || normalized.contains("arca")) {
+                        addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
+                            "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
+                    } else if (normalized.contains("jesus") || normalized.contains("cristo") || normalized.contains("nazaret")) {
+                        addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",
+                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 4235.298, "1 h 10 min");
+                    } else if (normalized.contains("moises") || normalized.contains("mandamiento") || normalized.contains("exodo")) {
+                        addCuratedHistory(filtered, "TheTenCommandments1923NR_201503", "Los diez mandamientos (1923)",
+                            "Largometraje completo de Cecil B. DeMille: incluye el relato del Éxodo y una historia ambientada en la época moderna.", 8164.0, "2 h 16 min");
                     } else {
                         String[] words = normalized.split("\\s+");
                         StringBuilder expression = new StringBuilder();

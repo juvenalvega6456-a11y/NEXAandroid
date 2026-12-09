@@ -291,7 +291,52 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  color:var(--panel);font-size:27px;
 }
 
-\n</style>
+\n/* NEXA IA: colores vinculados a Apariencias */
+.ai-shell{border:1px solid var(--n);border-radius:20px;overflow:hidden;background:linear-gradient(150deg,#111c29,#070c13);box-shadow:0 0 15px var(--glow)}
+.ai-top{padding:15px;border-bottom:1px solid var(--n);display:flex;align-items:center;gap:11px}
+.ai-orb{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:var(--glow);border:1px solid var(--n);color:var(--n);font-size:22px;box-shadow:0 0 15px var(--glow)}
+.ai-top strong{display:block}.ai-top small{color:#aebdcc;font-size:11px}
+.ai-messages{height:min(48vh,440px);min-height:230px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px}
+.ai-bubble{max-width:88%;padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-bubble.user{align-self:flex-end;background:var(--glow);border:1px solid var(--n);color:#fff;border-bottom-right-radius:5px}
+.ai-bubble.assistant{align-self:flex-start;background:#172331;border:1px solid #344657;color:#f2f6fc;border-bottom-left-radius:5px}
+.ai-compose{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line)}
+.ai-compose textarea{flex:1;min-width:0;resize:none;max-height:110px;padding:12px;border:1px solid #344657;border-radius:13px;background:#080e16;color:white;font:inherit;outline:none}
+.ai-compose textarea:focus,.ai-key-input:focus{border-color:var(--n);box-shadow:0 0 10px var(--glow)}
+.ai-send{width:48px;border:1px solid var(--n);border-radius:13px;background:var(--glow);color:white;font-size:21px}
+.ai-send:disabled{opacity:.45}
+.ai-config{margin-top:13px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#0d1520}
+.ai-config summary{cursor:pointer;color:#dce7f5;font-size:13px}
+.ai-key-row{display:flex;gap:8px;margin-top:12px}
+.ai-key-input{flex:1;min-width:0;padding:11px;border:1px solid #344657;border-radius:10px;background:#080e16;color:white;font:inherit}
+.ai-save{padding:10px 13px;border:1px solid var(--n);border-radius:10px;background:var(--glow);color:white}
+.ai-config-note{font-size:11px;color:#aebdcc;line-height:1.5;margin:10px 0 0}
+.ai-status{font-size:11px;color:#aebdcc;margin-top:8px}
+.ai-typing{color:var(--n);font-size:12px;padding:0 14px 10px}
+
+/* Tutorial guiado sobre la interfaz real */
+.tour-shade{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.58);pointer-events:none}
+.tour-focus{position:relative!important;z-index:41!important;outline:3px solid var(--n)!important;outline-offset:5px!important;border-radius:16px;filter:drop-shadow(0 0 12px var(--n))}
+.tour-tip{position:fixed;z-index:42;left:16px;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:490px;margin:auto;padding:16px;background:#101a26;border:1px solid var(--n);border-radius:16px;box-shadow:0 0 24px var(--glow);color:#fff}
+.tour-tip strong{display:block;font-size:15px;margin-bottom:6px}.tour-tip p{font-size:13px;line-height:1.45;color:#d2dbe6;margin:0 0 12px}
+.tour-actions{display:flex;gap:9px;justify-content:flex-end}.tour-actions button{border:1px solid var(--n);border-radius:10px;padding:9px 13px;background:#172638;color:#fff;font:inherit}
+.tour-arrow{position:fixed;z-index:42;font-size:34px;color:var(--n);text-shadow:0 0 12px var(--n);pointer-events:none;display:none}
+
+
+.perf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.perf-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#101a26;min-width:0}
+.perf-stat small{display:block;color:#b8c5d4;font-size:11px;margin-bottom:7px}
+.perf-stat strong{display:block;color:var(--n);font-size:17px;overflow-wrap:anywhere}
+.perf-track{height:9px;background:#263343;border-radius:9px;overflow:hidden;margin:10px 0 14px}
+.perf-track div{height:100%;width:0;background:var(--n);box-shadow:0 0 12px var(--glow);border-radius:9px;transition:width .3s}
+.perf-thermal{display:flex;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#101a26;font-size:12px}
+.perf-thermal strong{color:var(--n);text-align:right}
+.perf-note{font-size:11px;line-height:1.5;color:#aebdcc;margin:11px 0}
+.perf-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.perf-actions .action{font-size:12px;padding:11px 7px}
+@media(max-width:360px){.perf-actions{grid-template-columns:1fr}}
+
+</style>
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -344,7 +389,22 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <div class="music-head"><h2 class="page-title">NEXA <span style="color:var(--n)">MUSIC</span></h2></div>
 <div id="bitchord-slot" class="bitchord-slot"></div>
 </section>
-<section id="ai" class="page"><h2 class="page-title">NEXA IA ✧</h2><div class="card"><h3>Asistente inteligente</h3><p class="empty">Aquí construiremos el chat de NEXA IA.</p></div></section>
+<section id="ai" class="page">
+<h2 class="page-title">NEXA <span style="color:var(--n)">IA</span> ✧</h2>
+<div class="ai-shell">
+ <div class="ai-top"><div class="ai-orb">✧</div><div><strong>NEXA IA</strong><small>Asistente inteligente · Gemini</small></div></div>
+ <div class="ai-messages" id="aiMessages"><div class="ai-bubble assistant">Hola, soy NEXA IA. Estoy lista para ayudarte. ¿Qué quieres saber?</div></div>
+ <div class="ai-typing" id="aiTyping" hidden>NEXA IA está pensando…</div>
+ <div class="ai-compose"><textarea id="aiInput" rows="1" placeholder="Escribe tu mensaje…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendNexaAI()}"></textarea><button class="ai-send" id="aiSend" onclick="sendNexaAI()" aria-label="Enviar">➤</button></div>
+</div>
+<details class="ai-config" id="aiConfig">
+ <summary>⚙ Configurar conexión de Gemini</summary>
+ <div class="ai-key-row"><input class="ai-key-input" id="aiKey" type="password" autocomplete="off" placeholder="Pega tu clave de Google AI Studio"><button class="ai-save" onclick="saveNexaAIKey()">Guardar</button></div>
+ <p class="ai-config-note">La clave se cifra y guarda en este teléfono. No se sube al repositorio. Gemini ofrece nivel gratuito con cuotas y límites.</p>
+ <div class="ai-status" id="aiKeyStatus">Conexión sin configurar.</div>
+ <button class="ai-save" style="margin-top:9px" onclick="removeNexaAIKey()">Eliminar clave guardada</button>
+</details>
+
 <section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
@@ -359,7 +419,26 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
 <button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
 </div></div>
-<div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
+<div class="card" id="performanceCard">
+<h3>⚡ Rendimiento y almacenamiento</h3>
+<p class="empty">Consulta el espacio del teléfono, el tamaño de NEXA y el estado térmico del dispositivo.</p>
+<div class="perf-grid">
+ <div class="perf-stat"><small>Almacenamiento total</small><strong id="perfTotal">—</strong></div>
+ <div class="perf-stat"><small>Espacio utilizado</small><strong id="perfUsed">—</strong></div>
+ <div class="perf-stat"><small>Espacio disponible</small><strong id="perfFree">—</strong></div>
+ <div class="perf-stat"><small>Ocupa NEXA*</small><strong id="perfApp">—</strong></div>
+ <div class="perf-stat"><small>Descargas NEXA</small><strong id="perfDownloads">—</strong></div>
+ <div class="perf-stat"><small>Temperatura batería</small><strong id="perfTemp">—</strong></div>
+</div>
+<div class="perf-track"><div id="perfUsedBar"></div></div>
+<div class="perf-thermal"><span>Estado térmico Android</span><strong id="perfThermal">Consultando…</strong></div>
+<p class="perf-note" id="perfAdvice">Actualiza para consultar los datos del dispositivo.</p>
+<div class="perf-actions">
+ <button class="action" onclick="refreshNexaPerformance()">Actualizar datos</button>
+ <button class="action" id="cleanCacheBtn" onclick="cleanNexaCache()">Limpiar caché de NEXA</button>
+</div>
+<p class="perf-note">*El tamaño de NEXA es una estimación de sus datos privados y archivos de la app; Android puede mostrar una cifra algo distinta. La limpieza solo elimina caché temporal de NEXA: no borra tus videos, música, clave de IA ni archivos personales.</p>
+</div><div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
 </section>
 </div>
 
@@ -375,6 +454,13 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button type="button" onclick="event.stopPropagation();nextMusicTrack()">⏭</button>
 </div>
 <div class="music-mini-progress"><i id="musicMiniProgress"></i></div>
+</div>
+
+<div id="tourShade" class="tour-shade" hidden></div>
+<div id="tourArrow" class="tour-arrow" aria-hidden="true">➤</div>
+<div id="tourTip" class="tour-tip" hidden>
+ <strong id="tourTitle">Conoce NEXA</strong><p id="tourText"></p>
+ <div class="tour-actions"><button onclick="endNexaTour()">Saltar</button><button id="tourNext" onclick="nextNexaTour()">Siguiente →</button></div>
 </div>
 
 <nav class="bottom">
@@ -405,6 +491,7 @@ function finishIntro(){
   intro.style.transition='opacity .25s ease';
   intro.style.opacity='0';
   setTimeout(()=>intro.remove(),260);
+  setTimeout(startNexaTour,700);
  }
 }
 
@@ -714,12 +801,146 @@ function openTab(id){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
+ if(id==='more')refreshNexaPerformance();
  document.querySelector('.app').classList.toggle('music-mode',id==='music');
  if(window.Nexa){
   if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}
   else Nexa.closeBitChord();
  }
 }
+const nexaTourSteps=[
+ {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
+ {tab:'home',selector:'.grid .module:nth-child(1)',title:'Downloader',text:'Abre Downloader para pegar enlaces de TikTok, Instagram o Facebook y guardar videos.'},
+ {tab:'home',selector:'.grid .module:nth-child(2)',title:'NEXA Music',text:'Abre el módulo musical. Puedes descubrir canciones, buscar artistas y entrar a tu biblioteca.'},
+ {tab:'music',selector:'.music-tabs',title:'Explorar y biblioteca',text:'Cambia entre Inicio, Explorar y Mi biblioteca. Usa el buscador para encontrar canciones y artistas.'},
+ {tab:'music',selector:'#audiusTracks',title:'Canciones y reproducción',text:'Elige una canción y toca Reproducir. El reproductor inferior permite pausar, avanzar, retroceder y abrir la vista completa.'},
+ {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Es el asistente inteligente de NEXA. La conexión actual usa OpenAI API: requiere una clave y saldo disponible en esa cuenta; ChatGPT Plus no incluye ese saldo.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Aquí se agrupan contenidos para descubrir y explorar.'},
+ {tab:'home',selector:'.settings',title:'Configuración',text:'Desde el engranaje entras a los ajustes de NEXA, cambias el color y revisas el rendimiento.'},
+ {tab:'more',selector:'#performanceCard',title:'Rendimiento y almacenamiento',text:'Aquí ves el espacio total, usado y libre del teléfono, el tamaño aproximado de NEXA y lo que ocupan tus descargas.'},
+ {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura y temperatura',text:'Actualiza para revisar el estado térmico y la temperatura de la batería. Limpiar caché elimina solo archivos temporales de NEXA: nunca tus descargas ni documentos.'},
+ {tab:'home',selector:'.bottom',title:'Navegación',text:'Esta barra permite cambiar entre Inicio, Música, IA, Discover y Más.'}
+];
+let nexaTourIndex=0;
+function renderNexaTour(){
+ const step=nexaTourSteps[nexaTourIndex];if(!step)return endNexaTour();
+ openTab(step.tab);
+ document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
+ const target=document.querySelector(step.selector);
+ const shade=document.getElementById('tourShade'),tip=document.getElementById('tourTip'),arrow=document.getElementById('tourArrow');
+ if(!target)return endNexaTour();
+ target.classList.add('tour-focus');
+ shade.hidden=false;tip.hidden=false;
+ document.getElementById('tourTitle').textContent=step.title;
+ document.getElementById('tourText').textContent=step.text;
+ document.getElementById('tourNext').textContent=nexaTourIndex===nexaTourSteps.length-1?'Finalizar ✓':'Siguiente →';
+ const rect=target.getBoundingClientRect();
+ arrow.style.display='block';arrow.style.left=Math.max(12,Math.min(innerWidth-48,rect.left+rect.width/2-16))+'px';
+ arrow.style.top=Math.max(70,rect.top-43)+'px';
+ target.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function nextNexaTour(){nexaTourIndex++;if(nexaTourIndex>=nexaTourSteps.length){endNexaTour();return}renderNexaTour()}
+function endNexaTour(){
+ document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
+ document.getElementById('tourShade').hidden=true;document.getElementById('tourTip').hidden=true;document.getElementById('tourArrow').style.display='none';
+ try{localStorage.setItem('nexa-tour-done-v2','1')}catch(e){}
+}
+function startNexaTour(){try{if(localStorage.getItem('nexa-tour-done-v2'))return}catch(e){}nexaTourIndex=0;renderNexaTour()}
+
+const nexaAIHistory=[];
+function addNexaAIMessage(role,content){
+ const box=document.getElementById('aiMessages');
+ const bubble=document.createElement('div');
+ bubble.className='ai-bubble '+role;
+ bubble.textContent=content;
+ box.appendChild(bubble);
+ box.scrollTop=box.scrollHeight;
+}
+function refreshNexaAIKeyStatus(){
+ const ok=!!(window.Nexa&&Nexa.hasGeminiKey());
+ const status=document.getElementById('aiKeyStatus');
+ if(status)status.textContent=ok?'✓ Clave guardada en este dispositivo.':'Conexión sin configurar.';
+}
+function saveNexaAIKey(){
+ const input=document.getElementById('aiKey'),key=input.value.trim();
+ if(!key){document.getElementById('aiKeyStatus').textContent='Pega tu clave API primero.';return}
+ if(!window.Nexa||!Nexa.saveGeminiKey(key)){document.getElementById('aiKeyStatus').textContent='No se pudo guardar. Revisa la clave e inténtalo otra vez.';return}
+ input.value='';
+ document.getElementById('aiKeyStatus').textContent='✓ Clave guardada cifrada en este teléfono.';
+ document.getElementById('aiConfig').open=false;
+}
+function removeNexaAIKey(){
+ if(window.Nexa)Nexa.clearGeminiKey();
+ document.getElementById('aiKeyStatus').textContent='Clave eliminada de este dispositivo.';
+ document.getElementById('aiConfig').open=true;
+}
+function sendNexaAI(){
+ const input=document.getElementById('aiInput'),message=input.value.trim();
+ if(!message)return;
+ if(!window.Nexa){addNexaAIMessage('assistant','No se pudo conectar con Android.');return}
+ if(!Nexa.hasGeminiKey()){document.getElementById('aiConfig').open=true;document.getElementById('aiKeyStatus').textContent='Configura tu clave API para comenzar.';return}
+ addNexaAIMessage('user',message);
+ nexaAIHistory.push({role:'user',content:message});
+ input.value='';
+ document.getElementById('aiSend').disabled=true;
+ document.getElementById('aiTyping').hidden=false;
+ Nexa.chatWithGemini(JSON.stringify(nexaAIHistory));
+}
+window.onNexaAIResponse=function(answer){
+ nexaAIHistory.push({role:'assistant',content:answer});
+ addNexaAIMessage('assistant',answer);
+ document.getElementById('aiTyping').hidden=true;
+ document.getElementById('aiSend').disabled=false;
+};
+window.onNexaAIError=function(message){
+ const detail=String(message||'');
+ const billing=/quota|resource_exhausted|rate limit|429/i.test(detail);
+ const friendly=billing?'Gemini alcanzó el límite gratuito o temporal. Espera un momento o revisa las cuotas de Google AI Studio.':'No pude conectar con el servicio: '+detail;
+ addNexaAIMessage('assistant',friendly);
+ document.getElementById('aiTyping').hidden=true;
+ document.getElementById('aiSend').disabled=false;
+};
+
+
+function formatNexaBytes(value){
+ if(!Number.isFinite(value)||value<0)return '—';
+ if(value===0)return '0 B';
+ const units=['B','KB','MB','GB','TB'];let n=value,i=0;
+ while(n>=1024&&i<units.length-1){n/=1024;i++}
+ return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];
+}
+function refreshNexaPerformance(){
+ if(!window.Nexa||!Nexa.getDeviceStats){document.getElementById('perfAdvice').textContent='No se pudo acceder a los datos del teléfono.';return}
+ try{
+  const s=JSON.parse(Nexa.getDeviceStats());
+  if(s.error)throw new Error(s.error);
+  document.getElementById('perfTotal').textContent=formatNexaBytes(s.totalBytes);
+  document.getElementById('perfUsed').textContent=formatNexaBytes(s.usedBytes);
+  document.getElementById('perfFree').textContent=formatNexaBytes(s.availableBytes);
+  document.getElementById('perfApp').textContent=formatNexaBytes(s.appBytes);
+  document.getElementById('perfDownloads').textContent=formatNexaBytes(s.downloadsBytes);
+  document.getElementById('perfTemp').textContent=s.batteryTempC>=0?s.batteryTempC.toFixed(1)+' °C':'No disponible';
+  document.getElementById('perfThermal').textContent=s.thermalStatus||'No disponible';
+  document.getElementById('perfUsedBar').style.width=(s.totalBytes>0?Math.min(100,s.usedBytes/s.totalBytes*100):0)+'%';
+  let advice='El estado térmico lo informa Android. La temperatura indicada corresponde a la batería, no al procesador.';
+  const t=String(s.thermalStatus||'').toLowerCase();
+  if(t.includes('crítica')||t.includes('emergencia')||t.includes('apagado'))advice='El teléfono informa temperatura crítica. Pausa juegos y descargas, desconecta el cargador si es seguro y deja que se enfríe.';
+  else if(t.includes('alta')||t.includes('moderada'))advice='El teléfono está caliente. Reduce el brillo, pausa tareas pesadas y evita usarlo mientras carga.';
+  else if(s.batteryTempC>=40)advice='La batería está caliente. Pausa tareas pesadas y deja descansar el teléfono.';
+  else if(s.batteryTempC>=0)advice='Temperatura de batería informada por Android. Para evitar calor, limita tareas pesadas y descargas largas.';
+  document.getElementById('perfAdvice').textContent=advice;
+ }catch(error){document.getElementById('perfAdvice').textContent='No se pudieron consultar los datos: '+error.message}
+}
+function cleanNexaCache(){
+ if(!window.Nexa||!Nexa.clearNexaCache){alert('Esta función requiere la versión actualizada de NEXA.');return}
+ const button=document.getElementById('cleanCacheBtn');
+ button.disabled=true;
+ const ok=Nexa.clearNexaCache();
+ button.disabled=false;
+ document.getElementById('perfAdvice').textContent=ok?'Caché temporal de NEXA limpiada. Tus descargas y archivos personales siguen intactos.':'No se pudo completar la limpieza de caché.';
+ refreshNexaPerformance();
+}
+
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);
  document.documentElement.style.setProperty('--glow',color+'88');

@@ -36,6 +36,10 @@ import dev.ffmpegkit_maintained.ytdlp.YtDlpResponse;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.OutputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -53,6 +57,25 @@ public class MainActivity extends ComponentActivity {
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
     private boolean musicControllerReady = false;
+
+    private volatile boolean aiModelLoaded = false;
+    private static final String AI_MODEL_NAME = "Qwen3-0.6B-Q4_K_M.gguf";
+    private static final String AI_MODEL_URL = "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf";
+
+    static {
+        System.loadLibrary("nexa-llama");
+    }
+
+    private static native boolean nativeLoadModel(String path);
+    private static native String nativeGenerate(String prompt, int maxTokens);
+    private static native void nativeRelease();
+
+    private File getAIModelFile() {
+        File folder = new File(getFilesDir(), "models");
+        if (!folder.exists()) folder.mkdirs();
+        return new File(folder, AI_MODEL_NAME);
+    }
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -127,6 +150,104 @@ public class MainActivity extends ComponentActivity {
     }
 
     private class NEXABridge {
+
+
+        @JavascriptInterface
+        public String getAIStatus() {
+            JSONObject status = new JSONObject();
+            try {
+                File model = getAIModelFile();
+                status.put("downloaded", model.exists() && model.length() > 100000000L);
+                status.put("loaded", aiModelLoaded);
+                status.put("size", model.exists() ? model.length() : 0);
+                status.put("model", AI_MODEL_NAME);
+                return status.toString();
+            } catch (Exception error) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAIModel() {
+            executor.execute(() -> {
+                File target = getAIModelFile();
+                File partial = new File(target.getParentFile(), AI_MODEL_NAME + ".part");
+                HttpURLConnection connection = null;
+                try {
+                    connection = (HttpURLConnection) new URL(AI_MODEL_URL).openConnection();
+                    connection.setInstanceFollowRedirects(true);
+                    connection.setConnectTimeout(20000);
+                    connection.setReadTimeout(60000);
+                    connection.setRequestProperty("User-Agent", "NEXA-Android");
+                    connection.connect();
+                    int code = connection.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("No se pudo descargar el modelo (HTTP " + code + ").");
+                    long total = connection.getContentLengthLong();
+                    try (InputStream input = connection.getInputStream();
+                         FileOutputStream output = new FileOutputStream(partial)) {
+                        byte[] buffer = new byte[1024 * 1024];
+                        long received = 0;
+                        int count;
+                        while ((count = input.read(buffer)) != -1) {
+                            output.write(buffer, 0, count);
+                            received += count;
+                            if (total > 0) {
+                                final int percent = (int) Math.min(100, received * 100 / total);
+                                sendJS("window.onNexaModelProgress && window.onNexaModelProgress(" + percent + ")");
+                            }
+                        }
+                        output.getFD().sync();
+                    }
+                    if (partial.length() < 100000000L) throw new Exception("El archivo del modelo está incompleto.");
+                    if (target.exists() && !target.delete()) throw new Exception("No se pudo reemplazar el modelo anterior.");
+                    if (!partial.renameTo(target)) throw new Exception("No se pudo guardar el modelo.");
+                    sendJS("window.onNexaModelProgress && window.onNexaModelProgress(100)");
+                    loadAIModelInternal(target);
+                } catch (Exception error) {
+                    if (partial.exists()) partial.delete();
+                    String message = error.getMessage() == null ? "Error al descargar el modelo." : error.getMessage();
+                    sendJS("window.onNexaModelReady && window.onNexaModelReady(false," + JSONObject.quote(message) + ")");
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void loadAIModel() {
+            executor.execute(() -> loadAIModelInternal(getAIModelFile()));
+        }
+
+        private void loadAIModelInternal(File model) {
+            try {
+                if (!model.exists() || model.length() < 100000000L) {
+                    throw new Exception("Primero descarga el modelo GGUF.");
+                }
+                sendJS("window.onNexaModelProgress && window.onNexaModelProgress(-1)");
+                aiModelLoaded = nativeLoadModel(model.getAbsolutePath());
+                if (!aiModelLoaded) throw new Exception("llama.cpp no pudo abrir el modelo GGUF.");
+                sendJS("window.onNexaModelReady && window.onNexaModelReady(true,'Modelo local cargado. NEXA IA está lista.')");
+            } catch (Exception error) {
+                aiModelLoaded = false;
+                String message = error.getMessage() == null ? "No se pudo cargar el modelo." : error.getMessage();
+                sendJS("window.onNexaModelReady && window.onNexaModelReady(false," + JSONObject.quote(message) + ")");
+            }
+        }
+
+        @JavascriptInterface
+        public void askAI(String prompt) {
+            executor.execute(() -> {
+                try {
+                    if (!aiModelLoaded) throw new Exception("El modelo local no está cargado.");
+                    String answer = nativeGenerate(prompt, 320);
+                    if (answer == null || answer.trim().isEmpty()) answer = "No pude generar una respuesta. Inténtalo de nuevo.";
+                    sendJS("window.onNexaAIResponse && window.onNexaAIResponse(" + JSONObject.quote(answer) + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage() == null ? "Error de inferencia local." : error.getMessage();
+                    sendJS("window.onNexaAIResponse && window.onNexaAIResponse(" + JSONObject.quote("NEXA IA: " + message) + ")");
+                }
+            });
+        }
 
         @JavascriptInterface
         public void downloadVideo(String platform, String url) {
@@ -531,6 +652,7 @@ public class MainActivity extends ComponentActivity {
             musicController = null;
         }
         executor.shutdown();
+        if (aiModelLoaded) { nativeRelease(); aiModelLoaded = false; }
         super.onDestroy();
     }
 }

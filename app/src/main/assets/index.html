@@ -340,6 +340,25 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .perf-actions .action{font-size:12px;padding:11px 7px}
 @media(max-width:360px){.perf-actions{grid-template-columns:1fr}}
 
+
+.history-intro{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
+.history-source-note{font-size:11px;line-height:1.5;color:#aebdcc;margin:10px 0 0}
+.history-categories{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.history-categories .action{min-height:48px;font-size:12px;padding:10px 8px}
+.history-search{display:flex;gap:8px;align-items:center}
+.history-search input{flex:1;min-width:0}
+.history-search .action{white-space:nowrap}
+.history-results{display:grid;gap:10px}
+.history-result{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(10,17,26,.94)}
+.history-result .history-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:10px;background:linear-gradient(135deg,var(--panel2),#05080d);display:grid;place-items:center;font-size:25px;color:var(--n)}
+.history-result h3{font-size:14px;margin:0 0 5px}
+.history-result p{font-size:11px;color:#aebdcc;line-height:1.4;margin:0 0 8px}
+.history-result button{padding:8px 12px;font-size:11px}
+.history-player-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.history-player-head h3{min-width:0;overflow-wrap:anywhere}
+.history-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.history-player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
 </style>
 </head>
 <body>
@@ -366,9 +385,9 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
 <button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Música en NEXA</small></button>
 <button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
-<button class="module discover" data-search="discover descubrir documentales" onclick="openTab('discover')"><span class="ico">◉</span><strong>DISCOVER</strong><small>Descubre el mundo</small></button>
+<button class="module discover" data-search="historia biblia noe arca civilizaciones misterios documentales" onclick="openTab('discover')"><span class="ico">▤</span><strong>NEXA HISTORIA</strong><small>Relatos y hechos reales</small></button>
 </div>
-<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA SMART</strong><small>Recomendaciones inteligentes</small></span><span class="arrow">›</span></button>
+<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA HISTORIA</strong><small>Historias que marcaron el mundo</small></span><span class="arrow">›</span></button>
 <div class="credit">Creado por Juvenal Vega</div>
 </section>
 
@@ -411,7 +430,19 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 </section>
 
-<section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
+<section id="discover" class="page">
+<h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2>
+<div class="card history-intro"><h3>Historias reales. Grandes relatos. 🌎</h3><p class="empty">Explora relatos bíblicos, civilizaciones antiguas, acontecimientos históricos y misterios documentados.</p><p class="history-source-note">Vídeos alojados en Internet Archive, sin red publicitaria. Solo mostraremos materiales con licencia pública o Creative Commons compatible. No hay descargas.</p></div>
+<div class="history-categories">
+<button class="action" onclick="searchNexaHistory('Noah ark')">📖 Historias bíblicas</button>
+<button class="action" onclick="searchNexaHistory('ancient Egypt')">🏛️ Civilizaciones</button>
+<button class="action" onclick="searchNexaHistory('historical documentary')">🎞️ Hechos históricos</button>
+<button class="action" onclick="searchNexaHistory('archaeology mystery')">🔎 Misterios</button>
+</div>
+<div class="card"><h3>Buscar una historia</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Arca de Noé, Egipto, Pompeya…"><button class="action" onclick="searchNexaHistory()">Buscar</button></div><p class="empty" id="historyStatus">Elige una categoría o busca un tema para encontrar vídeos sin anuncios.</p></div>
+<div id="historyResults" class="history-results"></div>
+<div class="card" id="historyPlayerCard" hidden><div class="history-player-head"><h3 id="historyPlayingTitle">Reproduciendo</h3><button class="action" onclick="closeNexaHistoryPlayer()">Cerrar</button></div><div class="history-player-wrap"><iframe id="historyPlayer" title="Reproductor de NEXA Historia" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="history-source-note">Reproducción en línea desde Internet Archive. NEXA no descarga ni almacena el vídeo.</p></div>
+</section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
 <div class="card"><h3>Elige tu color neón</h3><p class="empty">El color seleccionado cambia los bordes, luces, botones y detalles.</p>
@@ -474,7 +505,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="nav active" data-tab="home" onclick="openTab('home')"><span>⌂</span>Inicio</button>
 <button class="nav" data-tab="music" onclick="openTab('music')"><span>♫</span>Música</button>
 <button class="nav" data-tab="ai" onclick="openTab('ai')"><span>✧</span>IA</button>
-<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>◉</span>Discover</button>
+<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>▤</span>Historia</button>
 <button class="nav" data-tab="more" onclick="openTab('more')"><span>☰</span>Más</button>
 </nav>
 
@@ -822,7 +853,7 @@ const nexaTourSteps=[
  {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre el chat de NEXA IA. Escribe tu pregunta y envíala. Gemini responde usando la conexión configurada.'},
  {tab:'ai',selector:'.ai-compose',title:'Chat de NEXA IA',text:'Escribe aquí. La conversación usa los colores de la apariencia elegida en NEXA.'},
  {tab:'ai',selector:'#aiConfig',title:'Conectar Gemini',text:'Pega tu clave de Google AI Studio y guárdala. Se cifra en este teléfono. El nivel gratuito tiene cuotas y límites.'},
- {tab:'home',selector:'.grid .module:nth-child(4)',title:'Discover',text:'Entra para explorar los contenidos y funciones de Discover.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA HISTORIA',text:'Explora vídeos de historias bíblicas, civilizaciones y acontecimientos reales. La reproducción es en línea y no hay descargas.'},
  {tab:'home',selector:'.settings',title:'Ajustes',text:'Pulsa el engranaje para abrir personalización y rendimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento',text:'Consulta almacenamiento total, usado, libre, tamaño aproximado de NEXA, descargas y temperatura de batería.'},
  {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura',text:'Limpia solo caché temporal. No elimina tus descargas, música ni archivos personales.'},
@@ -984,6 +1015,53 @@ function setTheme(color){
 }
 const savedTheme=localStorage.getItem('nexa-theme');
 if(savedTheme)setTheme(savedTheme);
+
+
+const NEXA_HISTORY_API='https://archive.org/advancedsearch.php';
+function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+async function searchNexaHistory(term){
+ const input=document.getElementById('historyQuery');
+ const query=String(term||input?.value||'').trim();
+ const status=document.getElementById('historyStatus');
+ const results=document.getElementById('historyResults');
+ if(!query){status.textContent='Escribe un tema o selecciona una categoría.';return;}
+ if(input)input.value=query;
+ status.textContent='Buscando vídeos con licencia pública…';
+ results.innerHTML='';
+ const words=query.replace(/[():"]/g,' ').split(/\s+/).filter(Boolean);
+ const expression=words.map(w=>'(title:'+w+' OR description:'+w+')').join(' AND ');
+ const q='mediatype:movies AND '+expression;
+ const url=NEXA_HISTORY_API+'?q='+encodeURIComponent(q)+'&fl[]='+encodeURIComponent('identifier,title,description,licenseurl')+'&rows=18&page=1&output=json';
+ try{
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  const docs=(data.response?.docs||[]).filter(item=>{
+   const license=String(item.licenseurl||'').toLowerCase();
+   return license.includes('creativecommons.org/publicdomain')||license.includes('creativecommons.org/licenses/by/')||license.includes('creativecommons.org/licenses/by-sa/');
+  });
+  if(!docs.length){status.textContent='No encontramos vídeos con licencia pública compatible para este tema. Prueba otra búsqueda.';return;}
+  status.textContent=docs.length+' vídeos encontrados · licencias públicas o Creative Commons compatibles.';
+  results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action" onclick="playNexaHistory('+JSON.stringify(String(item.identifier))+','+JSON.stringify(String(item.title||'NEXA HISTORIA'))+')">▶ Reproducir</button></div></article>').join('');
+ }catch(error){status.textContent='No se pudo consultar el catálogo ahora. Comprueba tu conexión e inténtalo de nuevo.';console.warn('NEXA HISTORIA',error);}
+}
+function playNexaHistory(identifier,title){
+ if(!/^[a-zA-Z0-9._-]+$/.test(identifier))return;
+ const card=document.getElementById('historyPlayerCard');
+ document.getElementById('historyPlayingTitle').textContent=title;
+ document.getElementById('historyPlayer').src='https://archive.org/embed/'+encodeURIComponent(identifier);
+ card.hidden=false;
+ card.scrollIntoView({behavior:'smooth',block:'start'});
+ try{
+  const history=JSON.parse(localStorage.getItem('nexa-history-recent')||'[]');
+  history.unshift({identifier:identifier,title:title,at:Date.now()});
+  localStorage.setItem('nexa-history-recent',JSON.stringify(history.slice(0,30)));
+ }catch(e){}
+}
+function closeNexaHistoryPlayer(){
+ document.getElementById('historyPlayer').src='about:blank';
+ document.getElementById('historyPlayerCard').hidden=true;
+}
 
 function searchModules(value){
  const q=value.toLowerCase();

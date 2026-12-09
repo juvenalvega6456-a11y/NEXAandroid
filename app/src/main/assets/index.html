@@ -833,9 +833,9 @@ function nextNexaTour(){nexaTourIndex++;if(nexaTourIndex>=nexaTourSteps.length){
 function endNexaTour(){
  document.querySelectorAll('.tour-focus').forEach(el=>el.classList.remove('tour-focus'));
  document.getElementById('tourShade').hidden=true;document.getElementById('tourTip').hidden=true;document.getElementById('tourArrow').style.display='none';
- try{localStorage.setItem('nexa-tour-done','1')}catch(e){}
+ try{localStorage.setItem('nexa-tour-done-v2','1')}catch(e){}
 }
-function startNexaTour(){try{if(localStorage.getItem('nexa-tour-done'))return}catch(e){}nexaTourIndex=0;renderNexaTour()}
+function startNexaTour(){try{if(localStorage.getItem('nexa-tour-done-v2'))return}catch(e){}nexaTourIndex=0;renderNexaTour()}
 
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);

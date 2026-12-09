@@ -59,8 +59,8 @@ public class MainActivity extends ComponentActivity {
     private boolean musicControllerReady = false;
 
     private volatile boolean aiModelLoaded = false;
-    private static final String AI_MODEL_NAME = "Qwen3-0.6B-Q4_K_M.gguf";
-    private static final String AI_MODEL_URL = "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf";
+    private static final String AI_MODEL_NAME = "Qwen3-0.6B-Q3_K_M.gguf";
+    private static final String AI_MODEL_URL = "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q3_K_M.gguf";
 
     static {
         System.loadLibrary("nexa-llama");

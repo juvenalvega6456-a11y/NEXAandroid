@@ -229,6 +229,65 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
+        @JavascriptInterface public void searchNexaHistory(String rawQuery) {
+            executor.execute(() -> {
+                HttpURLConnection connection = null;
+                try {
+                    String query = rawQuery == null ? "" : rawQuery.trim();
+                    if (query.isEmpty()) throw new Exception("Escribe un tema para buscar.");
+                    String[] words = query.toLowerCase(java.util.Locale.ROOT).split("\\s+");
+                    StringBuilder expression = new StringBuilder();
+                    for (String word : words) {
+                        String clean = word.replaceAll("[^\\p{L}\\p{N}_-]", "");
+                        if (clean.isEmpty()) continue;
+                        if (expression.length() > 0) expression.append(" AND ");
+                        expression.append("(title:").append(clean).append(" OR description:").append(clean).append(")");
+                    }
+                    if (expression.length() == 0) throw new Exception("Escribe un tema válido.");
+                    String q = "mediatype:movies AND (" + expression + ")";
+                    String address = "https://archive.org/advancedsearch.php?q=" + java.net.URLEncoder.encode(q, "UTF-8")
+                        + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=description&fl%5B%5D=licenseurl&rows=18&page=1&output=json";
+                    connection = (HttpURLConnection) new URL(address).openConnection();
+                    connection.setRequestMethod("GET");
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(20000);
+                    connection.setRequestProperty("Accept", "application/json");
+                    connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
+                    int code = connection.getResponseCode();
+                    if (code < 200 || code >= 300) throw new Exception("Internet Archive respondió con HTTP " + code + ".");
+                    ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                    try (java.io.InputStream in = connection.getInputStream()) {
+                        byte[] chunk = new byte[4096]; int count;
+                        while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                    }
+                    JSONObject payload = new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+                    JSONArray source = payload.optJSONObject("response") == null ? new JSONArray() : payload.getJSONObject("response").optJSONArray("docs");
+                    JSONArray filtered = new JSONArray();
+                    if (source != null) for (int i = 0; i < source.length(); i++) {
+                        JSONObject item = source.optJSONObject(i);
+                        if (item == null) continue;
+                        String license = item.optString("licenseurl", "").toLowerCase(java.util.Locale.ROOT);
+                        if (license.contains("creativecommons.org/publicdomain") ||
+                            license.contains("creativecommons.org/licenses/by/") ||
+                            license.contains("creativecommons.org/licenses/by-sa/")) {
+                            JSONObject safe = new JSONObject();
+                            safe.put("identifier", item.optString("identifier", ""));
+                            safe.put("title", item.optString("title", "Vídeo histórico"));
+                            safe.put("description", item.optString("description", ""));
+                            filtered.put(safe);
+                        }
+                    }
+                    JSONObject result = new JSONObject().put("docs", filtered);
+                    sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" + result.toString() + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage() == null ? "No se pudo conectar con el catálogo." : error.getMessage();
+                    sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote(message) + ")");
+                } finally {
+                    if (connection != null) connection.disconnect();
+                }
+            });
+        }
+
         private long directoryBytes(File f){if(f==null||!f.exists())return 0L;if(f.isFile())return f.length();long n=0;File[] children=f.listFiles();if(children!=null)for(File x:children)n+=directoryBytes(x);return n;}
         @JavascriptInterface public void refreshDeviceStats(){
             // El cálculo del tamaño de la app puede recorrer muchos archivos: no bloquear el WebView.

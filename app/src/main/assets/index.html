@@ -1042,7 +1042,8 @@ async function searchNexaHistory(term){
   });
   if(!docs.length){status.textContent='No encontramos vídeos con licencia pública compatible para este tema. Prueba otra búsqueda.';return;}
   status.textContent=docs.length+' vídeos encontrados · licencias públicas o Creative Commons compatibles.';
-  results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action" onclick="playNexaHistory('+JSON.stringify(String(item.identifier))+','+JSON.stringify(String(item.title||'NEXA HISTORIA'))+')">▶ Reproducir</button></div></article>').join('');
+  results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Vídeo histórico')+'</h3><p>'+historyEscape(String(item.description||'Material de archivo público').replace(/<[^>]*>/g,' ').slice(0,150))+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Reproducir</button></div></article>').join('');
+  results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
  }catch(error){status.textContent='No se pudo consultar el catálogo ahora. Comprueba tu conexión e inténtalo de nuevo.';console.warn('NEXA HISTORIA',error);}
 }
 function playNexaHistory(identifier,title){

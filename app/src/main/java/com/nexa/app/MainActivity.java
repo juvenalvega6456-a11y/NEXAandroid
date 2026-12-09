@@ -18,6 +18,21 @@ import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import android.os.Bundle;
 import android.os.Build;
+import android.os.StatFs;
+import android.os.PowerManager;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+import java.security.KeyStore;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
 import android.os.Environment;
 import android.webkit.WebView;
 import android.webkit.CookieManager;
@@ -49,6 +64,7 @@ public class MainActivity extends ComponentActivity {
     private FrameLayout root;
     private View bitChordView;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -127,6 +143,94 @@ public class MainActivity extends ComponentActivity {
     }
 
     private class NEXABridge {
+
+        private static final String AI_PREFS = "nexa_ai_secure";
+        private static final String AI_KEY = "gemini_key";
+        private static final String AI_ALIAS = "NEXA_Gemini_Key";
+
+        private SecretKey getAISecretKey() throws Exception {
+            KeyStore ks=KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+            if(ks.containsAlias(AI_ALIAS)) return ((KeyStore.SecretKeyEntry)ks.getEntry(AI_ALIAS,null)).getSecretKey();
+            KeyGenerator gen=KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES,"AndroidKeyStore");
+            gen.init(new KeyGenParameterSpec.Builder(AI_ALIAS,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setRandomizedEncryptionRequired(true).build());
+            return gen.generateKey();
+        }
+        private String readGeminiKey() throws Exception {
+            String packed=getSharedPreferences(AI_PREFS,MODE_PRIVATE).getString(AI_KEY,"");
+            if(packed==null||packed.isEmpty())return "";
+            byte[] data=Base64.decode(packed,Base64.NO_WRAP),iv=java.util.Arrays.copyOfRange(data,0,12),enc=java.util.Arrays.copyOfRange(data,12,data.length);
+            Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,getAISecretKey(),new GCMParameterSpec(128,iv));
+            return new String(c.doFinal(enc),StandardCharsets.UTF_8);
+        }
+        @JavascriptInterface public boolean hasGeminiKey(){try{return !readGeminiKey().isEmpty();}catch(Exception e){return false;}}
+        @JavascriptInterface public boolean saveGeminiKey(String key){
+            try{
+                String clean=key==null?"":key.trim();if(clean.length()<20||clean.contains(" "))return false;
+                Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,getAISecretKey());
+                byte[] enc=c.doFinal(clean.getBytes(StandardCharsets.UTF_8)),iv=c.getIV(),packed=new byte[iv.length+enc.length];
+                System.arraycopy(iv,0,packed,0,iv.length);System.arraycopy(enc,0,packed,iv.length,enc.length);
+                getSharedPreferences(AI_PREFS,MODE_PRIVATE).edit().putString(AI_KEY,Base64.encodeToString(packed,Base64.NO_WRAP)).apply();return true;
+            }catch(Exception e){return false;}
+        }
+        @JavascriptInterface public void clearGeminiKey(){getSharedPreferences(AI_PREFS,MODE_PRIVATE).edit().remove(AI_KEY).apply();}
+        @JavascriptInterface public void chatWithGemini(String messagesJson){
+            aiExecutor.execute(()->{
+                HttpURLConnection c=null;
+                try{
+                    String key=readGeminiKey();if(key.isEmpty())throw new Exception("Configura tu clave de Gemini API.");
+                    JSONArray messages=new JSONArray(messagesJson),contents=new JSONArray();
+                    int start=Math.max(0,messages.length()-14);
+                    for(int i=start;i<messages.length();i++){
+                        JSONObject msg=messages.getJSONObject(i);String role=msg.optString("role","user");
+                        if(!role.equals("user")&&!role.equals("assistant"))continue;
+                        JSONObject part=new JSONObject().put("text",msg.optString("content",""));
+                        contents.put(new JSONObject().put("role",role.equals("assistant")?"model":"user").put("parts",new JSONArray().put(part)));
+                    }
+                    JSONObject body=new JSONObject().put("systemInstruction",new JSONObject().put("parts",new JSONArray().put(new JSONObject().put("text","Eres NEXA IA, asistente inteligente integrado en NEXA. Responde en español, claro, útil, preciso y amable. Si no sabes algo, dilo.")))).put("contents",contents);
+                    URL url=new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+java.net.URLEncoder.encode(key,"UTF-8"));
+                    c=(HttpURLConnection)url.openConnection();c.setRequestMethod("POST");c.setConnectTimeout(20000);c.setReadTimeout(60000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");
+                    try(OutputStream out=c.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
+                    int status=c.getResponseCode();java.io.InputStream in=status>=200&&status<300?c.getInputStream():c.getErrorStream();
+                    ByteArrayOutputStream buf=new ByteArrayOutputStream();byte[] chunk=new byte[4096];int n;while((n=in.read(chunk))!=-1)buf.write(chunk,0,n);in.close();
+                    JSONObject response=new JSONObject(new String(buf.toByteArray(),StandardCharsets.UTF_8));
+                    if(status<200||status>=300){JSONObject err=response.optJSONObject("error");String detail=err==null?"Error de Gemini ("+status+").":err.optString("message","Error de Gemini.");throw new Exception(detail);}
+                    JSONArray candidates=response.optJSONArray("candidates");String answer="";
+                    if(candidates!=null&&candidates.length()>0){JSONArray parts=candidates.getJSONObject(0).optJSONObject("content").optJSONArray("parts");if(parts!=null)for(int i=0;i<parts.length();i++)answer+=parts.getJSONObject(i).optString("text","");}
+                    if(answer.trim().isEmpty())throw new Exception("Gemini no devolvió texto. Inténtalo otra vez.");
+                    sendJS("window.onNexaAIResponse&&window.onNexaAIResponse("+JSONObject.quote(answer)+")");
+                }catch(Exception e){String msg=e.getMessage()==null?"No se pudo conectar con Gemini.":e.getMessage();sendJS("window.onNexaAIError&&window.onNexaAIError("+JSONObject.quote(msg)+")");}
+                finally{if(c!=null)c.disconnect();}
+            });
+        }
+
+        private long directoryBytes(File f){if(f==null||!f.exists())return 0L;if(f.isFile())return f.length();long n=0;File[] children=f.listFiles();if(children!=null)for(File x:children)n+=directoryBytes(x);return n;}
+        @JavascriptInterface public String getDeviceStats(){
+            JSONObject d=new JSONObject();
+            try{
+                StatFs st=new StatFs(Environment.getDataDirectory().getPath());long total=st.getTotalBytes(),free=st.getAvailableBytes();
+                long app=directoryBytes(getFilesDir())+directoryBytes(getCacheDir())+directoryBytes(getNoBackupFilesDir())+directoryBytes(new File(getApplicationInfo().dataDir,"code_cache"));
+                try{app+=new File(getApplicationInfo().sourceDir).length();String[] splits=getApplicationInfo().splitSourceDirs;if(splits!=null)for(String s:splits)app+=new File(s).length();}catch(Exception ignored){}
+                File[] ext=getExternalFilesDirs(null);if(ext!=null)for(File f:ext)app+=directoryBytes(f);
+                long downloads=0;String path=Environment.DIRECTORY_MOVIES+"/NEXA/";
+                try(Cursor cur=getContentResolver().query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,new String[]{MediaStore.Video.Media.SIZE},MediaStore.MediaColumns.RELATIVE_PATH+"=?",new String[]{path},null)){if(cur!=null)while(cur.moveToNext())downloads+=Math.max(0,cur.getLong(0));}
+                d.put("totalBytes",total);d.put("availableBytes",free);d.put("usedBytes",Math.max(0,total-free));d.put("appBytes",app);d.put("downloadsBytes",downloads);d.put("thermalStatus",thermalLabel());d.put("batteryTempC",batteryTemp());d.put("batteryLevel",batteryLevel());
+            }catch(Exception e){try{d.put("error",e.getMessage()==null?"No se pudieron leer los datos.":e.getMessage());}catch(Exception ignored){}}
+            return d.toString();
+        }
+        private String thermalLabel(){
+            if(Build.VERSION.SDK_INT<29)return "No disponible en esta versión de Android";
+            PowerManager p=(PowerManager)getSystemService(POWER_SERVICE);if(p==null)return "No disponible";
+            switch(p.getCurrentThermalStatus()){case PowerManager.THERMAL_STATUS_NONE:return "Normal";case PowerManager.THERMAL_STATUS_LIGHT:return "Leve";case PowerManager.THERMAL_STATUS_MODERATE:return "Moderada";case PowerManager.THERMAL_STATUS_SEVERE:return "Alta";case PowerManager.THERMAL_STATUS_CRITICAL:return "Crítica";case PowerManager.THERMAL_STATUS_EMERGENCY:return "Emergencia";case PowerManager.THERMAL_STATUS_SHUTDOWN:return "Apagado térmico";default:return "Desconocida";}
+        }
+        private double batteryTemp(){Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(b==null)return -1;int t=b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,-1);return t<0?-1:t/10.0;}
+        private int batteryLevel(){Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(b==null)return -1;int l=b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),s=b.getIntExtra(BatteryManager.EXTRA_SCALE,-1);return l<0||s<=0?-1:Math.round(l*100f/s);}
+        @JavascriptInterface public boolean clearNexaCache(){
+            try{clearCacheContents(getCacheDir());clearCacheContents(new File(getApplicationInfo().dataDir,"code_cache"));File e=getExternalCacheDir();if(e!=null)clearCacheContents(e);runOnUiThread(()->{if(web!=null)web.clearCache(true);});return true;}catch(Exception e){return false;}
+        }
+        private void clearCacheContents(File d){if(d==null||!d.exists())return;File[] a=d.listFiles();if(a!=null)for(File f:a)deleteCache(f);}
+        private void deleteCache(File f){if(f.isDirectory()){File[] a=f.listFiles();if(a!=null)for(File x:a)deleteCache(x);}try{f.delete();}catch(Exception ignored){}}
+
 
         @JavascriptInterface
         public void downloadVideo(String platform, String url) {
@@ -531,6 +635,7 @@ public class MainActivity extends ComponentActivity {
             musicController = null;
         }
         executor.shutdown();
+        aiExecutor.shutdownNow();
         super.onDestroy();
     }
 }

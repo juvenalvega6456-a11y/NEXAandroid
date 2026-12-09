@@ -351,6 +351,25 @@ body{padding-left:0;padding-right:0}
 .bottom .nav span{font-size:21px}
 body.ai-mode{overflow:hidden}
 @media(max-height:650px){.nexa-ai-page.active{gap:6px;padding-top:calc(env(safe-area-inset-top) + 5px)}.ai-top{padding:0}.ai-emblem{width:36px;height:36px;flex-basis:36px}.ai-engine-state{padding:5px 8px}.ai-model-card{padding:6px 8px}}
+
+/* Tutorial interactivo de primera apertura */
+.nexa-tutorial[hidden]{display:none!important}
+.nexa-tutorial{position:fixed;inset:0;z-index:1200;display:block}
+.nexa-tutorial-shade{position:absolute;inset:0;background:rgba(1,5,12,.78);backdrop-filter:blur(3px)}
+.nexa-tutorial-card{position:absolute;left:14px;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:500px;margin:0 auto;padding:19px 18px 15px;border:1px solid var(--n);border-radius:20px;background:linear-gradient(145deg,#152235,#09111d);box-shadow:0 0 28px var(--glow),0 18px 55px rgba(0,0,0,.55);color:#f5f8ff}
+.nexa-tutorial-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#aebed1;font-size:10px;letter-spacing:1.2px;font-weight:800}
+.nexa-tutorial-brand span:first-child{color:var(--n);font-size:18px}
+.nexa-tutorial-card h2{font-size:21px;line-height:1.2;margin:13px 0 8px}
+.nexa-tutorial-card p{font-size:14px;line-height:1.55;color:#c5d0df;margin:0 0 14px}
+.nexa-tutorial-progress{height:4px;background:#263449;border-radius:9px;overflow:hidden}
+.nexa-tutorial-progress i{display:block;width:12.5%;height:100%;background:var(--n);border-radius:9px;transition:width .2s}
+.nexa-tutorial-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+.nexa-tutorial-actions>div{display:flex;gap:8px}
+.nexa-tutorial-actions button{border:1px solid #40516a;border-radius:11px;padding:10px 13px;background:#1a2a40;color:#fff;font-size:12px;font-weight:700}
+.nexa-tutorial-actions #nexaTutorialNext{background:var(--n);border-color:var(--n);color:#fff}
+.nexa-tutorial-actions button:disabled{opacity:.35}
+.nexa-tutorial-focus{position:relative!important;z-index:1201!important;outline:2px solid var(--n)!important;outline-offset:4px!important;border-radius:12px!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--n) 25%,transparent),0 0 25px var(--glow)!important}
+@media(max-height:680px){.nexa-tutorial-card{bottom:calc(72px + env(safe-area-inset-bottom));padding:14px}.nexa-tutorial-card h2{font-size:18px;margin:8px 0 5px}.nexa-tutorial-card p{font-size:12px;margin-bottom:9px}}
 </style>
 </head>
 <body>
@@ -427,10 +446,24 @@ body.ai-mode{overflow:hidden}
 <button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
 </div></div>
 <div class="card"><h3>Memoria de NEXA IA · <span id="aiMemoryCount">0</span> recuerdos</h3><p class="empty">Consulta, corrige o elimina los recuerdos guardados localmente por tu asistente.</p><button class="action" onclick="toggleNexaMemory()">Administrar memoria local</button><div class="ai-memory-panel" id="aiMemoryPanel" hidden><p>Memoria automática local. Puedes corregir o eliminar cualquier recuerdo.</p><div id="aiMemoryList"></div><button class="ai-memory-clear" onclick="clearNexaMemory()">Eliminar toda la memoria</button></div></div>
+<div class="card"><h3>Ayuda y aprendizaje</h3><p class="empty">Vuelve a descubrir cómo funciona cada módulo de NEXA con la guía interactiva.</p><button class="action" onclick="startNexaTutorial(true)">Ver tutorial de NEXA</button></div>
 <div class="card"><h3>Más funciones</h3><p class="empty">NEXA SECURITY · NEXA STORAGE · Idioma · Ayuda y soporte · Actualizaciones.</p></div>
 </section>
 </div>
 
+<div class="nexa-tutorial" id="nexaTutorial" hidden aria-modal="true" role="dialog" aria-labelledby="nexaTutorialTitle">
+<div class="nexa-tutorial-shade"></div>
+<div class="nexa-tutorial-card">
+<div class="nexa-tutorial-brand"><span>✧</span> NEXA · GUÍA INICIAL <span id="nexaTutorialCount">1 / 8</span></div>
+<h2 id="nexaTutorialTitle">Bienvenido a NEXA</h2>
+<p id="nexaTutorialText">Te mostraremos cómo utilizar las funciones principales de tu aplicación.</p>
+<div class="nexa-tutorial-progress"><i id="nexaTutorialProgress"></i></div>
+<div class="nexa-tutorial-actions">
+<button type="button" class="nexa-tutorial-skip" onclick="skipNexaTutorial()">Omitir</button>
+<div><button type="button" id="nexaTutorialBack" onclick="previousNexaTutorialStep()">Anterior</button><button type="button" id="nexaTutorialNext" onclick="nextNexaTutorialStep()">Siguiente</button></div>
+</div>
+</div>
+</div>
 <div class="music-mini-player" id="musicMiniPlayer" onclick="openMusicPlayer()">
 <img id="musicMiniArt" src="" alt="Portada">
 <div class="music-mini-info">
@@ -899,6 +932,65 @@ window.onNexaAIResponse=response;
 window.clearNexaChat=()=>{if(!confirm('¿Borrar el historial de conversación?'))return;localStorage.removeItem(CK);document.getElementById('aiChat').innerHTML='<div class="ai-welcome" id="aiWelcome"><div class="ai-welcome-mark">✧</div><h3>Bienvenido a NEXA.</h3><p>Tu asistente inteligente está preparado.</p><span>Conocimiento · Análisis · Control de NEXA</span></div>'};
 window.addEventListener('load',window.restoreNexaChat);
 })();
+
+
+/* NEXA: recorrido guiado para usuarios nuevos */
+const nexaTutorialSteps=[
+ {tab:null,target:null,title:"Bienvenido a NEXA",text:"Tu espacio para explorar, escuchar música, descargar videos y conversar con tu asistente inteligente. Esta guía te enseñará dónde está cada función."},
+ {tab:"home",target:"#moduleGrid",title:"Inicio y módulos",text:"Desde Inicio encuentras los módulos principales. Toca cada tarjeta para entrar directamente o utiliza el buscador superior para localizar una función."},
+ {tab:"downloads",target:"#downloads .page-title",title:"NEXA DOWNLOADER",text:"Pega el enlace de un video de TikTok, Instagram o Facebook en su casilla correspondiente. Pulsa Descargar y consulta el progreso y tus descargas guardadas."},
+ {tab:"music",target:".music-head",title:"NEXA MUSIC",text:"Entra a Música para explorar el catálogo, elegir canciones y controlar la reproducción desde el reproductor de NEXA."},
+ {tab:"ai",target:".ai-top",title:"Tu asistente NEXA IA",text:"Escribe en el cuadro inferior para conversar. Prepara el modelo local para generar respuestas en el teléfono; podrás continuar usando el chat sin conexión cuando esté instalado."},
+ {tab:"discover",target:"#discover .page-title",title:"NEXA DISCOVER",text:"Este espacio reúne contenido para descubrir y explorar. Entra desde aquí para consultar las propuestas disponibles."},
+ {tab:"more",target:"#more .card:nth-of-type(1)",title:"Personaliza NEXA",text:"Cambia el color de la interfaz desde Personalización. Tus preferencias visuales se guardan en el dispositivo."},
+ {tab:"more",target:"#more .card:nth-of-type(2)",title:"Tu memoria y la ayuda",text:"Administra los recuerdos guardados por NEXA IA y elimina los que no quieras conservar. En Ayuda y aprendizaje puedes volver a abrir este tutorial cuando lo necesites."}
+];
+let nexaTutorialIndex=0;
+let nexaTutorialTarget=null;
+function clearNexaTutorialFocus(){
+ if(nexaTutorialTarget){nexaTutorialTarget.classList.remove("nexa-tutorial-focus");nexaTutorialTarget=null;}
+}
+function renderNexaTutorial(){
+ const step=nexaTutorialSteps[nexaTutorialIndex];
+ const modal=document.getElementById("nexaTutorial");
+ if(!modal)return;
+ clearNexaTutorialFocus();
+ if(step.tab && document.querySelector(".page.active")?.id!==step.tab)openTab(step.tab);
+ if(step.target){
+  nexaTutorialTarget=document.querySelector(step.target);
+  if(nexaTutorialTarget){nexaTutorialTarget.classList.add("nexa-tutorial-focus");}
+ }
+ document.getElementById("nexaTutorialTitle").textContent=step.title;
+ document.getElementById("nexaTutorialText").textContent=step.text;
+ document.getElementById("nexaTutorialCount").textContent=(nexaTutorialIndex+1)+" / "+nexaTutorialSteps.length;
+ document.getElementById("nexaTutorialProgress").style.width=((nexaTutorialIndex+1)/nexaTutorialSteps.length*100)+"%";
+ document.getElementById("nexaTutorialBack").disabled=nexaTutorialIndex===0;
+ document.getElementById("nexaTutorialNext").textContent=nexaTutorialIndex===nexaTutorialSteps.length-1?"Finalizar":"Siguiente";
+ modal.hidden=false;
+}
+function startNexaTutorial(force){
+ if(force)nexaTutorialIndex=0;
+ else if(localStorage.getItem("nexa-tutorial-v1")==="done")return;
+ else nexaTutorialIndex=0;
+ renderNexaTutorial();
+}
+function nextNexaTutorialStep(){
+ if(nexaTutorialIndex<nexaTutorialSteps.length-1){nexaTutorialIndex++;renderNexaTutorial();}
+ else finishNexaTutorial();
+}
+function previousNexaTutorialStep(){if(nexaTutorialIndex>0){nexaTutorialIndex--;renderNexaTutorial();}}
+function finishNexaTutorial(){
+ clearNexaTutorialFocus();
+ const modal=document.getElementById("nexaTutorial");
+ if(modal)modal.hidden=true;
+ localStorage.setItem("nexa-tutorial-v1","done");
+}
+function skipNexaTutorial(){finishNexaTutorial();}
+window.startNexaTutorial=startNexaTutorial;
+window.nextNexaTutorialStep=nextNexaTutorialStep;
+window.previousNexaTutorialStep=previousNexaTutorialStep;
+window.skipNexaTutorial=skipNexaTutorial;
+setTimeout(()=>startNexaTutorial(false),1800);
 
 </script>
 </body>

@@ -30,6 +30,8 @@ body:before{
  opacity:.18;animation:ambient 8s ease-in-out infinite alternate;
 }
 @keyframes ambient{from{opacity:.08;transform:scale(.9)}to{opacity:.25;transform:scale(1.12)}}
+body.nexa-low-power:before{animation:none!important;opacity:.06!important;transform:none!important}
+body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @keyframes pulse{0%,100%{filter:drop-shadow(0 0 7px var(--n))}50%{filter:drop-shadow(0 0 19px var(--n))}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
@@ -433,6 +435,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  <div class="perf-stat"><small>Ocupa NEXA*</small><strong id="perfApp">—</strong></div>
  <div class="perf-stat"><small>Descargas NEXA</small><strong id="perfDownloads">—</strong></div>
  <div class="perf-stat"><small>Temperatura batería</small><strong id="perfTemp">—</strong></div>
+ <div class="perf-stat"><small>Batería restante</small><strong id="perfBattery">—</strong></div>
 </div>
 <div class="perf-track"><div id="perfUsedBar"></div></div>
 <div class="perf-thermal"><span>Estado térmico Android</span><strong id="perfThermal">Consultando…</strong></div>
@@ -805,6 +808,7 @@ function openTab(id){
  page.classList.add('active');page.style.display='block';
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  const app=document.querySelector('.app');if(app)app.classList.toggle('music-mode',id==='music');
+ if(backgroundElement){if(id==='music'||document.body.classList.contains('nexa-low-power'))backgroundElement.pause();else if(introFinished&&!document.hidden)backgroundElement.play().catch(()=>{});}
  window.scrollTo(0,0);
  if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
  if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}
@@ -886,7 +890,7 @@ function sendNexaAI(){
  input.value='';
  document.getElementById('aiSend').disabled=true;
  document.getElementById('aiTyping').hidden=false;
- Nexa.chatWithGemini(JSON.stringify(nexaAIHistory));
+ try{Nexa.chatWithGemini(JSON.stringify(nexaAIHistory));}catch(error){window.onNexaAIError(error.message||'No se pudo iniciar la conexión.');}
 }
 window.onNexaAIResponse=function(answer){
  nexaAIHistory.push({role:'assistant',content:answer});
@@ -925,35 +929,41 @@ function formatNexaBytes(value){
  return (i===0?Math.round(n):n.toFixed(1))+' '+units[i];
 }
 function refreshNexaPerformance(){
- if(!window.Nexa||!Nexa.getDeviceStats){document.getElementById('perfAdvice').textContent='No se pudo acceder a los datos del teléfono.';return}
+ const advice=document.getElementById('perfAdvice');
+ if(!window.Nexa||!Nexa.refreshDeviceStats){advice.textContent='Actualiza NEXA para consultar los datos del teléfono.';return}
+ advice.textContent='Consultando almacenamiento y temperatura…';
+ try{Nexa.refreshDeviceStats()}catch(error){advice.textContent='No se pudieron consultar los datos: '+error.message}
+}
+window.onNexaDeviceStats=function(raw){
  try{
-  const s=JSON.parse(Nexa.getDeviceStats());
-  if(s.error)throw new Error(s.error);
+  const s=JSON.parse(raw);if(s.error)throw new Error(s.error);
   document.getElementById('perfTotal').textContent=formatNexaBytes(s.totalBytes);
   document.getElementById('perfUsed').textContent=formatNexaBytes(s.usedBytes);
   document.getElementById('perfFree').textContent=formatNexaBytes(s.availableBytes);
   document.getElementById('perfApp').textContent=formatNexaBytes(s.appBytes);
   document.getElementById('perfDownloads').textContent=formatNexaBytes(s.downloadsBytes);
   document.getElementById('perfTemp').textContent=s.batteryTempC>=0?s.batteryTempC.toFixed(1)+' °C':'No disponible';
+  const battery=document.getElementById('perfBattery');if(battery)battery.textContent=s.batteryLevel>=0?s.batteryLevel+'%':'No disponible';
   document.getElementById('perfThermal').textContent=s.thermalStatus||'No disponible';
   document.getElementById('perfUsedBar').style.width=(s.totalBytes>0?Math.min(100,s.usedBytes/s.totalBytes*100):0)+'%';
-  let advice='El estado térmico lo informa Android. La temperatura indicada corresponde a la batería, no al procesador.';
   const t=String(s.thermalStatus||'').toLowerCase();
-  if(t.includes('crítica')||t.includes('emergencia')||t.includes('apagado'))advice='El teléfono informa temperatura crítica. Pausa juegos y descargas, desconecta el cargador si es seguro y deja que se enfríe.';
-  else if(t.includes('alta')||t.includes('moderada'))advice='El teléfono está caliente. Reduce el brillo, pausa tareas pesadas y evita usarlo mientras carga.';
-  else if(s.batteryTempC>=40)advice='La batería está caliente. Pausa tareas pesadas y deja descansar el teléfono.';
-  else if(s.batteryTempC>=0)advice='Temperatura de batería informada por Android. Para evitar calor, limita tareas pesadas y descargas largas.';
-  document.getElementById('perfAdvice').textContent=advice;
+  const hot=t.includes('moderada')||t.includes('alta')||t.includes('crítica')||t.includes('emergencia')||t.includes('apagado')||s.batteryTempC>=39;
+  document.body.classList.toggle('nexa-low-power',hot);
+  let advice='Datos actualizados. La temperatura corresponde a la batería; el estado térmico lo informa Android.';
+  if(t.includes('crítica')||t.includes('emergencia')||t.includes('apagado'))advice='Temperatura crítica: NEXA redujo efectos visuales. Pausa tareas pesadas y deja enfriar el teléfono.';
+  else if(hot)advice='Temperatura elevada: NEXA redujo animaciones y pausó el fondo animado. Baja el brillo y evita tareas pesadas.';
+  else if(s.batteryTempC>=0)advice='Temperatura normal. NEXA mantiene los efectos visuales habituales.';
+  if(document.querySelector('.app')?.classList.contains('music-mode')||document.hidden||hot){if(backgroundElement)backgroundElement.pause()}
+  else if(backgroundElement&&introFinished){backgroundElement.play().catch(()=>{})}
+  document.getElementById('perfAdvice').textContent=advice+' La música integrada no se interrumpe.';
  }catch(error){document.getElementById('perfAdvice').textContent='No se pudieron consultar los datos: '+error.message}
 }
 function cleanNexaCache(){
  if(!window.Nexa||!Nexa.clearNexaCache){alert('Esta función requiere la versión actualizada de NEXA.');return}
- const button=document.getElementById('cleanCacheBtn');
- button.disabled=true;
- const ok=Nexa.clearNexaCache();
- button.disabled=false;
- document.getElementById('perfAdvice').textContent=ok?'Caché temporal de NEXA limpiada. Tus descargas y archivos personales siguen intactos.':'No se pudo completar la limpieza de caché.';
- refreshNexaPerformance();
+ if(!confirm('¿Limpiar archivos temporales de NEXA? Tus descargas, música y clave de IA no se borrarán.'))return;
+ const button=document.getElementById('cleanCacheBtn');button.disabled=true;
+ document.getElementById('perfAdvice').textContent='Limpiando caché temporal…';
+ setTimeout(()=>{let ok=false;try{ok=Nexa.clearNexaCache()}catch(e){}button.disabled=false;document.getElementById('perfAdvice').textContent=ok?'Caché temporal limpiada. Tus descargas, música y clave de IA siguen intactas.':'No se pudo completar la limpieza.';refreshNexaPerformance()},40);
 }
 
 function setTheme(color){

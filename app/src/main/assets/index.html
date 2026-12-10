@@ -362,6 +362,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .history-document-card h3{font-size:17px;line-height:1.3;margin:8px 0 12px}
 .history-document-image{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0 14px;background:#101a26}
 .history-article-text p{font-size:13px;line-height:1.7;color:#d5deea;margin:0 0 12px;white-space:pre-line}
+.history-license{display:block;color:#8293a7;font-size:10px;line-height:1.45;margin-top:10px}
 .history-source-link{display:inline-block;color:var(--n);font-size:12px;font-weight:800;text-decoration:none;margin-top:8px;padding:8px 0}
 .history-news{margin-top:14px}
 .history-news-card{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0c141e}
@@ -1036,7 +1037,7 @@ window.onNexaHistoryResults=function(raw){
     const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
     const url=String(item.url||'');
     const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
-    return '<article class="history-document-card"><div class="history-chapter-label">FUENTE '+(index+1)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div>'+source+'</article>';
+    return '<article class="history-document-card"><div class="history-chapter-label">DOCUMENTACIÓN · WIKIPEDIA</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Texto de Wikipedia bajo licencia CC BY-SA 4.0. Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
    }).join('');
  }
  if(news.length){

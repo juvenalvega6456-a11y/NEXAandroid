@@ -312,8 +312,57 @@ public class MainActivity extends ComponentActivity {
                         // La investigación enciclopédica sigue funcionando aunque el agregador de noticias no responda.
                     }
 
+                    JSONArray research = new JSONArray();
+                    try {
+                        String academicUrl = "https://api.openalex.org/works?search=" + encoded +
+                            "&per-page=7&select=id,doi,title,publication_year,primary_location,abstract_inverted_index";
+                        JSONObject academicPayload = fetchHistoryJson(academicUrl);
+                        JSONArray works = academicPayload.optJSONArray("results");
+                        if (works != null) {
+                            for (int i = 0; i < works.length(); i++) {
+                                JSONObject work = works.optJSONObject(i);
+                                if (work == null) continue;
+                                String title = work.optString("title", "").trim();
+                                if (title.isEmpty()) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("title", title);
+                                item.put("year", work.optString("publication_year", ""));
+                                JSONObject location = work.optJSONObject("primary_location");
+                                JSONObject source = location == null ? null : location.optJSONObject("source");
+                                item.put("source", source == null ? "OpenAlex · investigación académica" : source.optString("display_name", "OpenAlex · investigación académica"));
+                                String doi = work.optString("doi", "");
+                                String landing = location == null ? "" : location.optString("landing_page_url", "");
+                                item.put("url", doi.startsWith("https://") ? doi : landing);
+                                JSONObject inverted = work.optJSONObject("abstract_inverted_index");
+                                java.util.TreeMap<Integer, String> orderedWords = new java.util.TreeMap<>();
+                                if (inverted != null) {
+                                    java.util.Iterator<String> wordKeys = inverted.keys();
+                                    while (wordKeys.hasNext()) {
+                                        String word = wordKeys.next();
+                                        JSONArray positions = inverted.optJSONArray(word);
+                                        if (positions == null) continue;
+                                        for (int p = 0; p < positions.length(); p++) {
+                                            int position = positions.optInt(p, -1);
+                                            if (position >= 0) orderedWords.put(position, word);
+                                        }
+                                    }
+                                }
+                                StringBuilder abstractText = new StringBuilder();
+                                for (String word : orderedWords.values()) {
+                                    if (abstractText.length() > 0) abstractText.append(' ');
+                                    abstractText.append(word);
+                                }
+                                item.put("abstract", abstractText.toString());
+                                research.put(item);
+                            }
+                        }
+                    } catch (Exception academicError) {
+                        // La búsqueda general y las noticias siguen disponibles si el catálogo académico no responde.
+                    }
+
                     JSONObject result = new JSONObject();
                     result.put("docs", docs);
+                    result.put("research", research);
                     result.put("news", news);
                     result.put("query", query);
                     sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" +

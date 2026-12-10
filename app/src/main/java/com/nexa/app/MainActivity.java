@@ -68,6 +68,7 @@ public class MainActivity extends ComponentActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService statsExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -229,117 +230,95 @@ public class MainActivity extends ComponentActivity {
             });
         }
 
-        private void addCuratedHistory(JSONArray target, String id, String title, String description, double seconds, String duration) throws Exception {
-            JSONObject story = new JSONObject();
-            story.put("identifier", id);
-            story.put("title", title);
-            story.put("description", description);
-            story.put("length", seconds);
-            story.put("duration", duration);
-            story.put("rights", "Obra histórica de dominio público en Estados Unidos");
-            target.put(story);
-        }
-
-        private double parseHistoryDuration(Object value) {
-            if (value == null) return 0;
-            if (value instanceof Number) return ((Number) value).doubleValue();
-            String raw = String.valueOf(value).trim();
+        private JSONObject fetchHistoryJson(String address) throws Exception {
+            HttpURLConnection connection = null;
             try {
-                if (raw.matches("\\d+(\\.\\d+)?")) return Double.parseDouble(raw);
-                String[] parts = raw.split(":");
-                double total = 0;
-                for (String part : parts) total = total * 60 + Double.parseDouble(part);
-                return total;
-            } catch (Exception ignored) { return 0; }
+                connection = (HttpURLConnection) new URL(address).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(18000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "NEXA-Android/1.0 (documentary research app)");
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) throw new Exception("El servicio respondió con HTTP " + code + ".");
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                try (java.io.InputStream in = connection.getInputStream()) {
+                    byte[] chunk = new byte[8192]; int count;
+                    while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                }
+                return new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
         }
 
         @JavascriptInterface public void searchNexaHistory(String rawQuery) {
-            executor.execute(() -> {
-                HttpURLConnection connection = null;
+            historyExecutor.execute(() -> {
                 try {
                     String query = rawQuery == null ? "" : rawQuery.trim();
-                    if (query.isEmpty()) throw new Exception("Escribe el nombre de una historia.");
-                    String normalized = java.text.Normalizer.normalize(query, java.text.Normalizer.Form.NFD)
-                        .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
-
-                    JSONArray filtered = new JSONArray();
-
-                    // Catálogo editorial de largometrajes completos con ficha y duración contrastadas.
-                    // Los derechos indicados corresponden al estado de dominio público en EE. UU.;
-                    // la disponibilidad y las excepciones de cada copia dependen del país y del archivo.
-                    if (normalized.contains("biblic") || normalized.contains("biblia")) {
-                        addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
-                            "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
-                        addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",
-                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 5510.0, "1 h 31 min");
-                        addCuratedHistory(filtered, "TheTenCommandments1923NR_201503", "Los diez mandamientos (1923)",
-                            "Largometraje completo de Cecil B. DeMille: incluye el relato del Éxodo y una historia ambientada en la época moderna.", 8164.0, "2 h 16 min");
-                    } else if (normalized.contains("noah") || normalized.contains("noe") || normalized.contains("arca")) {
-                        addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
-                            "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
-                    } else if (normalized.contains("jesus") || normalized.contains("cristo") || normalized.contains("nazaret")) {
-                        addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",
-                            "Película completa que recorre la vida de Jesús desde su nacimiento hasta la crucifixión.", 4235.298, "1 h 10 min");
-                    } else if (normalized.contains("moises") || normalized.contains("mandamiento") || normalized.contains("exodo")) {
-                        addCuratedHistory(filtered, "TheTenCommandments1923NR_201503", "Los diez mandamientos (1923)",
-                            "Largometraje completo de Cecil B. DeMille: incluye el relato del Éxodo y una historia ambientada en la época moderna.", 8164.0, "2 h 16 min");
-                    } else {
-                        String[] words = normalized.split("\\s+");
-                        StringBuilder expression = new StringBuilder();
-                        for (String word : words) {
-                            String clean = word.replaceAll("[^\\p{L}\\p{N}_-]", "");
-                            if (clean.isEmpty()) continue;
-                            if (expression.length() > 0) expression.append(" AND ");
-                            expression.append("(title:").append(clean).append(" OR description:").append(clean).append(")");
-                        }
-                        if (expression.length() == 0) throw new Exception("Escribe un tema válido.");
-                        String q = "mediatype:movies AND length:[1800 TO *] AND (" + expression + ") AND (licenseurl:creativecommons OR rights:public)";
-                        String address = "https://archive.org/advancedsearch.php?q=" + java.net.URLEncoder.encode(q, "UTF-8")
-                            + "&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=description&fl%5B%5D=licenseurl&fl%5B%5D=rights&fl%5B%5D=length&rows=30&page=1&output=json";
-                        connection = (HttpURLConnection) new URL(address).openConnection();
-                        connection.setRequestMethod("GET");
-                        connection.setConnectTimeout(15000);
-                        connection.setReadTimeout(20000);
-                        connection.setRequestProperty("Accept", "application/json");
-                        connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
-                        int code = connection.getResponseCode();
-                        if (code < 200 || code >= 300) throw new Exception("Internet Archive respondió con HTTP " + code + ".");
-                        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                        try (java.io.InputStream in = connection.getInputStream()) {
-                            byte[] chunk = new byte[4096]; int count;
-                            while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
-                        }
-                        JSONObject payload = new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
-                        JSONObject response = payload.optJSONObject("response");
-                        JSONArray source = response == null ? new JSONArray() : response.optJSONArray("docs");
-                        if (source != null) for (int i = 0; i < source.length(); i++) {
-                            JSONObject item = source.optJSONObject(i);
-                            if (item == null) continue;
-                            double seconds = parseHistoryDuration(item.opt("length"));
-                            String license = item.optString("licenseurl", "").toLowerCase(java.util.Locale.ROOT);
-                            String rights = item.optString("rights", "").toLowerCase(java.util.Locale.ROOT);
-                            boolean allowed = rights.contains("public domain") || rights.contains("public-domain") ||
-                                license.contains("creativecommons.org/publicdomain") ||
-                                license.contains("creativecommons.org/licenses/by/") ||
-                                license.contains("creativecommons.org/licenses/by-sa/");
-                            if (seconds < 1800 || !allowed) continue;
-                            JSONObject story = new JSONObject();
-                            story.put("identifier", item.optString("identifier", ""));
-                            story.put("title", item.optString("title", "Historia completa"));
-                            story.put("description", item.optString("description", "Video histórico completo").replaceAll("<[^>]*>", " "));
-                            story.put("length", seconds);
-                            story.put("duration", String.format(java.util.Locale.ROOT, "%d h %02d min", (long)(seconds / 3600), (long)((seconds % 3600) / 60)));
-                            story.put("rights", rights.contains("public") ? "Dominio público" : "Creative Commons");
-                            filtered.put(story);
+                    if (query.isEmpty()) throw new Exception("Escribe un tema para investigar.");
+                    String encoded = java.net.URLEncoder.encode(query, "UTF-8");
+                    String wikiUrl = "https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encoded +
+                        "&gsrlimit=8&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exchars=5200" +
+                        "&piprop=thumbnail%7Coriginal&pithumbsize=1100&inprop=url&format=json&formatversion=2";
+                    JSONObject wiki = fetchHistoryJson(wikiUrl);
+                    JSONObject queryData = wiki.optJSONObject("query");
+                    JSONArray pages = queryData == null ? new JSONArray() : queryData.optJSONArray("pages");
+                    JSONArray docs = new JSONArray();
+                    if (pages != null) {
+                        for (int i = 0; i < pages.length(); i++) {
+                            JSONObject page = pages.optJSONObject(i);
+                            if (page == null) continue;
+                            String extract = page.optString("extract", "").trim();
+                            if (extract.isEmpty()) continue;
+                            JSONObject doc = new JSONObject();
+                            doc.put("title", page.optString("title", "Documento relacionado"));
+                            doc.put("extract", extract);
+                            doc.put("url", page.optString("fullurl", "https://es.wikipedia.org/wiki/" +
+                                java.net.URLEncoder.encode(page.optString("title", "").replace(' ', '_'), "UTF-8")));
+                            JSONObject thumb = page.optJSONObject("thumbnail");
+                            JSONObject original = page.optJSONObject("original");
+                            String image = thumb != null ? thumb.optString("source", "") :
+                                (original != null ? original.optString("source", "") : "");
+                            doc.put("image", image);
+                            docs.put(doc);
                         }
                     }
-                    JSONObject result = new JSONObject().put("docs", filtered);
-                    sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" + result.toString() + ")");
+
+                    JSONArray news = new JSONArray();
+                    try {
+                        String newsUrl = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + encoded +
+                            "&mode=ArtList&format=json&maxrecords=8&sort=HybridRel";
+                        JSONObject newsPayload = fetchHistoryJson(newsUrl);
+                        JSONArray articles = newsPayload.optJSONArray("articles");
+                        if (articles != null) {
+                            for (int i = 0; i < articles.length(); i++) {
+                                JSONObject article = articles.optJSONObject(i);
+                                if (article == null) continue;
+                                String url = article.optString("url", "");
+                                if (!url.startsWith("https://")) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("title", article.optString("title", "Noticia relacionada"));
+                                item.put("url", url);
+                                item.put("source", article.optString("domain", article.optString("sourcecountry", "Medio informativo")));
+                                item.put("date", article.optString("seendate", ""));
+                                item.put("image", article.optString("socialimage", ""));
+                                news.put(item);
+                            }
+                        }
+                    } catch (Exception newsError) {
+                        // La investigación enciclopédica sigue funcionando aunque el agregador de noticias no responda.
+                    }
+
+                    JSONObject result = new JSONObject();
+                    result.put("docs", docs);
+                    result.put("news", news);
+                    result.put("query", query);
+                    sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" +
+                        JSONObject.quote(result.toString()) + ")");
                 } catch (Exception error) {
-                    String message = error.getMessage() == null ? "No se pudo conectar con el catálogo." : error.getMessage();
+                    String message = error.getMessage() == null ? "No se pudo conectar con las fuentes de investigación." : error.getMessage();
                     sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote(message) + ")");
-                } finally {
-                    if (connection != null) connection.disconnect();
                 }
             });
         }
@@ -781,6 +760,7 @@ public class MainActivity extends ComponentActivity {
         executor.shutdown();
         aiExecutor.shutdownNow();
         statsExecutor.shutdownNow();
+        historyExecutor.shutdownNow();
         super.onDestroy();
     }
 }

@@ -27,13 +27,21 @@ body{
 body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body:before{
  background:
-  repeating-linear-gradient(0deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
-  repeating-linear-gradient(90deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
-  radial-gradient(ellipse at 18% 22%,rgba(35,110,155,.16),transparent 45%);
- opacity:.55;
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(72,145,190,.12) 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(72,145,190,.12) 40px),
+  radial-gradient(ellipse at 18% 22%,rgba(35,110,155,.2),transparent 45%),
+  linear-gradient(180deg,transparent 0 48%,rgba(0,210,255,.08) 50%,transparent 52%);
+ background-size:40px 40px,40px 40px,100% 100%,100% 180px;
+ background-position:0 0,0 0,0 0,0 -180px;
+ opacity:.68;will-change:background-position;
+ animation:nexaGridFlow 24s linear infinite;
+}
+@keyframes nexaGridFlow{
+ from{background-position:0 0,0 0,0 0,0 -180px}
+ to{background-position:40px 40px,-40px 40px,0 0,0 180px}
 }
 body:after{
- inset:-22%;opacity:.24;will-change:transform;
+ inset:-22%;opacity:.34;will-change:transform;
  background:
   radial-gradient(ellipse at 20% 35%,var(--glow),transparent 34%),
   radial-gradient(ellipse at 78% 68%,rgba(20,105,165,.26),transparent 38%),
@@ -45,8 +53,8 @@ body:after{
  from{transform:translate3d(-2%,0,0) scale(1)}
  to{transform:translate3d(2%,1.5%,0) scale(1.035)}
 }
-body.nexa-paused:after{animation-play-state:paused}
-body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
+body.nexa-paused:before,body.nexa-paused:after{animation-play-state:paused}
+body.nexa-low-power:before,body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
 body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 
 
@@ -348,11 +356,19 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 .history-intro{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
 .history-source-note{font-size:11px;line-height:1.5;color:#aebdcc;margin:10px 0 0}
-.history-categories{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.history-categories .action{min-height:48px;font-size:12px;padding:10px 8px}
+.history-search-panel{padding:18px;border:1px solid var(--n);border-radius:20px;background:linear-gradient(145deg,#142234,#080e16);box-shadow:0 0 18px var(--glow);margin:14px 0}
+.history-search-panel h3{font-size:18px;margin:0 0 8px}
+.history-search-panel p{font-size:12px;line-height:1.5;color:#b9c7d6;margin:0 0 13px}
 .history-search{display:flex;gap:8px;align-items:center}
-.history-search input{flex:1;min-width:0}
-.history-search .action{white-space:nowrap}
+.history-search input{flex:1;min-width:0;width:100%;padding:14px;border:1px solid #344657;border-radius:13px;background:#080e16;color:white;font:inherit;outline:none}
+.history-search input:focus{border-color:var(--n);box-shadow:0 0 12px var(--glow)}
+.history-search .action{white-space:nowrap;width:auto;min-width:104px;margin:0}
+.history-research{display:grid;gap:10px;margin-top:14px}
+.history-research-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#101a26}
+.history-research-card strong{display:block;font-size:14px;line-height:1.4}
+.history-research-card p{font-size:12px;line-height:1.6;color:#c5d0dd;margin:8px 0}
+.history-research-card small{color:#9eafc1;font-size:10px}
+.history-research-card a{display:inline-block;color:var(--n);font-size:12px;margin-top:8px;text-decoration:none}
 .history-results,.history-news{display:grid;gap:12px}
 .history-document-heading,.history-news-heading{padding:17px;border:1px solid var(--n);border-radius:17px;background:linear-gradient(140deg,#142234,#080e16);box-shadow:0 0 12px var(--glow)}
 .history-document-heading>span,.history-news-heading>span,.history-chapter-label{font-size:10px;letter-spacing:1.8px;color:var(--n);font-weight:800}
@@ -444,15 +460,10 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 <section id="discover" class="page">
 <h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2>
-<div class="card history-intro"><h3>🌍 El mundo, explicado en profundidad</h3><p class="empty">Busca cualquier acontecimiento, noticia, persona, país, civilización, descubrimiento, misterio o tema científico. NEXA reúne contexto, antecedentes, cronología, consecuencias, imágenes y fuentes para construir una lectura documental.</p><p class="history-source-note">Información consultada en línea. Los hechos, interpretaciones y noticias se presentan por separado; las fuentes originales se enlazan al final.</p></div>
-<div class="history-categories">
-<button class="action" onclick="searchNexaHistory('Noticias mundiales')">🌐 Noticias mundiales</button>
-<button class="action" onclick="searchNexaHistory('Historia del antiguo Egipto')">🏛️ Civilizaciones</button>
-<button class="action" onclick="searchNexaHistory('Biblia y arqueología')">📖 Biblia y arqueología</button>
-<button class="action" onclick="searchNexaHistory('Descubrimientos científicos')">🔬 Ciencia y descubrimientos</button>
-</div>
-<div class="card"><h3>¿Qué quieres investigar?</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Qué pasó en el mundo, Torres Gemelas, Marte…"><button class="action" onclick="searchNexaHistory()">Investigar</button></div><p class="empty" id="historyStatus">Escribe un tema para crear tu investigación documental.</p></div>
+<div class="history-intro"><h3>🌍 Investiga cualquier tema del mundo</h3><p class="empty">Un solo buscador para acontecimientos, personas, lugares, historia, ciencia, civilizaciones, religión, naturaleza, misterios y noticias. NEXA organiza la información como un documental de lectura, con contexto, imágenes y referencias.</p><p class="history-source-note">La investigación combina contexto general, publicaciones académicas y noticias cuando existen resultados. Las fuentes se identifican para que puedas contrastarlas.</p></div>
+<div class="history-search-panel"><h3>¿Qué quieres descubrir?</h3><p>Escribe el tema con tus propias palabras. No hay categorías cerradas.</p><div class="history-search"><input id="historyQuery" type="search" enterkeyhint="search" onkeydown="if(event.key==='Enter')searchNexaHistory()" placeholder="Ej. Cómo ocurrió la caída del Imperio romano…"><button class="action" onclick="searchNexaHistory()">Buscar</button></div><p class="empty" id="historyStatus">Escribe un tema para comenzar una investigación completa.</p></div>
 <div id="historyResults" class="history-results"></div>
+<div id="historyResearch" class="history-research"></div>
 <div id="historyNews" class="history-news"></div>
 </section>
 <section id="more" class="page">
@@ -1002,6 +1013,8 @@ function searchNexaHistory(term){
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
  const news=document.getElementById('historyNews');
+ const research=document.getElementById('historyResearch');
+ if(research)research.innerHTML='';
  if(!query){status.textContent='Escribe un tema para comenzar la investigación.';return;}
  lastNexaHistoryQuery=query;
  if(input)input.value=query;
@@ -1018,10 +1031,12 @@ window.onNexaHistoryResults=function(raw){
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
  const newsBox=document.getElementById('historyNews');
+ const researchBox=document.getElementById('historyResearch');
  let data;
  try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(e){data={};}
  const docs=Array.isArray(data.docs)?data.docs:[];
  const news=Array.isArray(data.news)?data.news:[];
+ const research=Array.isArray(data.research)?data.research:[];
  if(!docs.length){
   status.textContent='No encontramos artículos suficientes para ese tema. Prueba con otras palabras.';
   if(!news.length)return;
@@ -1031,14 +1046,17 @@ window.onNexaHistoryResults=function(raw){
    docs.map((item,index)=>{
     const title=historyEscape(item.title||'Documento relacionado');
     const extract=String(item.extract||item.description||'').trim();
-    const paragraphs=extract.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).slice(0,8);
+    const paragraphs=extract.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).slice(0,16);
     const text=paragraphs.length?paragraphs.map(p=>'<p>'+historyEscape(p).replace(/\n/g,' ')+'</p>').join(''):'<p>La fuente no proporcionó un resumen de texto.</p>';
     const image=String(item.image||'');
     const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
     const url=String(item.url||'');
     const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
-    return '<article class="history-document-card"><div class="history-chapter-label">DOCUMENTACIÓN · WIKIPEDIA</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Texto de Wikipedia bajo licencia CC BY-SA 4.0. Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
+    return '<article class="history-document-card"><div class="history-chapter-label">CONTEXTO GENERAL · FUENTE ENCICLOPÉDICA</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Fuente de contexto general. Contrasta esta información con los estudios y referencias adicionales.</small>'+source+'</article>';
    }).join('');
+ }
+ if(researchBox){
+  researchBox.innerHTML=research.length?'<div class="history-news-heading"><span>INVESTIGACIÓN Y ESTUDIOS</span><h2>Publicaciones académicas</h2><p>Trabajos y estudios relacionados con el tema, con año y enlace a su publicación.</p></div>'+research.map(item=>{const title=historyEscape(item.title||'Estudio relacionado');const abstract=historyEscape(item.abstract||'Resumen no disponible.');const url=String(item.url||'');const link=/^https:\/\//i.test(url)?'<a href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Consultar publicación ↗</a>':'';return '<article class="history-research-card"><strong>'+title+'</strong><small>'+historyEscape(item.source||'Publicación académica')+(item.year?' · '+historyEscape(item.year):'')+'</small><p>'+abstract+'</p>'+link+'</article>';}).join(''):'';
  }
  if(news.length){
   newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2><p>Resultados recientes de medios y sitios informativos. Cada enlace lleva a la publicación original.</p></div>'+

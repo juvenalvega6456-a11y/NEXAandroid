@@ -285,7 +285,7 @@ public class MainActivity extends ComponentActivity {
                     if (query.isEmpty()) throw new Exception("Escribe un tema para investigar.");
                     String encoded = java.net.URLEncoder.encode(query, "UTF-8");
                     String wikiUrl = "https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encoded +
-                        "&gsrlimit=6&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exchars=9000&exsectionformat=plain" +
+                        "&gsrlimit=8&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exchars=16000&exsectionformat=plain" +
                         "&piprop=thumbnail%7Coriginal&pithumbsize=1100&inprop=url&format=json&formatversion=2";
                     JSONObject wiki = fetchHistoryJson(wikiUrl);
                     JSONObject queryData = wiki.optJSONObject("query");
@@ -299,6 +299,7 @@ public class MainActivity extends ComponentActivity {
                             if (extract.isEmpty()) continue;
                             JSONObject doc = new JSONObject();
                             doc.put("title", page.optString("title", "Documento relacionado"));
+                            doc.put("role", i == 0 ? "principal" : "contexto");
                             doc.put("extract", extract);
                             doc.put("url", page.optString("fullurl", "https://es.wikipedia.org/wiki/" +
                                 java.net.URLEncoder.encode(page.optString("title", "").replace(' ', '_'), "UTF-8")));
@@ -316,7 +317,7 @@ public class MainActivity extends ComponentActivity {
                         String newsQuery = query.equalsIgnoreCase("Noticias mundiales") ? "world news OR noticias internacionales" : query;
                         String newsEncoded = java.net.URLEncoder.encode(newsQuery, "UTF-8");
                         String newsUrl = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + newsEncoded +
-                            "&mode=ArtList&format=json&maxrecords=8&sort=HybridRel";
+                            "&mode=ArtList&format=json&maxrecords=10&sort=HybridRel";
                         JSONObject newsPayload = fetchHistoryJson(newsUrl);
                         JSONArray articles = newsPayload.optJSONArray("articles");
                         if (articles != null) {

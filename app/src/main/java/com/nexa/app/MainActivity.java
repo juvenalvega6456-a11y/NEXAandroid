@@ -267,7 +267,7 @@ public class MainActivity extends ComponentActivity {
                     // Catálogo editorial de largometrajes completos con ficha y duración contrastadas.
                     // Los derechos indicados corresponden al estado de dominio público en EE. UU.;
                     // la disponibilidad y las excepciones de cada copia dependen del país y del archivo.
-                    if (normalized.contains("biblia")) {
+                    if (normalized.contains("biblic") || normalized.contains("biblia")) {
                         addCuratedHistory(filtered, "noahsark1928", "El Arca de Noé (Noah's Ark, 1928)",
                             "Película completa de 1 h 47 min sobre el diluvio y el Arca de Noé.", 6439.783, "1 h 47 min");
                         addCuratedHistory(filtered, "JesusOfNazareth1912", "De la cuna a la cruz (From the Manger to the Cross, 1912)",

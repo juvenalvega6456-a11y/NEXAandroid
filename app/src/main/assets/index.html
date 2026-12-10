@@ -24,20 +24,36 @@ body{
  var(--bg);
  color:#f5f8ff;font-family:inherit;
 }
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body:before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
- background:radial-gradient(circle at 85% 75%,var(--glow),transparent 27%);
- opacity:.18;animation:ambient 8s ease-in-out infinite alternate;
+ background:
+  repeating-linear-gradient(0deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
+  radial-gradient(ellipse at 18% 22%,rgba(35,110,155,.16),transparent 45%);
+ opacity:.55;
 }
-@keyframes ambient{from{opacity:.08;transform:scale(.9)}to{opacity:.25;transform:scale(1.12)}}
-body.nexa-low-power:before{animation:none!important;opacity:.06!important;transform:none!important}
+body:after{
+ inset:-22%;opacity:.24;will-change:transform;
+ background:
+  radial-gradient(ellipse at 20% 35%,var(--glow),transparent 34%),
+  radial-gradient(ellipse at 78% 68%,rgba(20,105,165,.26),transparent 38%),
+  radial-gradient(ellipse at 55% 12%,rgba(110,65,180,.12),transparent 32%);
+ transform:translate3d(-2%,0,0);
+ animation:nexaAmbientDrift 34s ease-in-out infinite alternate;
+}
+@keyframes nexaAmbientDrift{
+ from{transform:translate3d(-2%,0,0) scale(1)}
+ to{transform:translate3d(2%,1.5%,0) scale(1.035)}
+}
+body.nexa-paused:after{animation-play-state:paused}
+body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
 body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@keyframes pulse{0%,100%{filter:drop-shadow(0 0 7px var(--n))}50%{filter:drop-shadow(0 0 19px var(--n))}}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 9px var(--n))}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 .app{max-width:520px;margin:auto}
 header{text-align:center;position:relative;padding:12px 10px 17px}
-.crown{font-size:37px;color:var(--n);filter:drop-shadow(0 0 12px var(--n));animation:pulse 3s infinite}
+.crown{font-size:37px;color:var(--n);filter:drop-shadow(0 0 10px var(--n))}
 .logo{
  font-size:42px;font-weight:900;letter-spacing:3px;
  text-shadow:0 0 9px var(--glow),0 0 25px var(--glow);
@@ -68,11 +84,10 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 }
 .hero:before{
  content:"";position:absolute;inset:-80%;z-index:-1;
- background:conic-gradient(from 0deg,transparent,var(--glow),transparent 30%);
- animation:spin 12s linear infinite;opacity:.35;
+ background:radial-gradient(ellipse at 50% 50%,var(--glow),transparent 62%);
+ opacity:.22;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.planet{font-size:76px;filter:drop-shadow(0 0 12px var(--n)) drop-shadow(0 0 25px var(--glow));animation:float 5s ease-in-out infinite}
+.planet{font-size:76px;filter:drop-shadow(0 0 12px var(--n)) drop-shadow(0 0 25px var(--glow))}
 .hero h2{font-size:19px;margin:0}
 .hero h2 span{display:block;color:var(--n);font-size:27px;text-shadow:0 0 15px var(--glow)}
 .hero p{font-size:12px;color:#c1cbd6;margin:7px 0}
@@ -89,7 +104,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .module:before{
  content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;
  background:linear-gradient(120deg,transparent 20%,var(--glow),transparent 75%);
- background-size:200% 100%;opacity:.3;animation:shine 5s linear infinite;
+ opacity:.18;
 }
 .module:after{
  content:"";position:absolute;width:100px;height:100px;border-radius:50%;
@@ -107,7 +122,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  box-shadow:0 0 13px var(--glow),inset 0 0 20px var(--glow);
  padding:15px;display:flex;align-items:center;gap:13px;text-align:left;color:white;
 }
-.smart:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,var(--glow),transparent);opacity:.13;transform:translateX(-100%);animation:smartshine 6s infinite}
+.smart:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,var(--glow),transparent);opacity:.09}
 @keyframes smartshine{50%,100%{transform:translateX(100%)}}
 .star{font-size:32px;color:#ffda24;text-shadow:0 0 15px #ffda24}
 .smart small{display:block;color:#c2cbd5;font-size:12px;margin-top:3px}
@@ -170,13 +185,6 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 
 
-.video-background{
- position:fixed;inset:0;width:100%;height:100%;
- object-fit:cover;z-index:0;pointer-events:none;
- opacity:1;filter:none;
- transition:filter .5s ease;
-}
-.video-background:focus{outline:none}
 .app{position:relative;z-index:1}
 .app.music-mode>header,.app.music-mode>.search{display:none!important}
 .music-head{margin:0 2px 8px}
@@ -184,10 +192,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .bitchord-slot{width:100%;height:calc(100dvh - 180px);min-height:1px}
 
 .bottom{z-index:10}
-.video-tint{
- position:fixed;inset:0;z-index:0;pointer-events:none;
- background:var(--video-tint,var(--n));mix-blend-mode:color;opacity:0;
-}
+/* Fondo tecnológico compartido: CSS ligero, sin vídeo ni canvas */
 
 
 .intro-screen{
@@ -363,8 +368,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </head>
 <body>
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
-<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
-<div class="video-tint" aria-hidden="true"></div>
+
 
 <div class="app">
 <header>
@@ -514,11 +518,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 const buttons={};
 let introFinished=false;
 let introEnded=false;
-let backgroundStarted=false;
-let backgroundReady=false;
-
 const introElement=document.getElementById('nexaIntroVideo');
-const backgroundElement=document.getElementById('nexaBackground');
 
 function finishIntro(){
  if(introFinished)return;
@@ -533,56 +533,30 @@ function finishIntro(){
  }
 }
 
-function startBackground(){
- if(backgroundStarted || document.hidden || !backgroundElement)return;
- backgroundStarted=true;
- backgroundElement.play().then(()=>{
-  backgroundReady=true;
-  if(introEnded)finishIntro();
- }).catch(()=>{
-  if(introEnded)finishIntro();
- });
-}
-
-if(backgroundElement){
- backgroundElement.addEventListener('playing',()=>{
-  backgroundReady=true;
-  if(introEnded)finishIntro();
- });
-}
-
-if(introElement){
- introElement.addEventListener('timeupdate',()=>{
-  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
- });
- introElement.addEventListener('ended',()=>{
-  introEnded=true;
-  startBackground();
-  if(backgroundReady)finishIntro();
- });
- introElement.addEventListener('error',()=>{
-  introEnded=true;
-  startBackground();
- });
-}
-
-function pauseNexaMedia(){
+function finishIntro(){
+ if(introFinished)return;
+ introFinished=true;
  if(introElement)introElement.pause();
- if(backgroundElement)backgroundElement.pause();
+ const intro=document.getElementById('nexaIntro');
+ if(intro){
+  intro.style.transition='opacity .25s ease';
+  intro.style.opacity='0';
+  setTimeout(()=>intro.remove(),260);
+  setTimeout(startNexaTour,700);
+ }
 }
-
+if(introElement){
+ introElement.addEventListener('ended',finishIntro);
+ introElement.addEventListener('error',finishIntro);
+}
+function pauseNexaMedia(){
+ if(introElement&&!introFinished)introElement.pause();
+ document.body.classList.add('nexa-paused');
+}
 function resumeNexaMedia(){
  if(document.hidden)return;
- if((introFinished || backgroundStarted) && !document.querySelector('.app')?.classList.contains('music-mode') && !document.body.classList.contains('nexa-low-power')){
-  if(backgroundElement)backgroundElement.play().catch(()=>{});
- }
- if(!introFinished && introElement){
-  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
-  introElement.play().catch(()=>{
-   introEnded=true;
-   startBackground();
-  });
- }
+ document.body.classList.remove('nexa-paused');
+ if(!introFinished&&introElement)introElement.play().catch(finishIntro);
 }
 
 
@@ -839,7 +813,7 @@ function openTab(id){
  page.classList.add('active');page.style.display='block';
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  const app=document.querySelector('.app');if(app)app.classList.toggle('music-mode',id==='music');
- if(backgroundElement){if(id==='music'||document.body.classList.contains('nexa-low-power'))backgroundElement.pause();else if(introFinished&&!document.hidden)backgroundElement.play().catch(()=>{});}
+ 
  window.scrollTo(0,0);
  if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
  if(id==='ai'&&typeof refreshNexaAIKeyStatus==='function')refreshNexaAIKeyStatus();
@@ -992,8 +966,6 @@ window.onNexaDeviceStats=function(raw){
   if(t.includes('crítica')||t.includes('emergencia')||t.includes('apagado'))advice='Temperatura crítica: NEXA redujo efectos visuales. Pausa tareas pesadas y deja enfriar el teléfono.';
   else if(hot)advice='Temperatura elevada: NEXA redujo animaciones y pausó el fondo animado. Baja el brillo y evita tareas pesadas.';
   else if(s.batteryTempC>=0)advice='Temperatura normal. NEXA mantiene los efectos visuales habituales.';
-  if(document.querySelector('.app')?.classList.contains('music-mode')||document.hidden||hot){if(backgroundElement)backgroundElement.pause()}
-  else if(backgroundElement&&introFinished){backgroundElement.play().catch(()=>{})}
   document.getElementById('perfAdvice').textContent=advice+' La música integrada no se interrumpe.';
  }catch(error){document.getElementById('perfAdvice').textContent='No se pudieron consultar los datos: '+error.message}
 }
@@ -1008,9 +980,6 @@ function cleanNexaCache(){
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);
  document.documentElement.style.setProperty('--glow',color+'88');
- const video=document.getElementById('nexaBackground');
- if(video)video.style.filter='none';
- document.documentElement.style.setProperty('--video-tint',color);
  localStorage.setItem('nexa-theme',color);
 }
 const savedTheme=localStorage.getItem('nexa-theme');

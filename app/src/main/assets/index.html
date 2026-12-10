@@ -48,9 +48,9 @@ body:after{
 body.nexa-paused:after{animation-play-state:paused}
 body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
 body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-@keyframes pulse{0%,100%{filter:drop-shadow(0 0 9px var(--n))}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+
+
+
 .app{max-width:520px;margin:auto}
 header{text-align:center;position:relative;padding:12px 10px 17px}
 .crown{font-size:37px;color:var(--n);filter:drop-shadow(0 0 10px var(--n))}
@@ -123,7 +123,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  padding:15px;display:flex;align-items:center;gap:13px;text-align:left;color:white;
 }
 .smart:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,var(--glow),transparent);opacity:.09}
-@keyframes smartshine{50%,100%{transform:translateX(100%)}}
+
 .star{font-size:32px;color:#ffda24;text-shadow:0 0 15px #ffda24}
 .smart small{display:block;color:#c2cbd5;font-size:12px;margin-top:3px}
 .arrow{margin-left:auto;font-size:27px}
@@ -517,7 +517,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 const buttons={};
 let introFinished=false;
-let introEnded=false;
+
 const introElement=document.getElementById('nexaIntroVideo');
 
 function finishIntro(){

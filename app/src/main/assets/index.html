@@ -1018,20 +1018,34 @@ if(savedTheme)setTheme(savedTheme);
 
 
 function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
+let lastNexaHistoryQuery='';
 async function searchNexaHistory(term){
  const input=document.getElementById('historyQuery');
  const query=String(term||input?.value||'').trim();
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
  if(!query){status.textContent='Escribe el nombre de una historia o selecciona una categoría.';return;}
+ lastNexaHistoryQuery=query;
  if(input)input.value=query;
  status.textContent='Buscando historias completas de 30 minutos o más…';
  results.innerHTML='';
+ document.getElementById('historyPlayerCard').hidden=true;
  if(!window.Nexa||typeof Nexa.searchNexaHistory!=='function'){
-  status.textContent='La búsqueda de NEXA HISTORIA no está disponible. Cierra y vuelve a abrir NEXA.';
+  showNexaHistoryWebFallback(query,'El catálogo local no está disponible.');
   return;
  }
  Nexa.searchNexaHistory(query);
+}
+function showNexaHistoryWebFallback(query,reason){
+ const results=document.getElementById('historyResults');
+ const card=document.getElementById('historyPlayerCard');
+ const frame=document.getElementById('historyPlayer');
+ document.getElementById('historyPlayingTitle').textContent='Catálogo de historias: '+query;
+ const terms='mediatype:movies AND length:[1800 TO *] AND (title:'+JSON.stringify(query)+' OR description:'+JSON.stringify(query)+')';
+ frame.src='https://archive.org/search?query='+encodeURIComponent(terms);
+ results.innerHTML='';
+ card.hidden=false;
+ document.getElementById('historyStatus').textContent=reason+' Se abrió el catálogo web integrado. Comprueba que cada resultado sea una obra completa antes de reproducirla.';
 }
 window.onNexaHistoryResults=function(data){
  const status=document.getElementById('historyStatus');
@@ -1043,7 +1057,8 @@ window.onNexaHistoryResults=function(data){
  results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
 };
 window.onNexaHistoryError=function(message){
- document.getElementById('historyStatus').textContent='No se pudo consultar el catálogo: '+String(message||'Error de conexión')+' Prueba de nuevo.';
+ showNexaHistoryWebFallback(lastNexaHistoryQuery,
+  'La consulta directa falló ('+String(message||'Error de conexión')+'). NEXA cambió al catálogo web integrado.');
 };
 function playNexaHistory(identifier,title){
  if(!/^[a-zA-Z0-9._-]+$/.test(identifier))return;

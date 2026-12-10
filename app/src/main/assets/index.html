@@ -7,8 +7,8 @@
 <style>
 
 :root{
- --n:#ff2424;
- --glow:rgba(255,36,36,.55);
+ --n:#00f06a;
+ --glow:rgba(0,240,106,.45);
  --bg:#030507;
  --panel:#0b1119;
  --panel2:#101a26;
@@ -19,31 +19,25 @@ html{scroll-behavior:smooth}
 body{
  margin:0;padding:10px 12px 90px;
  background:
- radial-gradient(ellipse at 50% 0%,var(--glow),transparent 35%),
- radial-gradient(ellipse at 0% 45%,rgba(20,75,130,.13),transparent 35%),
+ radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--n) 17%,transparent),transparent 38%),
+ radial-gradient(ellipse at 0% 55%,color-mix(in srgb,var(--n) 8%,transparent),transparent 42%),
  var(--bg);
  color:#f5f8ff;font-family:inherit;
 }
 body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body:before{
  background:
-  repeating-linear-gradient(0deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
-  repeating-linear-gradient(90deg,transparent 0 39px,rgba(72,145,190,.075) 40px),
-  radial-gradient(ellipse at 18% 22%,rgba(35,110,155,.16),transparent 45%);
+  repeating-linear-gradient(0deg,transparent 0 39px,color-mix(in srgb,var(--n) 7%,transparent) 40px),
+  repeating-linear-gradient(90deg,transparent 0 39px,color-mix(in srgb,var(--n) 7%,transparent) 40px),
+  radial-gradient(ellipse at 18% 22%,color-mix(in srgb,var(--n) 12%,transparent),transparent 45%);
  opacity:.55;
 }
 body:after{
- inset:-22%;opacity:.24;will-change:transform;
+ inset:0;opacity:.32;
  background:
-  radial-gradient(ellipse at 20% 35%,var(--glow),transparent 34%),
-  radial-gradient(ellipse at 78% 68%,rgba(20,105,165,.26),transparent 38%),
-  radial-gradient(ellipse at 55% 12%,rgba(110,65,180,.12),transparent 32%);
- transform:translate3d(-2%,0,0);
- animation:nexaAmbientDrift 34s ease-in-out infinite alternate;
-}
-@keyframes nexaAmbientDrift{
- from{transform:translate3d(-2%,0,0) scale(1)}
- to{transform:translate3d(2%,1.5%,0) scale(1.035)}
+  radial-gradient(ellipse at 20% 35%,color-mix(in srgb,var(--n) 19%,transparent),transparent 36%),
+  radial-gradient(ellipse at 82% 72%,color-mix(in srgb,var(--n) 10%,transparent),transparent 40%),
+  radial-gradient(ellipse at 55% 12%,color-mix(in srgb,var(--n) 6%,transparent),transparent 34%);
 }
 body.nexa-paused:after{animation-play-state:paused}
 body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}

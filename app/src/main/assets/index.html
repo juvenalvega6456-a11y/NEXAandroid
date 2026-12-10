@@ -368,6 +368,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .history-news-image{width:88px;height:88px;object-fit:cover;border-radius:9px;background:#101a26}
 
 
+.history-document-heading,.history-full-story,.history-context-section{margin:14px 0}.history-document-heading{padding:16px;border-left:3px solid var(--n);background:rgba(8,16,20,.9);border-radius:0 14px 14px 0}.history-document-heading>span,.history-news-heading>span{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:900}.history-document-heading h2,.history-full-story>h2,.history-context-section>h2,.history-news-heading h2{font-size:20px;line-height:1.3;margin:7px 0}.history-document-heading p,.history-context-section>p,.history-news-heading p{font-size:12px;line-height:1.65;color:#aab9c8}.history-full-story>h2,.history-context-section>h2{padding-left:10px;border-left:3px solid var(--n)}.history-main-article{border-color:var(--n);box-shadow:0 0 16px var(--glow)}.history-main-article h3{font-size:20px}.history-article-text p{font-size:14px;line-height:1.8;margin-bottom:14px}.history-context-article{margin-top:12px}.history-news-heading{margin:18px 0 10px}
 </style>
 </head>
 <body>
@@ -1031,35 +1032,36 @@ window.onNexaHistoryResults=function(raw){
  const docs=Array.isArray(data.docs)?data.docs:[];
  const news=Array.isArray(data.news)?data.news:[];
  if(!docs.length){
-  status.textContent='No encontramos artículos suficientes para ese tema. Prueba con otras palabras.';
-  if(!news.length)return;
+  status.textContent=news.length?'No encontramos una historia documental para este tema. Mostramos las noticias disponibles.':'No encontramos información suficiente. Prueba con un término más concreto.';
+  results.innerHTML='';
  }else{
-  status.textContent='Investigación: '+lastNexaHistoryQuery+' · '+docs.length+' fuentes de contexto consultadas.';
-  results.innerHTML='<div class="history-document-heading"><span>INVESTIGACIÓN NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Contexto y documentación reunidos de fuentes públicas. Lee cada sección y abre las referencias originales para profundizar.</p></div>'+
-   docs.map((item,index)=>{
-    const title=historyEscape(item.title||'Documento relacionado');
-    const extract=String(item.extract||item.description||'').trim();
-    const paragraphs=extract.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).slice(0,8);
-    const text=paragraphs.length?paragraphs.map(p=>'<p>'+historyEscape(p).replace(/\n/g,' ')+'</p>').join(''):'<p>La fuente no proporcionó un resumen de texto.</p>';
-    const image=String(item.image||'');
-    const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
-    const url=String(item.url||'');
-    const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
-    return '<article class="history-document-card"><div class="history-chapter-label">CONTEXTO Y ANTECEDENTES · SECCIÓN '+(index+1)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Texto de Wikipedia bajo licencia CC BY-SA 4.0. Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
-   }).join('');
+  status.textContent='Investigación reunida: '+docs.length+' documentos y '+news.length+' noticias. La extensión depende de la información publicada por las fuentes.';
+  const renderDoc=(item,index)=>{
+   const title=historyEscape(item.title||'Documento relacionado');
+   const extract=String(item.extract||item.description||'').trim();
+   const paragraphs=extract.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean);
+   const text=paragraphs.length?paragraphs.map(p=>'<p>'+historyEscape(p).replace(/\n/g,' ')+'</p>').join(''):'<p>La fuente no proporcionó texto para esta sección.</p>';
+   const image=String(item.image||'');
+   const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
+   const url=String(item.url||'');
+   const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Consultar fuente completa ↗</a>':'';
+   const principal=index===0;
+   return '<article class="history-document-card '+(principal?'history-main-article':'history-context-article')+'"><div class="history-chapter-label">'+(principal?'HISTORIA PRINCIPAL':'CONTEXTO, ANTECEDENTES Y TEMAS RELACIONADOS · '+index)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Contenido documental de Wikipedia (CC BY-SA). Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
+  };
+  results.innerHTML='<header class="history-document-heading"><span>ARCHIVO DOCUMENTAL NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Investigación organizada con el artículo principal y documentación complementaria. Se conserva el contenido disponible en las fuentes, sin inventar datos que no estén documentados.</p></header><section class="history-full-story"><h2>Historia y desarrollo</h2>'+renderDoc(docs[0],0)+'</section>'+(docs.length>1?'<section class="history-context-section"><h2>Contextualización y antecedentes</h2><p>Información relacionada para comprender el lugar, la época, sus protagonistas y los hechos conectados.</p>'+docs.slice(1).map((item,index)=>renderDoc(item,index+1)).join('')+'</section>':'');
  }
  if(news.length){
-  newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2><p>Resultados recientes de medios y sitios informativos. Cada enlace lleva a la publicación original.</p></div>'+
+  newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2><p>Noticias recientes con su imagen disponible, medio, fecha y enlace a la publicación original. El contexto histórico se muestra arriba cuando existen fuentes relacionadas.</p></div>'+
    news.map(item=>{
     const title=historyEscape(item.title||'Noticia relacionada');
     const url=String(item.url||'');
     const image=String(item.image||'');
     const imageHtml=/^https:\/\//i.test(image)?'<img class="history-news-image" src="'+historyEscape(image)+'" alt="" loading="lazy">':'';
-    const link=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Leer noticia original ↗</a>':'';
+    const link=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Leer reportaje completo en el medio ↗</a>':'';
     return '<article class="history-news-card">'+imageHtml+'<div><strong>'+title+'</strong><small>'+historyEscape(item.source||'Fuente informativa')+(item.date?' · '+historyEscape(item.date):'')+'</small>'+link+'</div></article>';
    }).join('');
  }else{
-  newsBox.innerHTML='<p class="history-source-note">No hubo resultados de noticias recientes para esta búsqueda. La investigación documental sigue disponible.</p>';
+  newsBox.innerHTML='<p class="history-source-note">No se encontraron noticias recientes relacionadas. La investigación histórica permanece disponible.</p>';
  }
 };
 window.onNexaHistoryError=function(message){

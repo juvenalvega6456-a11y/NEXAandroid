@@ -11,6 +11,7 @@ on:
       - fix/nexa-120-ia-ajustes
       - optimizacion-termica-sobre-190
       - fondo-estatico-tema-dinamico
+      - historia-investigacion-completa
 
 permissions:
   contents: write

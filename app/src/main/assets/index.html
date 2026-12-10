@@ -190,6 +190,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 
 
+html.nexa-thermal-save *,html.nexa-thermal-save *:before,html.nexa-thermal-save *:after{animation-play-state:paused!important;transition-duration:0s!important}
 .video-background{
  position:fixed;inset:0;width:100%;height:100%;
  object-fit:cover;z-index:0;pointer-events:none;
@@ -336,8 +337,8 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </style>
 </head>
 <body class="intro-active">
-<div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
-<video id="nexaBackground" class="video-background" muted loop playsinline preload="auto" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
+<div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="metadata" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
+<video id="nexaBackground" class="video-background" muted loop playsinline preload="metadata" aria-hidden="true"><source src="fondo_boomerang.mp4" type="video/mp4"></video>
 <div class="video-tint" aria-hidden="true"></div>
 
 <div class="app">
@@ -529,6 +530,8 @@ let introFinished=false;
 let introEnded=false;
 let backgroundStarted=false;
 let backgroundReady=false;
+let nexaThermalSave=false;
+let musicProgressTimer=null;
 
 const introElement=document.getElementById('nexaIntroVideo');
 const backgroundElement=document.getElementById('nexaBackground');
@@ -547,7 +550,7 @@ function finishIntro(){
 }
 
 function startBackground(){
- if(backgroundStarted || document.hidden || !backgroundElement)return;
+ if(backgroundStarted || document.hidden || !backgroundElement || nexaThermalSave)return;
  backgroundStarted=true;
  backgroundElement.play().then(()=>{
   backgroundReady=true;
@@ -565,17 +568,15 @@ if(backgroundElement){
 }
 
 if(introElement){
- introElement.addEventListener('timeupdate',()=>{
-  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
- });
  introElement.addEventListener('ended',()=>{
   introEnded=true;
   startBackground();
-  if(backgroundReady)finishIntro();
+  if(backgroundReady || nexaThermalSave)finishIntro();
  });
  introElement.addEventListener('error',()=>{
   introEnded=true;
   startBackground();
+  if(backgroundReady || nexaThermalSave)finishIntro();
  });
 }
 
@@ -587,10 +588,9 @@ function pauseNexaMedia(){
 function resumeNexaMedia(){
  if(document.hidden)return;
  if(introFinished || backgroundStarted){
-  if(backgroundElement)backgroundElement.play().catch(()=>{});
+  if(backgroundElement && !nexaThermalSave)backgroundElement.play().catch(()=>{});
  }
  if(!introFinished && introElement){
-  if(introElement.duration-introElement.currentTime<=2.5)startBackground();
   introElement.play().catch(()=>{
    introEnded=true;
    startBackground();
@@ -600,11 +600,31 @@ function resumeNexaMedia(){
 
 
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)pauseNexaMedia();
- else resumeNexaMedia();
+ if(document.hidden){pauseNexaMedia();stopMusicProgress();}
+ else{
+  resumeNexaMedia();
+  if(document.querySelector('.page.active')?.id==='music')startMusicProgress();
+ }
 });
-window.addEventListener('pagehide',pauseNexaMedia);
-window.addEventListener('pageshow',resumeNexaMedia);
+window.addEventListener('pagehide',()=>{pauseNexaMedia();stopMusicProgress();});
+window.addEventListener('pageshow',()=>{
+ resumeNexaMedia();
+ if(document.querySelector('.page.active')?.id==='music')startMusicProgress();
+});
+
+window.onNexaThermalStatus=function(status){
+ const level=Number(status)||0;
+ const shouldSave=level>=2;
+ nexaThermalSave=shouldSave;
+ document.documentElement.classList.toggle('nexa-thermal-save',shouldSave);
+ if(shouldSave){
+  if(backgroundElement)backgroundElement.pause();
+  if(introEnded&&!introFinished)finishIntro();
+ }else if(!document.hidden){
+  if(backgroundStarted&&backgroundElement)backgroundElement.play().catch(()=>{});
+  else if(introEnded)startBackground();
+ }
+};
 
 const AUDIUS_API='https://discoveryprovider.audius.co/v1';
 let audiusAudio=null;
@@ -651,6 +671,7 @@ async function loadAudiusTrending(){
  try{
   const r=await audiusRequest('/tracks/trending?limit=15&time=week');
   renderAudiusTracks(r.data);
+  window.audiusTrendingLoaded=true;
  }catch(e){
   box.innerHTML='<p class="empty">No se pudo conectar. Intenta de nuevo.</p>';
  }
@@ -746,6 +767,14 @@ function seekMusic(value){
  const duration=window.musicDuration||0;
  window.Nexa.seekMusic(duration*Number(value)/100);
 }
+function startMusicProgress(){
+ if(musicProgressTimer!==null)return;
+ refreshMusicProgress();
+ musicProgressTimer=setInterval(refreshMusicProgress,1500);
+}
+function stopMusicProgress(){
+ if(musicProgressTimer!==null){clearInterval(musicProgressTimer);musicProgressTimer=null;}
+}
 function refreshMusicProgress(){
  if(!window.Nexa||!window.Nexa.getMusicState)return;
  try{
@@ -769,8 +798,6 @@ function refreshMusicProgress(){
   if(fullButton&&window.currentNexaTrack)fullButton.textContent=symbol;
  }catch(error){}
 }
-setInterval(refreshMusicProgress,1000);
-
 function toggleMusicPlayback(){
  const button=document.getElementById('musicMiniToggle');
  if(!window.Nexa)return;
@@ -829,7 +856,6 @@ function musicGenre(button){
 function musicSearchChanged(value){
  if(value.trim())musicView('explorar');
 }
-resumeNexaMedia();
 function openTab(id){
  
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -837,7 +863,12 @@ function openTab(id){
  document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.tab===id));
  window.scrollTo(0,0);
  if(id==='downloads')loadDownloads();
- if(id==='music' && typeof loadAudiusTrending==='function')loadAudiusTrending();
+ if(id==='music'){
+  if(window.Nexa&&Nexa.prepareMusic)Nexa.prepareMusic();
+  startMusicProgress();
+  if(typeof loadAudiusTrending==='function'&&!window.audiusTrendingLoaded)loadAudiusTrending();
+ }else stopMusicProgress();
+ if(id==='more')refreshNexaPerformance();
 }
 
 const nexaTourSteps=[
@@ -1033,7 +1064,7 @@ window.onNativeComplete=function(platform,success,result){
  area.querySelector('.progress-fill').style.width='100%';
  showMessage(platform,'Video guardado en Movies/NEXA.','success');
  document.getElementById(platform).value='';
- loadDownloads();
+ if(document.getElementById('downloads')?.classList.contains('active'))loadDownloads();
  }else{
  area.querySelector('.status').textContent='No se pudo completar';
  showMessage(platform,result||'Error durante la descarga.','error');
@@ -1057,8 +1088,7 @@ function loadDownloads(){
  });
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
-resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa){loadDownloads();refreshNexaAIKeyStatus();refreshNexaPerformance()}});
+window.addEventListener('load',()=>{if(window.Nexa)refreshNexaAIKeyStatus()});
 </script>
 </body>
 </html>

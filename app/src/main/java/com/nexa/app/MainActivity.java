@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.os.StatFs;
 import android.os.PowerManager;
+import android.util.LruCache;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.Environment;
@@ -63,6 +64,12 @@ public class MainActivity extends Activity {
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
     private boolean musicControllerReady = false;
+    private boolean musicConnectRequested = false;
+    private boolean ytdlpInitialized = false;
+    private final Object ytdlpLock = new Object();
+    private final LruCache<String, String> thumbnailCache = new LruCache<>(24);
+    private PowerManager thermalPowerManager;
+    private PowerManager.OnThermalStatusChangedListener thermalStatusListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -88,23 +95,40 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 musicPageLoaded = true;
                 notifyMusicReady();
+                sendJS("window.onNexaThermalStatus && window.onNexaThermalStatus(" + currentThermalStatus() + ")");
             }
         });
         web.addJavascriptInterface(new NEXABridge(), "Nexa");
 
         setContentView(web);
-        connectMusicController();
-
-        try {
-            YtDlp.init(getApplicationContext());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
+        registerThermalListener();
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    private void registerThermalListener() {
+        if (Build.VERSION.SDK_INT < 29) return;
+        thermalPowerManager = (PowerManager) getSystemService(POWER_SERVICE);
+        if (thermalPowerManager == null) return;
+        thermalStatusListener = status -> sendJS("window.onNexaThermalStatus && window.onNexaThermalStatus(" + status + ")");
+        thermalPowerManager.addThermalStatusListener(getMainExecutor(), thermalStatusListener);
+    }
+
+    private int currentThermalStatus() {
+        if (Build.VERSION.SDK_INT < 29 || thermalPowerManager == null) return 0;
+        return thermalPowerManager.getCurrentThermalStatus();
+    }
+
+    private void ensureYtDlpInitialized() throws Exception {
+        synchronized (ytdlpLock) {
+            if (ytdlpInitialized) return;
+            YtDlp.init(getApplicationContext());
+            ytdlpInitialized = true;
+        }
+    }
+
     private void connectMusicController() {
+        if (musicControllerReady || musicConnectRequested) return;
+        musicConnectRequested = true;
         SessionToken token = new SessionToken(
             this,
             new ComponentName(this, MusicService.class)
@@ -117,6 +141,8 @@ public class MainActivity extends Activity {
                 musicControllerReady = true;
                 notifyMusicReady();
             } catch (Exception error) {
+                musicConnectRequested = false;
+                controllerFuture = null;
                 error.printStackTrace();
             }
         }, Runnable::run);
@@ -276,6 +302,7 @@ public class MainActivity extends Activity {
         public void downloadVideo(String platform, String url) {
             executor.execute(() -> {
                 try {
+                    ensureYtDlpInitialized();
                     File folder = new File(
                         getExternalFilesDir(Environment.DIRECTORY_MOVIES),
                         "NEXA"
@@ -338,6 +365,11 @@ public class MainActivity extends Activity {
                     );
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void prepareMusic() {
+            runOnUiThread(() -> connectMusicController());
         }
 
         @JavascriptInterface
@@ -611,22 +643,26 @@ public class MainActivity extends Activity {
                         JSONObject item = new JSONObject();
                         item.put("name", name);
                         item.put("uri", uri.toString());
-                        String thumbnail = "";
-                        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-                        try {
-                            retriever.setDataSource(MainActivity.this, uri);
-                            Bitmap frame = retriever.getFrameAtTime(1000000);
-                            if (frame != null) {
-                                Bitmap small = Bitmap.createScaledBitmap(frame, 160, 90, true);
-                                ByteArrayOutputStream output = new ByteArrayOutputStream();
-                                small.compress(Bitmap.CompressFormat.JPEG, 65, output);
-                                thumbnail = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
-                                small.recycle();
-                                frame.recycle();
+                        String thumbnail = thumbnailCache.get(uri.toString());
+                        if (thumbnail == null) {
+                            thumbnail = "";
+                            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                            try {
+                                retriever.setDataSource(MainActivity.this, uri);
+                                Bitmap frame = retriever.getFrameAtTime(1000000);
+                                if (frame != null) {
+                                    Bitmap small = Bitmap.createScaledBitmap(frame, 160, 90, true);
+                                    ByteArrayOutputStream output = new ByteArrayOutputStream();
+                                    small.compress(Bitmap.CompressFormat.JPEG, 65, output);
+                                    thumbnail = Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP);
+                                    small.recycle();
+                                    frame.recycle();
+                                }
+                            } catch (Exception ignored) {
+                            } finally {
+                                try { retriever.release(); } catch (Exception ignored) {}
                             }
-                        } catch (Exception ignored) {
-                        } finally {
-                            try { retriever.release(); } catch (Exception ignored) {}
+                            thumbnailCache.put(uri.toString(), thumbnail);
                         }
                         item.put("thumbnail", thumbnail);
                         result.put(item);
@@ -725,6 +761,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (Build.VERSION.SDK_INT >= 29 && thermalPowerManager != null && thermalStatusListener != null) {
+            thermalPowerManager.removeThermalStatusListener(thermalStatusListener);
+            thermalStatusListener = null;
+        }
         if (controllerFuture != null) {
             MediaController.releaseFuture(controllerFuture);
             controllerFuture = null;

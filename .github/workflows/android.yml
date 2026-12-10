@@ -9,6 +9,7 @@ on:
       - integracion-bitchord-nexa
       - nexa-120-gemini-ajustes-tutorial
       - fix/nexa-120-ia-ajustes
+      - optimizacion-termica-sobre-190
 
 permissions:
   contents: write

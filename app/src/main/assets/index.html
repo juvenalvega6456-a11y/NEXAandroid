@@ -576,6 +576,7 @@ if(introElement){
  introElement.addEventListener('error',()=>{
   introEnded=true;
   startBackground();
+  if(backgroundReady || nexaThermalSave)finishIntro();
  });
 }
 
@@ -1064,7 +1065,7 @@ window.onNativeComplete=function(platform,success,result){
  area.querySelector('.progress-fill').style.width='100%';
  showMessage(platform,'Video guardado en Movies/NEXA.','success');
  document.getElementById(platform).value='';
- loadDownloads();
+ if(document.getElementById('downloads')?.classList.contains('active'))loadDownloads();
  }else{
  area.querySelector('.status').textContent='No se pudo completar';
  showMessage(platform,result||'Error durante la descarga.','error');

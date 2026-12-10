@@ -27,21 +27,21 @@ body{
 body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
 body:before{
  background:
-  repeating-linear-gradient(0deg,transparent 0 39px,rgba(72,145,190,.12) 40px),
-  repeating-linear-gradient(90deg,transparent 0 39px,rgba(72,145,190,.12) 40px),
-  radial-gradient(ellipse at 18% 22%,rgba(35,110,155,.2),transparent 45%),
-  linear-gradient(180deg,transparent 0 48%,rgba(0,210,255,.08) 50%,transparent 52%);
- background-size:40px 40px,40px 40px,100% 100%,100% 180px;
- background-position:0 0,0 0,0 0,0 -180px;
- opacity:.68;will-change:background-position;
- animation:nexaGridFlow 24s linear infinite;
+  repeating-linear-gradient(0deg,transparent 0 38px,rgba(70,190,255,.25) 39px,transparent 40px),
+  repeating-linear-gradient(90deg,transparent 0 38px,rgba(70,190,255,.25) 39px,transparent 40px),
+  radial-gradient(ellipse at 18% 22%,rgba(20,145,210,.34),transparent 48%),
+  linear-gradient(180deg,transparent 0 47%,rgba(0,225,255,.2) 50%,transparent 53%);
+ background-size:40px 40px,40px 40px,100% 100%,100% 150px;
+ background-position:0 0,0 0,0 0,0 -150px;
+ opacity:.92;will-change:background-position;
+ animation:nexaGridFlow 10s linear infinite;
 }
 @keyframes nexaGridFlow{
  from{background-position:0 0,0 0,0 0,0 -180px}
- to{background-position:40px 40px,-40px 40px,0 0,0 180px}
+ to{background-position:40px 40px,-40px 40px,0 0,0 150px}
 }
 body:after{
- inset:-22%;opacity:.34;will-change:transform;
+ inset:-22%;opacity:.62;will-change:transform;
  background:
   radial-gradient(ellipse at 20% 35%,var(--glow),transparent 34%),
   radial-gradient(ellipse at 78% 68%,rgba(20,105,165,.26),transparent 38%),
@@ -54,8 +54,8 @@ body:after{
  to{transform:translate3d(2%,1.5%,0) scale(1.035)}
 }
 body.nexa-paused:before,body.nexa-paused:after{animation-play-state:paused}
-body.nexa-low-power:before,body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
-body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.nexa-low-power:before{animation-duration:42s!important;opacity:.48!important}
+body.nexa-low-power:after{animation-duration:50s!important;opacity:.32!important}
 
 
 
@@ -187,7 +187,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .nav.active{color:var(--n);text-shadow:0 0 10px var(--n);transform:translateY(-3px)}
 .credit{text-align:center;color:#aeb8c3;font-size:12px;padding:17px}
 @media(hover:hover){.module:hover{transform:translateY(-4px);box-shadow:0 0 22px var(--n),inset 0 0 25px var(--glow)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){body:before{animation-duration:18s!important}body:after{animation-duration:24s!important}}
 
 
 

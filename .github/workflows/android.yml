@@ -10,6 +10,7 @@ on:
       - nexa-120-gemini-ajustes-tutorial
       - fix/nexa-120-ia-ajustes
       - optimizacion-termica-sobre-190
+      - fondo-estatico-tema-dinamico
 
 permissions:
   contents: write

@@ -360,7 +360,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .history-document-heading>span,.history-news-heading>span,.history-chapter-label{font-size:10px;letter-spacing:1.8px;color:var(--n);font-weight:800}
 .history-document-heading h2,.history-news-heading h2{font-size:21px;line-height:1.25;margin:8px 0}
 .history-document-heading p,.history-news-heading p{font-size:12px;line-height:1.55;color:#b9c7d6;margin:0}
-.history-document-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(10,17,26,.97);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.history-brand{padding:8px 2px 18px}.history-kicker{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:900}.history-brand .page-title{margin:7px 0;font-size:25px}.history-brand p{color:#aebdcc;font-size:13px;line-height:1.55;margin:0}.history-search-panel{padding:15px;border:1px solid var(--n);border-radius:18px;background:linear-gradient(145deg,rgba(18,30,27,.96),rgba(7,12,14,.98));box-shadow:0 0 16px var(--glow);margin-bottom:16px}.history-search{display:flex;gap:8px;align-items:stretch}.history-search input{min-width:0;flex:1;background:#080e12;border:1px solid var(--line);border-radius:12px;padding:14px;color:#fff;font-size:14px}.history-search .action{width:auto;min-width:104px;margin:0}.history-hint{font-size:10px;color:#8fa39a;line-height:1.5;margin:10px 2px}.history-search-panel .empty{font-size:12px;line-height:1.55;margin:10px 2px 0}.history-document-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(10,17,26,.97);box-shadow:0 5px 18px rgba(0,0,0,.2)}
 .history-document-card h3{font-size:17px;line-height:1.3;margin:8px 0 12px}
 .history-document-image{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0 14px;background:#101a26}
 .history-article-text p{font-size:13px;line-height:1.7;color:#d5deea;margin:0 0 12px;white-space:pre-line}
@@ -445,15 +445,8 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </section>
 
 <section id="discover" class="page">
-<h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2>
-<div class="card history-intro"><h3>🌍 El mundo, explicado en profundidad</h3><p class="empty">Busca cualquier acontecimiento, noticia, persona, país, civilización, descubrimiento, misterio o tema científico. NEXA reúne contexto, antecedentes, cronología, consecuencias, imágenes y fuentes para construir una lectura documental.</p><p class="history-source-note">Información consultada en línea. Los hechos, interpretaciones y noticias se presentan por separado; las fuentes originales se enlazan al final.</p></div>
-<div class="history-categories">
-<button class="action" onclick="searchNexaHistory('Noticias mundiales')">🌐 Noticias mundiales</button>
-<button class="action" onclick="searchNexaHistory('Historia del antiguo Egipto')">🏛️ Civilizaciones</button>
-<button class="action" onclick="searchNexaHistory('Biblia y arqueología')">📖 Biblia y arqueología</button>
-<button class="action" onclick="searchNexaHistory('Descubrimientos científicos')">🔬 Ciencia y descubrimientos</button>
-</div>
-<div class="card"><h3>¿Qué quieres investigar?</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Qué pasó en el mundo, Torres Gemelas, Marte…"><button class="action" onclick="searchNexaHistory()">Investigar</button></div><p class="empty" id="historyStatus">Escribe un tema para crear tu investigación documental.</p></div>
+<div class="history-brand"><span class="history-kicker">CENTRO DE INVESTIGACIÓN</span><h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2><p>Noticias, acontecimientos e historia del mundo. Una búsqueda, una investigación completa.</p></div>
+<div class="history-search-panel"><form class="history-search" onsubmit="event.preventDefault();searchNexaHistory();"><input id="historyQuery" type="search" enterkeyhint="search" placeholder="¿Qué quieres investigar? Busca cualquier tema…"><button class="action" type="submit">Investigar</button></form><p class="history-hint">Ejemplos: civilización egipcia, arca de Noé, noticias mundiales, origen del universo…</p><p class="empty" id="historyStatus">Escribe un tema y NEXA reunirá contexto, antecedentes, cronología, imágenes, noticias relacionadas y fuentes.</p></div>
 <div id="historyResults" class="history-results"></div>
 <div id="historyNews" class="history-news"></div>
 </section>
@@ -1012,7 +1005,7 @@ function setTheme(color){
  localStorage.setItem('nexa-theme',color);
 }
 const savedTheme=localStorage.getItem('nexa-theme');
-if(savedTheme)setTheme(savedTheme);
+setTheme(savedTheme||'#00f06a');
 
 
 function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
@@ -1058,7 +1051,7 @@ window.onNexaHistoryResults=function(raw){
     const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
     const url=String(item.url||'');
     const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
-    return '<article class="history-document-card"><div class="history-chapter-label">DOCUMENTACIÓN · WIKIPEDIA</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Texto de Wikipedia bajo licencia CC BY-SA 4.0. Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
+    return '<article class="history-document-card"><div class="history-chapter-label">CONTEXTO Y ANTECEDENTES · SECCIÓN '+(index+1)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Texto de Wikipedia bajo licencia CC BY-SA 4.0. Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
    }).join('');
  }
  if(news.length){

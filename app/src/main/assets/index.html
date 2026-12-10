@@ -48,6 +48,8 @@ body:after{
 body.nexa-paused:after{animation-play-state:paused}
 body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
 body.nexa-low-power *,body.nexa-low-power *:before,body.nexa-low-power *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.nexa-thermal-save:after{animation:none!important;opacity:.08!important;transform:none!important}
+body.nexa-thermal-save *,body.nexa-thermal-save *:before,body.nexa-thermal-save *:after{animation-play-state:paused!important;transition-duration:0s!important}
 
 
 
@@ -525,6 +527,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 const buttons={};
 let introFinished=false;
+let musicProgressTimer=null;
 
 const introElement=document.getElementById('nexaIntroVideo');
 
@@ -569,11 +572,21 @@ function resumeNexaMedia(){
 
 
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)pauseNexaMedia();
- else resumeNexaMedia();
+ if(document.hidden){pauseNexaMedia();stopMusicProgress();}
+ else{
+  resumeNexaMedia();
+  if(document.querySelector('.page.active')?.id==='music')startMusicProgress();
+ }
 });
-window.addEventListener('pagehide',pauseNexaMedia);
-window.addEventListener('pageshow',resumeNexaMedia);
+window.addEventListener('pagehide',()=>{pauseNexaMedia();stopMusicProgress();});
+window.addEventListener('pageshow',()=>{
+ resumeNexaMedia();
+ if(document.querySelector('.page.active')?.id==='music')startMusicProgress();
+});
+window.onNexaThermalStatus=function(status){
+ const level=Number(status)||0;
+ document.body.classList.toggle('nexa-thermal-save',level>=2);
+};
 
 const AUDIUS_API='https://discoveryprovider.audius.co/v1';
 let audiusAudio=null;
@@ -738,7 +751,14 @@ function refreshMusicProgress(){
   if(fullButton&&window.currentNexaTrack)fullButton.textContent=symbol;
  }catch(error){}
 }
-setInterval(refreshMusicProgress,1000);
+function startMusicProgress(){
+ if(musicProgressTimer!==null)return;
+ refreshMusicProgress();
+ musicProgressTimer=setInterval(refreshMusicProgress,1500);
+}
+function stopMusicProgress(){
+ if(musicProgressTimer!==null){clearInterval(musicProgressTimer);musicProgressTimer=null;}
+}
 
 function toggleMusicPlayback(){
  const button=document.getElementById('musicMiniToggle');
@@ -824,9 +844,10 @@ function openTab(id){
  
  window.scrollTo(0,0);
  if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
+ if(id==='music')startMusicProgress();else stopMusicProgress();
  if(id==='ai'&&typeof refreshNexaAIKeyStatus==='function')refreshNexaAIKeyStatus();
  if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}
- if(window.Nexa){try{if(id==='music'){Nexa.openBitChord();requestAnimationFrame(positionBitChord);}else Nexa.closeBitChord();}catch(e){console.error('NEXA module bridge',e);}}
+ if(window.Nexa){try{if(id==='music'){if(Nexa.prepareMusic)Nexa.prepareMusic();Nexa.openBitChord();requestAnimationFrame(positionBitChord);}else Nexa.closeBitChord();}catch(e){console.error('NEXA module bridge',e);}}
 }
 const nexaTourSteps=[
  {tab:'home',selector:'.search',title:'Búsqueda',text:'Busca rápidamente los módulos disponibles en NEXA.'},
@@ -1107,7 +1128,7 @@ window.onNativeComplete=function(platform,success,result){
  area.querySelector('.progress-fill').style.width='100%';
  showMessage(platform,'Video guardado en Movies/NEXA.','success');
  document.getElementById(platform).value='';
- loadDownloads();
+ if(document.getElementById('downloads')?.classList.contains('active'))loadDownloads();
  }else{
  area.querySelector('.status').textContent='No se pudo completar';
  showMessage(platform,result||'Error durante la descarga.','error');
@@ -1132,7 +1153,6 @@ function loadDownloads(){
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
 resumeNexaMedia();
-window.addEventListener('load',()=>{if(window.Nexa)loadDownloads()});
 </script>
 </body>
 </html>

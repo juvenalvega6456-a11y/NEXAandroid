@@ -353,16 +353,23 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .history-search{display:flex;gap:8px;align-items:center}
 .history-search input{flex:1;min-width:0}
 .history-search .action{white-space:nowrap}
-.history-results{display:grid;gap:10px}
-.history-result{display:flex;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(10,17,26,.94)}
-.history-result .history-thumb{width:64px;height:64px;flex:0 0 64px;border-radius:10px;background:linear-gradient(135deg,var(--panel2),#05080d);display:grid;place-items:center;font-size:25px;color:var(--n)}
-.history-result h3{font-size:14px;margin:0 0 5px}
-.history-result p{font-size:11px;color:#aebdcc;line-height:1.4;margin:0 0 8px}
-.history-result button{padding:8px 12px;font-size:11px}
-.history-player-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.history-player-head h3{min-width:0;overflow-wrap:anywhere}
-.history-player-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
-.history-player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.history-results,.history-news{display:grid;gap:12px}
+.history-document-heading,.history-news-heading{padding:17px;border:1px solid var(--n);border-radius:17px;background:linear-gradient(140deg,#142234,#080e16);box-shadow:0 0 12px var(--glow)}
+.history-document-heading>span,.history-news-heading>span,.history-chapter-label{font-size:10px;letter-spacing:1.8px;color:var(--n);font-weight:800}
+.history-document-heading h2,.history-news-heading h2{font-size:21px;line-height:1.25;margin:8px 0}
+.history-document-heading p,.history-news-heading p{font-size:12px;line-height:1.55;color:#b9c7d6;margin:0}
+.history-document-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(10,17,26,.97);box-shadow:0 5px 18px rgba(0,0,0,.2)}
+.history-document-card h3{font-size:17px;line-height:1.3;margin:8px 0 12px}
+.history-document-image{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0 14px;background:#101a26}
+.history-article-text p{font-size:13px;line-height:1.7;color:#d5deea;margin:0 0 12px;white-space:pre-line}
+.history-source-link{display:inline-block;color:var(--n);font-size:12px;font-weight:800;text-decoration:none;margin-top:8px;padding:8px 0}
+.history-news{margin-top:14px}
+.history-news-card{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0c141e}
+.history-news-card>div{min-width:0;flex:1}
+.history-news-card strong{display:block;font-size:13px;line-height:1.45}
+.history-news-card small{display:block;color:#aebdcc;font-size:10px;margin-top:6px}
+.history-news-image{width:88px;height:88px;object-fit:cover;border-radius:9px;background:#101a26}
+
 
 </style>
 </head>
@@ -436,16 +443,16 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 
 <section id="discover" class="page">
 <h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2>
-<div class="card history-intro"><h3>Historias reales. Grandes relatos. 🌎</h3><p class="empty">Películas y documentales completos: relatos bíblicos, civilizaciones antiguas y acontecimientos históricos.</p><p class="history-source-note">Solo largometrajes de 30 minutos o más con derechos de dominio público o licencia Creative Commons compatible. NEXA no inserta anuncios ni descarga videos.</p></div>
+<div class="card history-intro"><h3>🌍 El mundo, explicado en profundidad</h3><p class="empty">Busca cualquier acontecimiento, noticia, persona, país, civilización, descubrimiento, misterio o tema científico. NEXA reúne contexto, antecedentes, cronología, consecuencias, imágenes y fuentes para construir una lectura documental.</p><p class="history-source-note">Información consultada en línea. Los hechos, interpretaciones y noticias se presentan por separado; las fuentes originales se enlazan al final.</p></div>
 <div class="history-categories">
-<button class="action" onclick="searchNexaHistory('Historias bíblicas')">📖 Historias bíblicas</button>
-<button class="action" onclick="searchNexaHistory('Antiguo Egipto')">🏛️ Civilizaciones</button>
-<button class="action" onclick="searchNexaHistory('Historia antigua')">🎞️ Hechos históricos</button>
-<button class="action" onclick="searchNexaHistory('Arqueología')">🔎 Misterios</button>
+<button class="action" onclick="searchNexaHistory('Noticias mundiales')">🌐 Noticias mundiales</button>
+<button class="action" onclick="searchNexaHistory('Historia del antiguo Egipto')">🏛️ Civilizaciones</button>
+<button class="action" onclick="searchNexaHistory('Biblia y arqueología')">📖 Biblia y arqueología</button>
+<button class="action" onclick="searchNexaHistory('Descubrimientos científicos')">🔬 Ciencia y descubrimientos</button>
 </div>
-<div class="card"><h3>Buscar una historia</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Arca de Noé, Egipto, Roma…"><button class="action" onclick="searchNexaHistory()">Buscar</button></div><p class="empty" id="historyStatus">Elige una categoría. NEXA prioriza historias completas, no clips.</p></div>
+<div class="card"><h3>¿Qué quieres investigar?</h3><div class="history-search"><input id="historyQuery" type="search" placeholder="Ej. Qué pasó en el mundo, Torres Gemelas, Marte…"><button class="action" onclick="searchNexaHistory()">Investigar</button></div><p class="empty" id="historyStatus">Escribe un tema para crear tu investigación documental.</p></div>
 <div id="historyResults" class="history-results"></div>
-<div class="card" id="historyPlayerCard" hidden><div class="history-player-head"><h3 id="historyPlayingTitle">Reproduciendo</h3><button class="action" onclick="closeNexaHistoryPlayer()">Cerrar</button></div><div class="history-player-wrap"><iframe id="historyPlayer" title="Reproductor de NEXA Historia" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="history-source-note">Reproducción completa en línea desde Internet Archive. NEXA no descarga ni almacena el video.</p></div>
+<div id="historyNews" class="history-news"></div>
 </section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
@@ -827,7 +834,7 @@ const nexaTourSteps=[
  {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre el chat de NEXA IA. Escribe tu pregunta y envíala. Gemini responde usando la conexión configurada.'},
  {tab:'ai',selector:'.ai-compose',title:'Chat de NEXA IA',text:'Escribe aquí. La conversación usa los colores de la apariencia elegida en NEXA.'},
  {tab:'ai',selector:'#aiConfig',title:'Conectar Gemini',text:'Pega tu clave de Google AI Studio y guárdala. Se cifra en este teléfono. El nivel gratuito tiene cuotas y límites.'},
- {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA HISTORIA',text:'Explora vídeos de historias bíblicas, civilizaciones y acontecimientos reales. La reproducción es en línea y no hay descargas.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA HISTORIA',text:'Investiga noticias y cualquier tema del mundo. Lee documentales con contexto, antecedentes, cronologías, imágenes, consecuencias y fuentes.'},
  {tab:'home',selector:'.settings',title:'Ajustes',text:'Pulsa el engranaje para abrir personalización y rendimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento',text:'Consulta almacenamiento total, usado, libre, tamaño aproximado de NEXA, descargas y temperatura de batería.'},
  {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura',text:'Limpia solo caché temporal. No elimina tus descargas, música ni archivos personales.'},
@@ -988,64 +995,68 @@ if(savedTheme)setTheme(savedTheme);
 
 function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
 let lastNexaHistoryQuery='';
-async function searchNexaHistory(term){
+function searchNexaHistory(term){
  const input=document.getElementById('historyQuery');
  const query=String(term||input?.value||'').trim();
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
- if(!query){status.textContent='Escribe el nombre de una historia o selecciona una categoría.';return;}
+ const news=document.getElementById('historyNews');
+ if(!query){status.textContent='Escribe un tema para comenzar la investigación.';return;}
  lastNexaHistoryQuery=query;
  if(input)input.value=query;
- status.textContent='Buscando historias completas de 30 minutos o más…';
- results.innerHTML='';
- document.getElementById('historyPlayerCard').hidden=true;
+ status.textContent='Investigando el tema, reuniendo contexto, imágenes y fuentes…';
+ results.innerHTML='';news.innerHTML='';
  if(!window.Nexa||typeof Nexa.searchNexaHistory!=='function'){
-  showNexaHistoryWebFallback(query,'El catálogo local no está disponible.');
+  status.textContent='La conexión de NEXA no está disponible. Comprueba Internet y vuelve a intentarlo.';
   return;
  }
- Nexa.searchNexaHistory(query);
+ try{Nexa.searchNexaHistory(query);}
+ catch(error){window.onNexaHistoryError(error.message||'No se pudo iniciar la investigación.');}
 }
-function showNexaHistoryWebFallback(query,reason){
- const results=document.getElementById('historyResults');
- const card=document.getElementById('historyPlayerCard');
- const frame=document.getElementById('historyPlayer');
- document.getElementById('historyPlayingTitle').textContent='Catálogo de historias: '+query;
- const terms='mediatype:movies AND length:[1800 TO *] AND (title:'+JSON.stringify(query)+' OR description:'+JSON.stringify(query)+')';
- frame.src='https://archive.org/search?query='+encodeURIComponent(terms);
- results.innerHTML='';
- card.hidden=false;
- document.getElementById('historyStatus').textContent=reason+' Se abrió el catálogo web integrado. Comprueba que cada resultado sea una obra completa antes de reproducirla.';
-}
-window.onNexaHistoryResults=function(data){
+window.onNexaHistoryResults=function(raw){
  const status=document.getElementById('historyStatus');
  const results=document.getElementById('historyResults');
- const docs=(data&&Array.isArray(data.docs)?data.docs:[]);
- if(!docs.length){status.textContent='No encontramos una historia completa con derechos compatibles para ese tema. Prueba otro título.';return;}
- status.textContent=docs.length+' historia(s) completa(s) · mínimo 30 minutos · dominio público o Creative Commons.';
- results.innerHTML=docs.map(item=>'<article class="history-result"><div class="history-thumb">▶</div><div style="min-width:0;flex:1"><h3>'+historyEscape(item.title||'Historia completa')+'</h3><p>'+historyEscape(String(item.description||'Relato histórico completo').replace(/<[^>]*>/g,' ').slice(0,180))+'</p><p class="history-source-note">⏱ '+historyEscape(item.duration||'Duración completa')+' · '+historyEscape(item.rights||'Derechos compatibles')+'</p><button class="action history-play" data-id="'+historyEscape(item.identifier)+'" data-title="'+historyEscape(item.title||'NEXA HISTORIA')+'">▶ Ver historia completa</button></div></article>').join('');
- results.querySelectorAll('.history-play').forEach(button=>button.addEventListener('click',()=>playNexaHistory(button.dataset.id,button.dataset.title)));
+ const newsBox=document.getElementById('historyNews');
+ let data;
+ try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(e){data={};}
+ const docs=Array.isArray(data.docs)?data.docs:[];
+ const news=Array.isArray(data.news)?data.news:[];
+ if(!docs.length){
+  status.textContent='No encontramos artículos suficientes para ese tema. Prueba con otras palabras.';
+  if(!news.length)return;
+ }else{
+  status.textContent='Investigación: '+lastNexaHistoryQuery+' · '+docs.length+' fuentes de contexto consultadas.';
+  results.innerHTML='<div class="history-document-heading"><span>INVESTIGACIÓN NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Contexto y documentación reunidos de fuentes públicas. Lee cada sección y abre las referencias originales para profundizar.</p></div>'+
+   docs.map((item,index)=>{
+    const title=historyEscape(item.title||'Documento relacionado');
+    const extract=String(item.extract||item.description||'').trim();
+    const paragraphs=extract.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).slice(0,8);
+    const text=paragraphs.length?paragraphs.map(p=>'<p>'+historyEscape(p).replace(/\n/g,' ')+'</p>').join(''):'<p>La fuente no proporcionó un resumen de texto.</p>';
+    const image=String(item.image||'');
+    const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
+    const url=String(item.url||'');
+    const source=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
+    return '<article class="history-document-card"><div class="history-chapter-label">FUENTE '+(index+1)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div>'+source+'</article>';
+   }).join('');
+ }
+ if(news.length){
+  newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2><p>Resultados recientes de medios y sitios informativos. Cada enlace lleva a la publicación original.</p></div>'+
+   news.map(item=>{
+    const title=historyEscape(item.title||'Noticia relacionada');
+    const url=String(item.url||'');
+    const image=String(item.image||'');
+    const imageHtml=/^https:\/\//i.test(image)?'<img class="history-news-image" src="'+historyEscape(image)+'" alt="" loading="lazy">':'';
+    const link=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Leer noticia original ↗</a>':'';
+    return '<article class="history-news-card">'+imageHtml+'<div><strong>'+title+'</strong><small>'+historyEscape(item.source||'Fuente informativa')+(item.date?' · '+historyEscape(item.date):'')+'</small>'+link+'</div></article>';
+   }).join('');
+ }else{
+  newsBox.innerHTML='<p class="history-source-note">No hubo resultados de noticias recientes para esta búsqueda. La investigación documental sigue disponible.</p>';
+ }
 };
 window.onNexaHistoryError=function(message){
- showNexaHistoryWebFallback(lastNexaHistoryQuery,
-  'La consulta directa falló ('+String(message||'Error de conexión')+'). NEXA cambió al catálogo web integrado.');
+ const status=document.getElementById('historyStatus');
+ status.textContent='No se pudo completar la investigación: '+String(message||'Error de conexión')+'. Comprueba Internet e inténtalo de nuevo.';
 };
-function playNexaHistory(identifier,title){
- if(!/^[a-zA-Z0-9._-]+$/.test(identifier))return;
- const card=document.getElementById('historyPlayerCard');
- document.getElementById('historyPlayingTitle').textContent=title;
- document.getElementById('historyPlayer').src='https://archive.org/embed/'+encodeURIComponent(identifier);
- card.hidden=false;
- card.scrollIntoView({behavior:'smooth',block:'start'});
- try{
-  const history=JSON.parse(localStorage.getItem('nexa-history-recent')||'[]');
-  history.unshift({identifier:identifier,title:title,at:Date.now()});
-  localStorage.setItem('nexa-history-recent',JSON.stringify(history.slice(0,30)));
- }catch(e){}
-}
-function closeNexaHistoryPlayer(){
- document.getElementById('historyPlayer').src='about:blank';
- document.getElementById('historyPlayerCard').hidden=true;
-}
 
 function searchModules(value){
  const q=value.toLowerCase();

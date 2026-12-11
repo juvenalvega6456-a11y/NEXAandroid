@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - nexa-ia-local-qwen17
 
 permissions:
   contents: write

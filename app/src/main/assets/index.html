@@ -47,6 +47,35 @@ body.nexa-thermal-save *,body.nexa-thermal-save *:before,body.nexa-thermal-save 
 
 
 
+/* NEXA: cinco fondos temáticos, tintados siempre por --n */
+body:before,body:after{transition:opacity .25s ease}
+body[data-nexa-bg="1"]:before{background:radial-gradient(ellipse at 22% 28%,color-mix(in srgb,var(--n) 32%,transparent),transparent 38%),radial-gradient(ellipse at 78% 70%,color-mix(in srgb,var(--n) 18%,transparent),transparent 42%),linear-gradient(145deg,transparent 35%,color-mix(in srgb,var(--n) 7%,transparent));}
+body[data-nexa-bg="1"]:after{background:radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--n) 25%,transparent),transparent 30%),radial-gradient(ellipse at 25% 78%,color-mix(in srgb,var(--n) 15%,transparent),transparent 36%);}
+body[data-nexa-bg="2"]:before{background:radial-gradient(ellipse at 18% 30%,color-mix(in srgb,var(--n) 30%,transparent),transparent 32%),radial-gradient(ellipse at 82% 68%,color-mix(in srgb,var(--n) 24%,transparent),transparent 36%),radial-gradient(ellipse at 52% 48%,color-mix(in srgb,var(--n) 10%,transparent),transparent 50%);}
+body[data-nexa-bg="2"]:after{background:radial-gradient(ellipse at 65% 18%,color-mix(in srgb,var(--n) 22%,transparent),transparent 28%),radial-gradient(ellipse at 30% 82%,color-mix(in srgb,var(--n) 18%,transparent),transparent 34%);}
+body[data-nexa-bg="3"]:before{background:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--n) 12%,transparent) 32px),repeating-linear-gradient(90deg,transparent 0 31px,color-mix(in srgb,var(--n) 12%,transparent) 32px),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 18%,transparent),transparent 65%);}
+body[data-nexa-bg="3"]:after{background:linear-gradient(135deg,transparent 45%,color-mix(in srgb,var(--n) 14%,transparent) 50%,transparent 55%),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 12%,transparent),transparent 55%);}
+body[data-nexa-bg="4"]:before{background:radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--n) 28%,transparent),transparent 42%),radial-gradient(ellipse at 100% 50%,color-mix(in srgb,var(--n) 24%,transparent),transparent 40%),linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--n) 10%,transparent) 50%,transparent 75%);}
+body[data-nexa-bg="4"]:after{background:radial-gradient(ellipse at 25% 15%,color-mix(in srgb,var(--n) 22%,transparent),transparent 35%),radial-gradient(ellipse at 75% 85%,color-mix(in srgb,var(--n) 18%,transparent),transparent 38%);}
+body[data-nexa-bg="5"]:before{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 34px,color-mix(in srgb,var(--n) 12%,transparent) 36px 38px),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 18%,transparent),transparent 58%);}
+body[data-nexa-bg="5"]:after{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--n) 24%,transparent),transparent 40%),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--n) 18%,transparent),transparent 42%);}
+body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):before{animation:nexaBgDriftA 42s ease-in-out infinite alternate;will-change:transform}
+body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):after{animation:nexaBgDriftB 54s ease-in-out infinite alternate;will-change:transform}
+@keyframes nexaBgDriftA{from{transform:translate3d(-1.2%,-.6%,0) scale(1.02)}to{transform:translate3d(1.2%,.8%,0) scale(1.07)}}
+@keyframes nexaBgDriftB{from{transform:translate3d(1%,.8%,0) scale(1.04)}to{transform:translate3d(-1%,-.8%,0) scale(1.08)}}
+body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
+body.nexa-low-power:before,body.nexa-thermal-save:before{animation:none!important;will-change:auto}
+body.nexa-low-power:after,body.nexa-thermal-save:after{animation:none!important;will-change:auto}
+body.nexa-hidden:before,body.nexa-hidden:after{animation-play-state:paused!important;will-change:auto}
+.background-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+.background-choice{min-height:72px;text-align:left;padding:11px;border:1px solid #344657;border-radius:13px;background:linear-gradient(145deg,#152332,#080e16);color:white;font:inherit}
+.background-choice strong{display:block;font-size:13px}
+.background-choice small{display:block;margin-top:5px;color:#aebdcc;font-size:10px}
+.background-choice[aria-pressed="true"]{border-color:var(--n);box-shadow:0 0 12px var(--glow),inset 0 0 12px var(--glow)}
+.background-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#101a26;font-size:13px}
+.background-toggle input{width:21px;height:21px;accent-color:var(--n)}
+@media(prefers-reduced-motion:reduce){body:before,body:after{animation:none!important;will-change:auto!important}}
+
 .app{max-width:520px;margin:auto}
 header{text-align:center;position:relative;padding:12px 10px 17px}
 .crown{font-size:37px;color:var(--n);filter:drop-shadow(0 0 10px var(--n))}
@@ -458,6 +487,19 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="color-option" onclick="setTheme('#00e5df')"><div class="dot" style="background:#00e5df;box-shadow:0 0 13px #00e5df"></div>Turquesa</button>
 <button class="color-option" onclick="setTheme('#ffffff')"><div class="dot" style="background:#fff;box-shadow:0 0 13px #fff"></div>Blanco</button>
 </div></div>
+<div class="card" id="backgroundCard">
+<h3>🌌 Fondos animados NEXA</h3>
+<p class="empty">Elige uno de los cinco diseños. El color del fondo cambia automáticamente con tu color de apariencia.</p>
+<div class="background-options" id="backgroundOptions">
+<button type="button" class="background-choice" data-bg-choice="1" aria-pressed="false" onclick="selectNexaBackground(1)"><strong>01 · NEXA Space</strong><small>Ondas y espacio futurista</small></button>
+<button type="button" class="background-choice" data-bg-choice="2" aria-pressed="false" onclick="selectNexaBackground(2)"><strong>02 · NEXA Nebula</strong><small>Nubes y energía cósmica</small></button>
+<button type="button" class="background-choice" data-bg-choice="3" aria-pressed="false" onclick="selectNexaBackground(3)"><strong>03 · NEXA Matrix</strong><small>Geometría digital</small></button>
+<button type="button" class="background-choice" data-bg-choice="4" aria-pressed="false" onclick="selectNexaBackground(4)"><strong>04 · NEXA Energy</strong><small>Ondas de energía fluidas</small></button>
+<button type="button" class="background-choice" data-bg-choice="5" aria-pressed="false" onclick="selectNexaBackground(5)"><strong>05 · NEXA Gold</strong><small>Anillos y destellos luminosos</small></button>
+</div>
+<label class="background-toggle"><span><strong>Movimiento del fondo</strong><small style="display:block;color:#aebdcc;margin-top:4px">Puedes activarlo o pausarlo cuando quieras.</small></span><input id="nexaBackgroundMotion" type="checkbox" checked onchange="setNexaBackgroundMotion(this.checked)"></label>
+<p class="empty" id="nexaBackgroundStatus" aria-live="polite">Fondo 1 seleccionado · Movimiento activado.</p>
+</div>
 <div class="card" id="performanceCard">
 <h3>⚡ Rendimiento y almacenamiento</h3>
 <p class="empty">Consulta el espacio del teléfono, el tamaño de NEXA y el estado térmico del dispositivo.</p>
@@ -846,6 +888,7 @@ const nexaTourSteps=[
  {tab:'ai',selector:'#aiConfig',title:'Conectar Gemini',text:'Pega tu clave de Google AI Studio y guárdala. Se cifra en este teléfono. El nivel gratuito tiene cuotas y límites.'},
  {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA HISTORIA',text:'Investiga noticias y cualquier tema del mundo. Lee documentales con contexto, antecedentes, cronologías, imágenes, consecuencias y fuentes.'},
  {tab:'home',selector:'.settings',title:'Ajustes',text:'Pulsa el engranaje para abrir personalización y rendimiento.'},
+ {tab:'more',selector:'#backgroundCard',title:'Fondos animados',text:'Escoge uno de los cinco fondos. Se adapta al color de apariencia y puedes activar o pausar su movimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento',text:'Consulta almacenamiento total, usado, libre, tamaño aproximado de NEXA, descargas y temperatura de batería.'},
  {tab:'more',selector:'#cleanCacheBtn',title:'Limpieza segura',text:'Limpia solo caché temporal. No elimina tus descargas, música ni archivos personales.'},
  {tab:'home',selector:'.bottom',title:'Navegación',text:'Usa esta barra para cambiar entre los módulos de NEXA.'}
@@ -1001,6 +1044,35 @@ function setTheme(color){
 }
 const savedTheme=localStorage.getItem('nexa-theme');
 setTheme(savedTheme||'#00f06a');
+
+function applyNexaBackground(id){
+ const value=Math.max(1,Math.min(5,Number(id)||1));
+ document.body.dataset.nexaBg=String(value);
+ document.querySelectorAll('[data-bg-choice]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.bgChoice)===value)));
+ const status=document.getElementById('nexaBackgroundStatus');
+ if(status)status.textContent='Fondo '+value+' seleccionado · '+(document.getElementById('nexaBackgroundMotion')?.checked?'Movimiento activado.':'Movimiento desactivado.');
+}
+function selectNexaBackground(id){
+ applyNexaBackground(id);
+ try{localStorage.setItem('nexa-background',String(id))}catch(e){}
+}
+function setNexaBackgroundMotion(enabled){
+ document.body.classList.toggle('nexa-bg-motion-off',!enabled);
+ try{localStorage.setItem('nexa-background-motion',enabled?'1':'0')}catch(e){}
+ const status=document.getElementById('nexaBackgroundStatus');
+ if(status)status.textContent='Fondo '+(document.body.dataset.nexaBg||'1')+' seleccionado · Movimiento '+(enabled?'activado.':'desactivado.');
+}
+function initNexaBackground(){
+ let bg=1,motion=true;
+ try{bg=Number(localStorage.getItem('nexa-background'))||1;motion=localStorage.getItem('nexa-background-motion')!=='0'}catch(e){}
+ const toggle=document.getElementById('nexaBackgroundMotion');
+ if(toggle)toggle.checked=motion;
+ applyNexaBackground(bg);
+ setNexaBackgroundMotion(motion);
+}
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('nexa-hidden',document.hidden));
+
+initNexaBackground();
 
 
 function historyEscape(value){return String(value||'').replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}

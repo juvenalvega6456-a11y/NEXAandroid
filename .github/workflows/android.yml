@@ -12,6 +12,7 @@ on:
       - optimizacion-termica-sobre-190
       - fondo-estatico-tema-dinamico
       - historia-investigacion-completa
+      - historia-y-fondos-animados
 
 permissions:
   contents: write

@@ -82,7 +82,15 @@ def _cli_to_opts(cli_flags):
                     if pp.get('key') == 'FFmpegExtractAudio':
                         pp['preferredquality'] = val
             else:
-                opts[key] = val
+                # yt-dlp compares these values numerically; keep numeric
+                # options as integers instead of Java strings.
+                if key in ('socket_timeout', 'retries', 'extractor_retries', 'fragment_retries'):
+                    try:
+                        opts[key] = int(val)
+                    except (TypeError, ValueError):
+                        opts[key] = val
+                else:
+                    opts[key] = val
             i += 2
     return opts
 

@@ -333,6 +333,34 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 .perf-actions .action{font-size:12px;padding:11px 7px}
 @media(max-width:360px){.perf-actions{grid-template-columns:1fr}}
 
+
+/* NEXA HISTORIA: fondo documental estático y adaptable al tema */
+#discover{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 150px);padding:14px 10px 24px}
+#discover:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.7;background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,var(--n) 20%,transparent),transparent 42%),radial-gradient(ellipse at 86% 70%,color-mix(in srgb,var(--n) 12%,transparent),transparent 40%),repeating-linear-gradient(0deg,transparent 0 37px,color-mix(in srgb,var(--n) 5%,transparent) 38px),repeating-linear-gradient(90deg,transparent 0 37px,color-mix(in srgb,var(--n) 5%,transparent) 38px)}
+#discover>*{position:relative}
+.history-brand{padding:8px 2px 18px}.history-kicker{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:900}.history-brand .page-title{margin:7px 0;font-size:25px}.history-brand p{color:#aebdcc;font-size:13px;line-height:1.55;margin:0}
+.history-search-panel{padding:15px;border:1px solid var(--n);border-radius:18px;background:linear-gradient(145deg,rgba(18,30,38,.96),rgba(7,12,18,.98));box-shadow:0 0 16px var(--glow);margin-bottom:16px}
+.history-search{display:flex;gap:8px;align-items:stretch}.history-search input{min-width:0;flex:1;background:#080e12;border:1px solid var(--line);border-radius:12px;padding:14px;color:#fff;font-size:14px}.history-search .action{width:auto;min-width:104px;margin:0}
+.history-hint,.history-source-note{font-size:11px;color:#aebdcc;line-height:1.5;margin:10px 2px}
+.history-results,.history-news{display:grid;gap:12px}
+.history-document-heading,.history-news-heading{padding:16px;border-left:3px solid var(--n);border-radius:0 14px 14px 0;background:rgba(8,16,24,.94);margin:14px 0}
+.history-document-heading>span,.history-news-heading>span,.history-chapter-label{font-size:10px;letter-spacing:1.8px;color:var(--n);font-weight:900}
+.history-document-heading h2,.history-news-heading h2,.history-country-section h2{font-size:20px;line-height:1.3;margin:7px 0}
+.history-document-heading p,.history-news-heading p{font-size:12px;line-height:1.65;color:#b9c7d6;margin:0}
+.history-document-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:rgba(10,17,26,.97);margin:12px 0}
+.history-document-card h3{font-size:17px;line-height:1.3;margin:8px 0 12px}
+.history-document-image{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0 14px;background:#101a26}
+.history-article-text p{font-size:14px;line-height:1.8;color:#d5deea;margin:0 0 14px;white-space:pre-line}
+.history-license{display:block;color:#8293a7;font-size:10px;line-height:1.45;margin-top:10px}
+.history-source-link{display:inline-block;color:var(--n);font-size:12px;font-weight:800;text-decoration:none;margin-top:8px;padding:8px 0}
+.history-main-article{border-color:var(--n);box-shadow:0 0 16px var(--glow)}
+.history-country-section{padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(8,14,22,.94);margin:18px 0}
+.history-country-section.positive{border-color:rgba(0,220,130,.45)}.history-country-section.negative{border-color:rgba(255,110,90,.45)}
+.history-country-section p{font-size:12px;line-height:1.6;color:#aebdcc}
+.history-news-card{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0c141e}
+.history-news-card>div{min-width:0;flex:1}.history-news-card strong{display:block;font-size:13px;line-height:1.45}.history-news-card small{display:block;color:#aebdcc;font-size:10px;margin-top:6px}
+.history-news-image{width:88px;height:88px;object-fit:cover;border-radius:9px;background:#101a26}
+
 </style>
 </head>
 <body class="intro-active">
@@ -359,9 +387,9 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
 <button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Música en NEXA</small></button>
 <button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
-<button class="module discover" data-search="discover descubrir documentales" onclick="openTab('discover')"><span class="ico">◉</span><strong>DISCOVER</strong><small>Descubre el mundo</small></button>
+<button class="module discover" data-search="historia países paises civilizaciones acontecimientos biografías documentales" onclick="openTab('discover')"><span class="ico">▤</span><strong>NEXA HISTORIA</strong><small>Países · hechos · civilizaciones</small></button>
 </div>
-<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA SMART</strong><small>Recomendaciones inteligentes</small></span><span class="arrow">›</span></button>
+<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA HISTORIA</strong><small>Historias que marcaron el mundo</small></span><span class="arrow">›</span></button>
 <div class="credit">Creado por Juvenal Vega</div>
 </section>
 
@@ -454,7 +482,11 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
  <button class="ai-save" style="margin-top:9px" onclick="removeNexaAIKey()">Eliminar clave guardada</button>
 </details>
 </section>
-<section id="discover" class="page"><h2 class="page-title">NEXA DISCOVER</h2><div class="card"><h3>Descubre el mundo 🌎</h3><p class="empty">Documentales, historia, educación, actualidad y creadores.</p></div><div class="card"><h3>NEXA SMART ★</h3><p class="empty">Aquí construiremos las recomendaciones inteligentes.</p></div></section>
+<section id="discover" class="page">
+<div class="history-brand"><span class="history-kicker">ARCHIVO DOCUMENTAL · NEXA</span><h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2><p>Explora la historia del mundo y de sus países: sus aportes, logros, conflictos, errores y transformaciones, con contexto y fuentes.</p></div>
+<div class="history-search-panel"><form class="history-search" onsubmit="event.preventDefault();searchNexaHistory();"><input id="historyQuery" type="search" enterkeyhint="search" placeholder="Busca un país, civilización o acontecimiento…"><button class="action" type="submit">Investigar</button></form><p class="history-hint">Ejemplos: Colombia, historia de Japón, Imperio romano, Revolución francesa…</p><p class="empty" id="historyStatus">Escribe un tema para consultar artículos, imágenes, contexto histórico y noticias relacionadas.</p></div>
+<div id="historyResults" class="history-results"></div><div id="historyNews" class="history-news"></div>
+</section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
 <div class="card"><h3>Elige tu color neón</h3><p class="empty">El color seleccionado cambia los bordes, luces, botones y detalles.</p>
@@ -518,7 +550,7 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 <button class="nav active" data-tab="home" onclick="openTab('home')"><span>⌂</span>Inicio</button>
 <button class="nav" data-tab="music" onclick="openTab('music')"><span>♫</span>Música</button>
 <button class="nav" data-tab="ai" onclick="openTab('ai')"><span>✧</span>IA</button>
-<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>◉</span>Discover</button>
+<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>▤</span>Historia</button>
 <button class="nav" data-tab="more" onclick="openTab('more')"><span>☰</span>Más</button>
 </nav>
 
@@ -984,6 +1016,47 @@ function cleanNexaCache(){
  document.getElementById('perfAdvice').textContent=ok?'Caché temporal de NEXA limpiada. Tus descargas y archivos personales siguen intactos.':'No se pudo completar la limpieza de caché.';
  refreshNexaPerformance();
 }
+
+
+function historyEscape(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+let lastNexaHistoryQuery='';
+function searchNexaHistory(term){
+ const input=document.getElementById('historyQuery'),query=String(term||input?.value||'').trim();
+ const status=document.getElementById('historyStatus'),results=document.getElementById('historyResults'),news=document.getElementById('historyNews');
+ if(!query){status.textContent='Escribe un tema para comenzar.';return;}
+ lastNexaHistoryQuery=query;if(input)input.value=query;
+ status.textContent='Consultando fuentes históricas y reuniendo documentación…';results.innerHTML='';news.innerHTML='';
+ if(!window.Nexa||typeof Nexa.searchNexaHistory!=='function'){status.textContent='La conexión de investigación no está disponible.';return;}
+ try{Nexa.searchNexaHistory(query);}catch(e){window.onNexaHistoryError(e.message||'No se pudo iniciar la investigación.');}
+}
+function renderHistoryDoc(item,index,label){
+ const title=historyEscape(item.title||'Documento relacionado'),extract=String(item.extract||'').trim();
+ const paragraphs=extract.split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
+ const body=paragraphs.map(x=>'<p>'+historyEscape(x).replace(/\n/g,' ')+'</p>').join('');
+ const image=String(item.image||''),url=String(item.url||'');
+ const imageHtml=/^https:\/\//i.test(image)?'<img class="history-document-image" src="'+historyEscape(image)+'" alt="'+title+'" loading="lazy">':'';
+ const link=/^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Abrir fuente original ↗</a>':'';
+ return '<article class="history-document-card '+(index===0?'history-main-article':'')+'"><div class="history-chapter-label">'+historyEscape(label||'DOCUMENTO DE CONTEXTO')+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+(body||'<p>La fuente no proporcionó un extracto.</p>')+'</div><small class="history-license">Extracto documental de Wikipedia. Consulta la fuente original para el artículo completo.</small>'+link+'</article>';
+}
+window.onNexaHistoryResults=function(raw){
+ const status=document.getElementById('historyStatus'),results=document.getElementById('historyResults'),newsBox=document.getElementById('historyNews');
+ let data={};try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(e){}
+ const docs=Array.isArray(data.docs)?data.docs:[],positive=Array.isArray(data.positive)?data.positive:[],negative=Array.isArray(data.negative)?data.negative:[],news=Array.isArray(data.news)?data.news:[];
+ if(!docs.length){status.textContent='No encontramos información suficiente. Prueba con otro término.';results.innerHTML='';}
+ else{
+  status.textContent='Investigación documental lista. El contenido depende de las fuentes disponibles.';
+  let html='<header class="history-document-heading"><span>ARCHIVO DOCUMENTAL NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Contexto histórico y documentación relacionada. Se muestran extractos atribuidos a sus fuentes, sin inventar datos.</p></header><section><h2>Historia y desarrollo</h2>'+renderHistoryDoc(docs[0],0,'HISTORIA PRINCIPAL')+'</section>';
+  if(docs.length>1)html+='<section><h2>Contexto, antecedentes y protagonistas</h2>'+docs.slice(1).map((x,i)=>renderHistoryDoc(x,i+1,'CONTEXTO HISTÓRICO')).join('')+'</section>';
+  if(positive.length||negative.length){
+   html+='<section class="history-country-section positive"><div class="history-chapter-label">BALANCE HISTÓRICO</div><h2>Aportes, logros y aspectos positivos</h2><p>Contribuciones culturales, científicas, sociales y avances documentados. Su valoración depende del periodo y del contexto.</p>'+positive.map((x,i)=>renderHistoryDoc(x,i,'APORTES Y LOGROS')).join('')+'</section>';
+   html+='<section class="history-country-section negative"><div class="history-chapter-label">CONTRASTES Y DESAFÍOS</div><h2>Conflictos, daños y aspectos negativos</h2><p>Guerras, abusos, desigualdades, crisis y decisiones históricas con consecuencias documentadas.</p>'+negative.map((x,i)=>renderHistoryDoc(x,i,'CONFLICTOS Y DESAFÍOS')).join('')+'</section>';
+  }
+  results.innerHTML=html;
+ }
+ if(news.length)newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2></div>'+news.map(x=>{const title=historyEscape(x.title||'Noticia'),url=String(x.url||''),img=String(x.image||'');return '<article class="history-news-card">'+(/^https:\/\//i.test(img)?'<img class="history-news-image" src="'+historyEscape(img)+'" alt="" loading="lazy">':'')+'<div><strong>'+title+'</strong><small>'+historyEscape(x.source||'Fuente informativa')+(x.date?' · '+historyEscape(x.date):'')+'</small>'+( /^https:\/\//i.test(url)?'<a class="history-source-link" href="'+historyEscape(url)+'" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a>':'')+'</div></article>';}).join('');
+ else newsBox.innerHTML='';
+};
+window.onNexaHistoryError=function(message){document.getElementById('historyStatus').textContent='No se pudo completar la investigación: '+String(message||'Error de conexión');};
 
 function searchModules(value){
  const q=value.toLowerCase();

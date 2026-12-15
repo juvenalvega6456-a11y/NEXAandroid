@@ -47,22 +47,28 @@ body.nexa-thermal-save *,body.nexa-thermal-save *:before,body.nexa-thermal-save 
 
 
 
-/* NEXA: cinco fondos temáticos, tintados siempre por --n */
+/* Ocho fondos NEXA: capas CSS ligeras, conservan el color de apariencia como acento */
 body:before,body:after{transition:opacity .25s ease}
-body[data-nexa-bg="1"]:before{background:radial-gradient(ellipse at 22% 28%,color-mix(in srgb,var(--n) 32%,transparent),transparent 38%),radial-gradient(ellipse at 78% 70%,color-mix(in srgb,var(--n) 18%,transparent),transparent 42%),linear-gradient(145deg,transparent 35%,color-mix(in srgb,var(--n) 7%,transparent));}
-body[data-nexa-bg="1"]:after{background:radial-gradient(ellipse at 72% 24%,color-mix(in srgb,var(--n) 25%,transparent),transparent 30%),radial-gradient(ellipse at 25% 78%,color-mix(in srgb,var(--n) 15%,transparent),transparent 36%);}
-body[data-nexa-bg="2"]:before{background:radial-gradient(ellipse at 18% 30%,color-mix(in srgb,var(--n) 30%,transparent),transparent 32%),radial-gradient(ellipse at 82% 68%,color-mix(in srgb,var(--n) 24%,transparent),transparent 36%),radial-gradient(ellipse at 52% 48%,color-mix(in srgb,var(--n) 10%,transparent),transparent 50%);}
-body[data-nexa-bg="2"]:after{background:radial-gradient(ellipse at 65% 18%,color-mix(in srgb,var(--n) 22%,transparent),transparent 28%),radial-gradient(ellipse at 30% 82%,color-mix(in srgb,var(--n) 18%,transparent),transparent 34%);}
-body[data-nexa-bg="3"]:before{background:repeating-linear-gradient(0deg,transparent 0 31px,color-mix(in srgb,var(--n) 12%,transparent) 32px),repeating-linear-gradient(90deg,transparent 0 31px,color-mix(in srgb,var(--n) 12%,transparent) 32px),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 18%,transparent),transparent 65%);}
-body[data-nexa-bg="3"]:after{background:linear-gradient(135deg,transparent 45%,color-mix(in srgb,var(--n) 14%,transparent) 50%,transparent 55%),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 12%,transparent),transparent 55%);}
-body[data-nexa-bg="4"]:before{background:radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--n) 28%,transparent),transparent 42%),radial-gradient(ellipse at 100% 50%,color-mix(in srgb,var(--n) 24%,transparent),transparent 40%),linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--n) 10%,transparent) 50%,transparent 75%);}
-body[data-nexa-bg="4"]:after{background:radial-gradient(ellipse at 25% 15%,color-mix(in srgb,var(--n) 22%,transparent),transparent 35%),radial-gradient(ellipse at 75% 85%,color-mix(in srgb,var(--n) 18%,transparent),transparent 38%);}
-body[data-nexa-bg="5"]:before{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 34px,color-mix(in srgb,var(--n) 12%,transparent) 36px 38px),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 18%,transparent),transparent 58%);}
-body[data-nexa-bg="5"]:after{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--n) 24%,transparent),transparent 40%),radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--n) 18%,transparent),transparent 42%);}
-body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):before{animation:nexaBgDriftA 42s ease-in-out infinite alternate;will-change:transform}
-body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):after{animation:nexaBgDriftB 54s ease-in-out infinite alternate;will-change:transform}
-@keyframes nexaBgDriftA{from{transform:translate3d(-1.2%,-.6%,0) scale(1.02)}to{transform:translate3d(1.2%,.8%,0) scale(1.07)}}
-@keyframes nexaBgDriftB{from{transform:translate3d(1%,.8%,0) scale(1.04)}to{transform:translate3d(-1%,-.8%,0) scale(1.08)}}
+body[data-nexa-bg="1"]:before{background:radial-gradient(ellipse at 18% 82%,rgba(0,115,255,.38),transparent 38%),radial-gradient(ellipse at 75% 24%,rgba(0,170,255,.26),transparent 34%),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 16%,transparent),transparent 62%),repeating-radial-gradient(ellipse at 50% 115%,transparent 0 34px,rgba(0,145,255,.12) 36px 38px),linear-gradient(145deg,#020817,#06152c 55%,#02050c)}
+body[data-nexa-bg="1"]:after{background:radial-gradient(circle at 20% 18%,#b8eaff 0 1px,transparent 2px),radial-gradient(circle at 78% 32%,#b8eaff 0 1px,transparent 2px),radial-gradient(circle at 58% 72%,#b8eaff 0 1px,transparent 2px),radial-gradient(ellipse at 50% 100%,rgba(0,120,255,.32),transparent 45%),radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--n) 15%,transparent),transparent 55%)}
+body[data-nexa-bg="2"]:before{background:radial-gradient(ellipse at 20% 30%,rgba(153,40,255,.42),transparent 38%),radial-gradient(ellipse at 78% 70%,rgba(255,35,190,.27),transparent 42%),radial-gradient(ellipse at 55% 42%,color-mix(in srgb,var(--n) 17%,transparent),transparent 55%),conic-gradient(from 20deg at 50% 50%,transparent,rgba(155,35,255,.18),transparent,rgba(255,30,190,.15),transparent),linear-gradient(145deg,#09031b,#16072b 55%,#03040c)}
+body[data-nexa-bg="2"]:after{background:radial-gradient(ellipse at 52% 20%,rgba(198,105,255,.32),transparent 30%),radial-gradient(ellipse at 15% 82%,rgba(90,40,255,.25),transparent 34%),radial-gradient(ellipse at 88% 58%,rgba(255,50,190,.2),transparent 35%),radial-gradient(circle at 30% 35%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 64%,#fff 0 1px,transparent 2px)}
+body[data-nexa-bg="3"]:before{background:repeating-linear-gradient(0deg,transparent 0 28px,rgba(0,255,90,.13) 29px 30px),repeating-linear-gradient(90deg,transparent 0 28px,rgba(0,255,90,.12) 29px 30px),linear-gradient(90deg,transparent 49%,rgba(0,255,90,.18) 50%,transparent 51%),radial-gradient(ellipse at 50% 50%,rgba(0,255,80,.22),transparent 62%),linear-gradient(145deg,#010904,#03190d 58%,#010503)}
+body[data-nexa-bg="3"]:after{background:repeating-linear-gradient(90deg,transparent 0 42px,rgba(0,255,80,.2) 43px 44px),linear-gradient(180deg,transparent 55%,rgba(0,255,90,.22)),radial-gradient(ellipse at 50% 90%,rgba(0,255,90,.28),transparent 48%),radial-gradient(circle at 22% 22%,#aaffc1 0 1px,transparent 2px),radial-gradient(circle at 72% 46%,#aaffc1 0 1px,transparent 2px)}
+body[data-nexa-bg="4"]:before{background:radial-gradient(ellipse at 15% 48%,rgba(255,25,35,.42),transparent 38%),radial-gradient(ellipse at 85% 52%,rgba(255,0,55,.34),transparent 40%),conic-gradient(from 0deg at 50% 50%,transparent,rgba(255,30,40,.2),transparent,rgba(255,0,70,.2),transparent),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 18%,transparent),transparent 60%),linear-gradient(145deg,#130306,#21050b 55%,#050204)}
+body[data-nexa-bg="4"]:after{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 38px,rgba(255,35,55,.2) 40px 42px),radial-gradient(ellipse at 50% 100%,rgba(255,0,40,.34),transparent 48%),linear-gradient(120deg,transparent 42%,rgba(255,90,90,.15) 50%,transparent 58%)}
+body[data-nexa-bg="5"]:before{background:repeating-radial-gradient(ellipse at 50% 50%,transparent 0 30px,rgba(255,196,45,.18) 32px 34px),radial-gradient(ellipse at 50% 20%,rgba(255,190,35,.35),transparent 38%),radial-gradient(ellipse at 50% 82%,rgba(255,130,0,.25),transparent 40%),linear-gradient(145deg,#100b02,#211504 55%,#050402)}
+body[data-nexa-bg="5"]:after{background:linear-gradient(125deg,transparent 20%,rgba(255,220,120,.28) 21%,transparent 22% 65%,rgba(255,190,45,.2) 66%,transparent 67%),radial-gradient(circle at 25% 30%,#fff0b0 0 1px,transparent 3px),radial-gradient(circle at 75% 65%,#fff0b0 0 1px,transparent 3px),radial-gradient(ellipse at 50% 100%,rgba(255,175,20,.26),transparent 45%)}
+body[data-nexa-bg="6"]:before{background:radial-gradient(ellipse at 50% 100%,rgba(0,220,255,.38),transparent 45%),radial-gradient(ellipse at 15% 45%,rgba(0,140,255,.3),transparent 38%),radial-gradient(ellipse at 85% 45%,rgba(0,245,220,.25),transparent 38%),repeating-radial-gradient(ellipse at 50% 115%,transparent 0 25px,rgba(0,220,255,.17) 27px 29px),linear-gradient(145deg,#001018,#032632 58%,#01060b)}
+body[data-nexa-bg="6"]:after{background:radial-gradient(ellipse at 50% 78%,rgba(0,220,255,.28),transparent 42%),radial-gradient(circle at 24% 22%,#b9ffff 0 1px,transparent 3px),radial-gradient(circle at 72% 42%,#b9ffff 0 1px,transparent 3px),linear-gradient(110deg,transparent 45%,rgba(80,240,255,.18) 50%,transparent 55%)}
+body[data-nexa-bg="7"]:before{background:radial-gradient(ellipse at 78% 20%,rgba(255,40,170,.34),transparent 36%),radial-gradient(ellipse at 20% 72%,rgba(255,80,160,.24),transparent 42%),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 14%,transparent),transparent 60%),linear-gradient(145deg,#180316,#280820 58%,#05020a)}
+body[data-nexa-bg="7"]:after{background:radial-gradient(circle at 20% 30%,#ffb4df 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#ff8dcc 0 2px,transparent 3px),radial-gradient(circle at 55% 72%,#ffc4e8 0 2px,transparent 3px),radial-gradient(ellipse at 50% 100%,rgba(255,25,160,.25),transparent 45%)}
+body[data-nexa-bg="8"]:before{background:repeating-linear-gradient(90deg,transparent 0 42px,rgba(0,120,255,.13) 43px 45px),repeating-linear-gradient(0deg,transparent 0 42px,rgba(150,45,255,.12) 43px 45px),linear-gradient(135deg,transparent 42%,rgba(0,150,255,.24) 50%,transparent 58%),radial-gradient(ellipse at 50% 50%,rgba(125,45,255,.3),transparent 62%),linear-gradient(145deg,#030313,#090b2c 58%,#02030a)}
+body[data-nexa-bg="8"]:after{background:linear-gradient(90deg,transparent 15%,rgba(0,150,255,.25) 16%,transparent 17% 82%,rgba(120,55,255,.25) 83%,transparent 84%),radial-gradient(ellipse at 50% 85%,rgba(0,110,255,.28),transparent 42%),radial-gradient(circle at 50% 20%,#d8c4ff 0 1px,transparent 3px)}
+body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):before{animation:nexaBgDriftA 24s ease-in-out infinite alternate;will-change:transform}
+body:not(.nexa-bg-motion-off):not(.nexa-low-power):not(.nexa-thermal-save):after{animation:nexaBgDriftB 31s ease-in-out infinite alternate;will-change:transform}
+@keyframes nexaBgDriftA{from{transform:translate3d(-1.5%,-.8%,0) scale(1.03)}to{transform:translate3d(1.5%,1%,0) scale(1.08)}}
+@keyframes nexaBgDriftB{from{transform:translate3d(1.2%,1%,0) scale(1.04)}to{transform:translate3d(-1.2%,-1%,0) scale(1.09)}}
 body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
 body.nexa-low-power:before,body.nexa-thermal-save:before{animation:none!important;will-change:auto}
 body.nexa-low-power:after,body.nexa-thermal-save:after{animation:none!important;will-change:auto}
@@ -493,13 +499,16 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 </div></div>
 <div class="card" id="backgroundCard">
 <h3>🌌 Fondos animados NEXA</h3>
-<p class="empty">Elige uno de los cinco diseños. El color del fondo cambia automáticamente con tu color de apariencia.</p>
+<p class="empty">Elige entre ocho fondos animados. Cada uno tiene una atmósfera propia y conserva tu color de apariencia como acento.</p>
 <div class="background-options" id="backgroundOptions">
 <button type="button" class="background-choice" data-bg-choice="1" aria-pressed="false" onclick="selectNexaBackground(1)"><strong>01 · NEXA Space</strong><small>Ondas y espacio futurista</small></button>
 <button type="button" class="background-choice" data-bg-choice="2" aria-pressed="false" onclick="selectNexaBackground(2)"><strong>02 · NEXA Nebula</strong><small>Nubes y energía cósmica</small></button>
 <button type="button" class="background-choice" data-bg-choice="3" aria-pressed="false" onclick="selectNexaBackground(3)"><strong>03 · NEXA Matrix</strong><small>Geometría digital</small></button>
 <button type="button" class="background-choice" data-bg-choice="4" aria-pressed="false" onclick="selectNexaBackground(4)"><strong>04 · NEXA Energy</strong><small>Ondas de energía fluidas</small></button>
-<button type="button" class="background-choice" data-bg-choice="5" aria-pressed="false" onclick="selectNexaBackground(5)"><strong>05 · NEXA Gold</strong><small>Anillos y destellos luminosos</small></button>
+<button type="button" class="background-choice" data-bg-choice="5" aria-pressed="false" onclick="selectNexaBackground(5)"><strong>05 · NEXA Gold</strong><small>Oro líquido y destellos</small></button>
+<button type="button" class="background-choice" data-bg-choice="6" aria-pressed="false" onclick="selectNexaBackground(6)"><strong>06 · NEXA Water</strong><small>Ondas y salpicaduras turquesa</small></button>
+<button type="button" class="background-choice" data-bg-choice="7" aria-pressed="false" onclick="selectNexaBackground(7)"><strong>07 · NEXA Sakura</strong><small>Pétalos rosas en movimiento</small></button>
+<button type="button" class="background-choice" data-bg-choice="8" aria-pressed="false" onclick="selectNexaBackground(8)"><strong>08 · NEXA Cyber</strong><small>Pasillos y luces futuristas</small></button>
 </div>
 <label class="background-toggle"><span><strong>Movimiento del fondo</strong><small style="display:block;color:#aebdcc;margin-top:4px">Puedes activarlo o pausarlo cuando quieras.</small></span><input id="nexaBackgroundMotion" type="checkbox" checked onchange="setNexaBackgroundMotion(this.checked)"></label>
 <p class="empty" id="nexaBackgroundStatus" aria-live="polite">Fondo 1 seleccionado · Movimiento activado.</p>
@@ -1050,7 +1059,7 @@ const savedTheme=localStorage.getItem('nexa-theme');
 setTheme(savedTheme||'#00f06a');
 
 function applyNexaBackground(id){
- const value=Math.max(1,Math.min(5,Number(id)||1));
+ const value=Math.max(1,Math.min(8,Number(id)||1));
  document.body.dataset.nexaBg=String(value);
  document.querySelectorAll('[data-bg-choice]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.bgChoice)===value)));
  const status=document.getElementById('nexaBackgroundStatus');

@@ -71,7 +71,7 @@ body:not(.nexa-bg-motion-off):after{animation:nexaBgDriftB 16s ease-in-out infin
 @keyframes nexaBgDriftB{from{transform:translate3d(1.2%,1%,0) scale(1.04)}to{transform:translate3d(-1.2%,-1%,0) scale(1.09)}}
 body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
 body.nexa-low-power:before,body.nexa-thermal-save:before{animation-duration:30s!important;will-change:auto}
-body.nexa-low-power:after,body.nexa-thermal-save:after{animation:none!important;will-change:auto}
+body.nexa-low-power:after,body.nexa-thermal-save:after{animation-duration:30s!important;will-change:auto}
 body.nexa-hidden:before,body.nexa-hidden:after{animation-play-state:paused!important;will-change:auto}
 .background-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
 .background-choice{min-height:72px;text-align:left;padding:11px;border:1px solid #344657;border-radius:13px;background:linear-gradient(145deg,#152332,#080e16);color:white;font:inherit}
@@ -1182,7 +1182,7 @@ window.onNexaVideosResults=function(raw){
   const duration=historyEscape(v.duration||'');
   const views=historyEscape(v.views||'');
   const image=/^https:\/\//i.test(String(v.image||''))?'<img src="'+historyEscape(v.image)+'" alt="" loading="lazy">':'<div class="history-video-placeholder">▶</div>';
-  return '<button class="history-video-result" type="button" onclick="playNexaDocumentary(\''+id+'\',\''+title.replace(/\\'/g,'&#39;')+'\')">'+image+'<span class="history-video-meta"><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></span><span class="history-video-play">▶</span></button>';
+  return '<button class="history-video-result" type="button" onclick="playNexaDocumentary(\\''+id+'\\')">'+image+'<span class="history-video-meta"><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></span><span class="history-video-play">▶</span></button>';
  }).join('');
 };
 window.onNexaVideosError=function(message){

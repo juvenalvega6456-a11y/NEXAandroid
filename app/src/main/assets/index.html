@@ -967,7 +967,8 @@ function openTab(id){
  const app=document.querySelector('.app');if(app)app.classList.toggle('music-mode',id==='music');
  
  window.scrollTo(0,0);
- if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();\n if(id==='discover'&&typeof initNexaWorld==='function')initNexaWorld();
+ if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
+ if(id==='discover'&&typeof initNexaWorld==='function')initNexaWorld();
  if(id==='music')startMusicProgress();else stopMusicProgress();
  if(id==='ai'&&typeof refreshNexaAIKeyStatus==='function')refreshNexaAIKeyStatus();
  if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}

@@ -69,6 +69,44 @@ body:not(.nexa-bg-motion-off):before{animation:nexaBgDriftA 12s ease-in-out infi
 body:not(.nexa-bg-motion-off):after{animation:nexaBgDriftB 16s ease-in-out infinite alternate;will-change:transform}
 @keyframes nexaBgDriftA{from{transform:translate3d(-1.5%,-.8%,0) scale(1.03)}to{transform:translate3d(1.5%,1%,0) scale(1.08)}}
 @keyframes nexaBgDriftB{from{transform:translate3d(1.2%,1%,0) scale(1.04)}to{transform:translate3d(-1.2%,-1%,0) scale(1.09)}}
+
+/* Movimiento individual por escenario: no reutilizar el mismo desplazamiento en los ocho fondos */
+body[data-nexa-bg="1"]:before{animation:nexaSpace 22s ease-in-out infinite alternate}
+body[data-nexa-bg="1"]:after{animation:nexaStars 34s linear infinite}
+body[data-nexa-bg="2"]:before{animation:nexaNebula 28s ease-in-out infinite alternate}
+body[data-nexa-bg="2"]:after{animation:nexaClouds 36s ease-in-out infinite alternate}
+body[data-nexa-bg="3"]:before{animation:nexaMatrix 18s linear infinite}
+body[data-nexa-bg="3"]:after{animation:nexaMatrixGlow 9s ease-in-out infinite alternate}
+body[data-nexa-bg="4"]:before{animation:nexaEnergy 12s ease-in-out infinite alternate}
+body[data-nexa-bg="4"]:after{animation:nexaEnergyRings 18s linear infinite}
+body[data-nexa-bg="5"]:before{animation:nexaGold 16s ease-in-out infinite alternate}
+body[data-nexa-bg="5"]:after{animation:nexaGoldShine 11s linear infinite}
+body[data-nexa-bg="6"]:before{animation:nexaWater 14s ease-in-out infinite alternate}
+body[data-nexa-bg="6"]:after{animation:nexaWaterLight 10s ease-in-out infinite alternate}
+body[data-nexa-bg="7"]:before{animation:nexaSakura 24s ease-in-out infinite alternate}
+body[data-nexa-bg="7"]:after{animation:nexaPetals 19s linear infinite}
+body[data-nexa-bg="8"]:before{animation:nexaCyber 17s ease-in-out infinite alternate}
+body[data-nexa-bg="8"]:after{animation:nexaCyberScan 8s linear infinite}
+@keyframes nexaSpace{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(2%,-1%,0) scale(1.13)}}
+@keyframes nexaStars{from{transform:translate3d(0,0,0)}to{transform:translate3d(-3%,2%,0)}}
+@keyframes nexaNebula{from{transform:rotate(-4deg) scale(1.02)}to{transform:rotate(5deg) scale(1.16)}}
+@keyframes nexaClouds{from{transform:translate3d(-4%,2%,0) scale(1.04)}to{transform:translate3d(4%,-2%,0) scale(1.12)}}
+@keyframes nexaMatrix{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:0 120px,120px 0,0 0,0 0,0 0}}
+@keyframes nexaMatrixGlow{from{transform:translateY(-3%);opacity:.2}to{transform:translateY(3%);opacity:.65}}
+@keyframes nexaEnergy{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.13) rotate(2deg)}}
+@keyframes nexaEnergyRings{from{transform:scale(.94) rotate(0deg)}to{transform:scale(1.12) rotate(24deg)}}
+@keyframes nexaGold{from{transform:translate3d(-1%,1%,0) scale(1)}to{transform:translate3d(1%,-1%,0) scale(1.12)}}
+@keyframes nexaGoldShine{from{transform:translateX(-5%);opacity:.25}to{transform:translateX(5%);opacity:.65}}
+@keyframes nexaWater{from{transform:scale(1) translateY(1%)}to{transform:scale(1.14) translateY(-1%)}}
+@keyframes nexaWaterLight{from{transform:translate3d(-2%,2%,0)}to{transform:translate3d(2%,-2%,0)}}
+@keyframes nexaSakura{from{transform:translate3d(-2%,-1%,0) rotate(-2deg)}to{transform:translate3d(2%,2%,0) rotate(2deg)}}
+@keyframes nexaPetals{from{transform:translate3d(1%,-2%,0) rotate(0deg)}to{transform:translate3d(-2%,3%,0) rotate(8deg)}}
+@keyframes nexaCyber{from{transform:perspective(900px) translateZ(-20px) scale(1)}to{transform:perspective(900px) translateZ(35px) scale(1.12)}}
+@keyframes nexaCyberScan{from{transform:translateY(-4%);opacity:.2}to{transform:translateY(4%);opacity:.55}}
+body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
+body.nexa-low-power:before,body.nexa-thermal-save:before{animation-duration:30s!important}
+body.nexa-low-power:after,body.nexa-thermal-save:after{animation-duration:30s!important}
+
 body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
 body.nexa-low-power:before,body.nexa-thermal-save:before{animation-duration:30s!important;will-change:auto}
 body.nexa-low-power:after,body.nexa-thermal-save:after{animation-duration:30s!important;will-change:auto}

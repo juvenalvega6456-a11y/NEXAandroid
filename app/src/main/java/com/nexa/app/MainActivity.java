@@ -576,7 +576,8 @@ public class MainActivity extends ComponentActivity {
 
                     if ("tiktok".equalsIgnoreCase(platform)) {
                         // Current Android browser fingerprint avoids a stale hard-coded desktop UA.
-                        request.addOption("--user-agent", WebSettings.getDefaultUserAgent(MainActivity.this));
+                        request.addOption("--user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36");
+                        request.addOption("--referer", "https://www.tiktok.com/");
                     } else if ("instagram".equalsIgnoreCase(platform)) {
                         request.addOption("--add-header", "Referer: https://www.instagram.com/");
                     } else if ("facebook".equalsIgnoreCase(platform)) {

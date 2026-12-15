@@ -303,7 +303,7 @@ public class MainActivity extends ComponentActivity {
                     java.util.LinkedHashSet<String> instances = new java.util.LinkedHashSet<>();
                     try {
                         JSONArray live = fetchHistoryArray("https://api.invidious.io/instances.json?pretty=1&sort_by=health");
-                        for (int i = 0; i < live.length() && instances.size() < 8; i++) {
+                        for (int i = 0; i < live.length() && instances.size() < 4; i++) {
                             JSONArray entry = live.optJSONArray(i);
                             if (entry == null || entry.length() < 2) continue;
                             JSONObject meta = entry.optJSONObject(1);
@@ -348,6 +348,7 @@ public class MainActivity extends ComponentActivity {
                                 item.put("image", image);
                                 videos.put(item);
                             }
+                            if (videos.length() > 0) break;
                         } catch (Exception error) {
                             String detail = error.getMessage();
                             failures.add(instance + (detail == null ? "" : ": " + detail));
@@ -374,8 +375,8 @@ public class MainActivity extends ComponentActivity {
             try {
                 connection = (HttpURLConnection) new URL(address).openConnection();
                 connection.setRequestMethod("GET");
-                connection.setConnectTimeout(9000);
-                connection.setReadTimeout(12000);
+                connection.setConnectTimeout(6000);
+                connection.setReadTimeout(8000);
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
                 int code = connection.getResponseCode();

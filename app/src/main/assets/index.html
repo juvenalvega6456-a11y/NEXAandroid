@@ -114,6 +114,12 @@ body.nexa-low-power:after,body.nexa-thermal-save:after{animation-duration:30s!im
 body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
 body.nexa-low-power:before,body.nexa-thermal-save:before{animation-duration:30s!important;will-change:auto}
 body.nexa-low-power:after,body.nexa-thermal-save:after{animation-duration:30s!important;will-change:auto}
+/* Fondos NEXA con mayor presencia visual y movimiento perceptible */
+body:before,body:after{mix-blend-mode:screen;filter:saturate(1.5) contrast(1.08)}
+body:before{opacity:.82}
+body:after{opacity:.68}
+body.nexa-low-power:before,body.nexa-thermal-save:before{opacity:.52!important;animation-duration:22s!important}
+body.nexa-low-power:after,body.nexa-thermal-save:after{opacity:.42!important;animation-duration:26s!important}
 body.nexa-hidden:before,body.nexa-hidden:after{animation-play-state:paused!important;will-change:auto}
 .background-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
 .background-choice{min-height:72px;text-align:left;padding:11px;border:1px solid #344657;border-radius:13px;background:linear-gradient(145deg,#152332,#080e16);color:white;font:inherit}
@@ -468,7 +474,23 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 
 .history-document-heading,.history-full-story,.history-context-section{margin:14px 0}.history-document-heading{padding:16px;border-left:3px solid var(--n);background:rgba(8,16,20,.9);border-radius:0 14px 14px 0}.history-document-heading>span,.history-news-heading>span{font-size:10px;letter-spacing:2px;color:var(--n);font-weight:900}.history-document-heading h2,.history-full-story>h2,.history-context-section>h2,.history-news-heading h2{font-size:20px;line-height:1.3;margin:7px 0}.history-document-heading p,.history-context-section>p,.history-news-heading p{font-size:12px;line-height:1.65;color:#aab9c8}.history-full-story>h2,.history-context-section>h2{padding-left:10px;border-left:3px solid var(--n)}.history-main-article{border-color:var(--n);box-shadow:0 0 16px var(--glow)}.history-main-article h3{font-size:20px}.history-article-text p{font-size:14px;line-height:1.8;margin-bottom:14px}.history-context-article{margin-top:12px}.history-news-heading{margin:18px 0 10px}
 
-.history-video-status{font-size:12px;color:#b8c8d8;margin:12px 0}.history-video-results{display:grid;gap:9px;margin:12px 0}.history-video-result{display:flex;align-items:center;gap:10px;width:100%;padding:9px;text-align:left;border:1px solid #26394b;border-radius:13px;background:#08111b;color:#f5f8ff}.history-video-result img,.history-video-placeholder{width:112px;height:66px;flex:0 0 112px;object-fit:cover;border-radius:8px;background:#101b29}.history-video-placeholder{display:grid;place-items:center;color:var(--n);font-size:25px}.history-video-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.history-video-meta strong{font-size:12px;line-height:1.35}.history-video-meta small{font-size:10px;color:#aebdcc}.history-video-play{color:var(--n);font-size:19px}.history-video-result:active{border-color:var(--n);box-shadow:0 0 12px var(--glow)}.history-video-player{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:13px;background:#030609;margin-top:12px}.history-video-player iframe{width:100%;height:100%;border:0}.history-video-player .empty{padding:18px}
+.history-video-panel{margin:14px 0;padding:14px;border:1px solid var(--n);border-radius:20px;background:linear-gradient(145deg,#101c2aee,#050910f2);box-shadow:0 0 18px var(--glow),inset 0 0 22px rgba(255,255,255,.035)}
+.history-video-panel>h3{font-size:21px;margin:7px 0}.history-video-panel>p{font-size:12px;color:#b8c8d8;line-height:1.55}
+.history-video-status{font-size:12px;color:#b8c8d8;margin:12px 0}
+.history-video-results{display:flex;flex-direction:column;gap:18px;margin:14px 0}
+.history-video-card{overflow:hidden;border:1px solid color-mix(in srgb,var(--n) 55%,#26394b);border-radius:18px;background:linear-gradient(145deg,#0c1723,#050910);box-shadow:0 0 15px color-mix(in srgb,var(--n) 16%,transparent)}
+.history-video-screen{position:relative;width:100%;max-width:390px;max-height:66vh;aspect-ratio:9/16;margin:0 auto;display:grid;place-items:center;overflow:hidden;background:#020509;background-position:center;background-size:cover}
+.history-video-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(0,0,0,.48));pointer-events:none}
+.history-video-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.history-video-launch{position:relative;z-index:1;width:76px;height:76px;border:1px solid var(--n);border-radius:50%;background:#050a12d9;color:var(--n);font-size:32px;box-shadow:0 0 28px var(--glow)}
+.history-video-loading{position:relative;z-index:1;padding:12px 17px;border:1px solid var(--n);border-radius:30px;background:#050a12e8;color:#fff;font-size:12px}
+.history-video-caption{padding:12px 14px 14px}
+.history-video-caption strong{display:block;font-size:14px;line-height:1.45}
+.history-video-caption small{display:block;margin-top:6px;color:#aebdcc;font-size:11px}
+.history-video-caption .history-video-tag{color:var(--n);font-size:10px;font-weight:800;letter-spacing:1.2px;margin-bottom:6px}
+.history-context-label{margin:22px 0 12px;padding:12px;border-left:3px solid var(--n);background:linear-gradient(90deg,var(--glow),transparent)}
+.history-context-label strong{display:block;color:var(--n);letter-spacing:1px;font-size:12px}
+.history-context-label span{display:block;color:#c3cfdb;font-size:12px;margin-top:5px}
 </style>
 </head>
 <body class="intro-lock">
@@ -543,7 +565,7 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 <section id="discover" class="page">
 <div class="history-brand"><span class="history-kicker">CENTRO DE INVESTIGACIÓN</span><h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2><p>Noticias, acontecimientos e historia del mundo. Una búsqueda, una investigación completa.</p></div>
 <div class="history-search-panel"><form class="history-search" onsubmit="event.preventDefault();searchNexaHistory();"><input id="historyQuery" type="search" enterkeyhint="search" placeholder="¿Qué quieres investigar? Busca cualquier tema…"><button class="action" type="submit">Investigar</button></form><p class="history-hint">Ejemplos: civilización egipcia, arca de Noé, noticias mundiales, origen del universo…</p><p class="empty" id="historyStatus">Escribe un tema y NEXA reunirá contexto, antecedentes, cronología, imágenes, noticias relacionadas y fuentes.</p></div>
-<div class="history-video-panel"><span class="history-chapter-label">CINEMATECA NEXA</span><h3>Videos sobre tu búsqueda</h3><p>Busca cualquier tema y elige un video de la lista. Se reproduce aquí mismo en NEXA.</p><div id="historyVideoStatus" class="history-video-status">Los videos relacionados aparecerán aquí al investigar un tema.</div><div id="historyVideoResults" class="history-video-results"></div><div id="historyVideoPlayer" class="history-video-player"><p class="empty">Elige un video de la lista para reproducirlo aquí.</p></div></div>
+<div class="history-video-panel"><span class="history-chapter-label">NEXA VIDEO · FEED</span><h3>Videos sobre tu búsqueda</h3><p>Desliza verticalmente, elige un video y reprodúcelo directamente aquí en NEXA.</p><div id="historyVideoStatus" class="history-video-status">Busca un tema para cargar el feed de videos.</div><div id="historyVideoResults" class="history-video-results"></div></div>
 <div id="historyResults" class="history-results"></div>
 <div id="historyNews" class="history-news"></div>
 </section>
@@ -1131,12 +1153,12 @@ function setNexaBackgroundMotion(enabled){
  if(status)status.textContent='Fondo '+(document.body.dataset.nexaBg||'1')+' seleccionado · Movimiento '+(enabled?'activado.':'desactivado.');
 }
 function initNexaBackground(){
- let bg=1,motion=true;
- try{bg=Number(localStorage.getItem('nexa-background'))||1;motion=localStorage.getItem('nexa-background-motion')!=='0'}catch(e){}
+ let bg=1;
+ try{bg=Number(localStorage.getItem('nexa-background'))||1;}catch(e){}
  const toggle=document.getElementById('nexaBackgroundMotion');
- if(toggle)toggle.checked=motion;
+ if(toggle)toggle.checked=true;
  applyNexaBackground(bg);
- setNexaBackgroundMotion(motion);
+ setNexaBackgroundMotion(true);
 }
 document.addEventListener('visibilitychange',()=>document.body.classList.toggle('nexa-hidden',document.hidden));
 
@@ -1189,7 +1211,7 @@ window.onNexaHistoryResults=function(raw){
    const principal=index===0;
    return '<article class="history-document-card '+(principal?'history-main-article':'history-context-article')+'"><div class="history-chapter-label">'+(principal?'HISTORIA PRINCIPAL':'CONTEXTO, ANTECEDENTES Y TEMAS RELACIONADOS · '+index)+'</div><h3>'+title+'</h3>'+imageHtml+'<div class="history-article-text">'+text+'</div><small class="history-license">Contenido documental de Wikipedia (CC BY-SA). Las imágenes pueden tener licencias propias.</small>'+source+'</article>';
   };
-  results.innerHTML='<header class="history-document-heading"><span>ARCHIVO DOCUMENTAL NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Investigación organizada con el artículo principal y documentación complementaria. Se conserva el contenido disponible en las fuentes, sin inventar datos que no estén documentados.</p></header><section class="history-full-story"><h2>Historia y desarrollo</h2>'+renderDoc(docs[0],0)+'</section>'+(docs.length>1?'<section class="history-context-section"><h2>Contextualización y antecedentes</h2><p>Información relacionada para comprender el lugar, la época, sus protagonistas y los hechos conectados.</p>'+docs.slice(1).map((item,index)=>renderDoc(item,index+1)).join('')+'</section>':'');
+  results.innerHTML='<div class="history-context-label"><strong>CONTEXTO DEL TEMA BUSCADO</strong><span>Información y acontecimientos relacionados con tu búsqueda, no una descripción del video.</span></div><header class="history-document-heading"><span>ARCHIVO DOCUMENTAL NEXA</span><h2>'+historyEscape(lastNexaHistoryQuery)+'</h2><p>Investigación organizada con el artículo principal y documentación complementaria. Se conserva el contenido disponible en las fuentes, sin inventar datos que no estén documentados.</p></header><section class="history-full-story"><h2>Historia y desarrollo</h2>'+renderDoc(docs[0],0)+'</section>'+(docs.length>1?'<section class="history-context-section"><h2>Contextualización y antecedentes</h2><p>Información relacionada para comprender el lugar, la época, sus protagonistas y los hechos conectados.</p>'+docs.slice(1).map((item,index)=>renderDoc(item,index+1)).join('')+'</section>':'');
  }
  if(news.length){
   newsBox.innerHTML='<div class="history-news-heading"><span>ACTUALIDAD</span><h2>Noticias relacionadas</h2><p>Noticias recientes con su imagen disponible, medio, fecha y enlace a la publicación original. El contexto histórico se muestra arriba cuando existen fuentes relacionadas.</p></div>'+
@@ -1230,26 +1252,49 @@ window.onNexaVideosResults=function(raw){
  let data;try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(e){data={};}
  const videos=Array.isArray(data.videos)?data.videos:[];
  if(!videos.length){status.textContent='No encontramos videos disponibles para ese tema. Prueba con otras palabras.';box.innerHTML='';return;}
- status.textContent=videos.length+' videos encontrados. Elige el que quieras reproducir.';
- box.innerHTML=videos.map((v,i)=>{
+ status.textContent=videos.length+' videos encontrados · Desliza para verlos.';
+ box.innerHTML=videos.map(v=>{
   const id=String(v.id||'');if(!/^[A-Za-z0-9_-]{11}$/.test(id))return '';
+  const instance=String(v.instance||'');
   const title=historyEscape(v.title||'Video sin título');
   const author=historyEscape(v.author||'Canal');
   const duration=historyEscape(v.duration||'');
   const views=historyEscape(v.views||'');
-  const image=/^https:\/\//i.test(String(v.image||''))?'<img src="'+historyEscape(v.image)+'" alt="" loading="lazy">':'<div class="history-video-placeholder">▶</div>';
-  return '<button class="history-video-result" type="button" onclick="playNexaDocumentary(\''+id+'\')">'+image+'<span class="history-video-meta"><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></span><span class="history-video-play">▶</span></button>';
+  const image=/^https:\/\//i.test(String(v.image||''))?String(v.image):'';
+  const bg=image?' style="background-image:url(\\''+historyEscape(image)+'\\')"':'';
+  return '<article class="history-video-card" data-video-id="'+id+'"><div class="history-video-screen"'+bg+'><button class="history-video-launch" type="button" onclick="playNexaDocumentary(\\''+id+'\\',\\''+historyEscape(instance)+'\\')">▶</button></div><div class="history-video-caption"><div class="history-video-tag">NEXA VIDEO</div><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></div></article>';
  }).join('');
 };
 window.onNexaVideosError=function(message){
  const status=document.getElementById('historyVideoStatus');
  if(status)status.textContent='No se pudieron cargar los videos: '+String(message||'Error de conexión');
 };
-function playNexaDocumentary(id){
- if(!/^[A-Za-z0-9_-]{11}$/.test(String(id||'')))return;
- const player=document.getElementById('historyVideoPlayer');
- player.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="Video NEXA" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
- player.scrollIntoView({behavior:'smooth',block:'center'});
+window.onNexaVideoReady=function(raw){
+ let data;try{data=typeof raw==='string'?JSON.parse(raw):raw||{};}catch(e){data={};}
+ const card=document.querySelector('[data-video-id="'+String(data.id||'')+'"]');
+ const stage=card&&card.querySelector('.history-video-screen');
+ if(!stage||!/^https:\/\//i.test(String(data.url||'')))return;
+ const video=document.createElement('video');
+ video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';
+ video.src=data.url;
+ video.setAttribute('aria-label',data.title||'Video NEXA');
+ video.onerror=()=>{const msg=document.createElement('div');msg.className='history-video-loading';msg.textContent='Este video no está disponible desde el servidor. Prueba otro.';stage.replaceChildren(msg);};
+ stage.replaceChildren(video);
+ video.play().catch(()=>{video.controls=true;});
+};
+window.onNexaVideoError=function(id,message){
+ const card=document.querySelector('[data-video-id="'+String(id||'')+'"]');
+ const stage=card&&card.querySelector('.history-video-screen');
+ if(stage){const msg=document.createElement('div');msg.className='history-video-loading';msg.textContent=String(message||'No se pudo cargar este video.');stage.replaceChildren(msg);}
+};
+function playNexaDocumentary(id,instance){
+ if(!/^[A-Za-z0-9_-]{11}$/.test(String(id||''))||!/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(String(instance||'')))return;
+ const card=document.querySelector('[data-video-id="'+id+'"]');
+ const stage=card&&card.querySelector('.history-video-screen');
+ if(stage){const loading=document.createElement('div');loading.className='history-video-loading';loading.textContent='Preparando reproducción…';stage.replaceChildren(loading);}
+ card?.scrollIntoView({behavior:'smooth',block:'center'});
+ if(!window.Nexa||typeof Nexa.playNexaVideo!=='function'){window.onNexaVideoError(id,'La reproducción interna no está disponible.');return;}
+ Nexa.playNexaVideo(id,instance);
 }
 function searchModules(value){
  const q=value.toLowerCase();

@@ -419,7 +419,18 @@ public class MainActivity extends ComponentActivity {
                         .addOption("-f", "bv*+ba/b")
                         .addOption("--merge-output-format", "mp4")
                         .addOption("--no-playlist")
-                        .addOption("--restrict-filenames");
+                        .addOption("--restrict-filenames")
+                        .addOption("--retries", "3")
+                        .addOption("--extractor-retries", "3")
+                        .addOption("--fragment-retries", "5")
+                        .addOption("--socket-timeout", "25")
+                        .addOption("--force-ipv4");
+
+                    if ("instagram".equalsIgnoreCase(platform)) {
+                        request.addOption("--add-header", "Referer: https://www.instagram.com/");
+                    } else if ("facebook".equalsIgnoreCase(platform)) {
+                        request.addOption("--add-header", "Referer: https://www.facebook.com/");
+                    }
 
                     Future<YtDlpResponse> task = YtDlp.executeAsync(
                         request,
@@ -435,7 +446,8 @@ public class MainActivity extends ComponentActivity {
                     YtDlpResponse response = task.get();
 
                     if (!response.isSuccess()) {
-                        throw new Exception("La descarga falló. Comprueba el enlace.");
+                        throw new Exception("La plataforma no entregó el video (código " + response.getExitCode() +
+                            "). Comprueba que el enlace sea público y que no requiera iniciar sesión.");
                     }
 
                     File video = latestVideo(folder, start);
@@ -453,8 +465,17 @@ public class MainActivity extends ComponentActivity {
                     );
 
                 } catch (Exception error) {
-                    String message = error.getMessage();
-                    if (message == null) message = "Error durante la descarga.";
+                    Throwable cause = error;
+                    while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
+                    String message = cause.getMessage();
+                    if (message == null || message.trim().isEmpty()) message = "Error durante la descarga.";
+                    if (message.length() > 420) message = message.substring(0, 420) + "…";
+                    String lower = message.toLowerCase(java.util.Locale.ROOT);
+                    if (("instagram".equalsIgnoreCase(platform) || "facebook".equalsIgnoreCase(platform)) &&
+                        (lower.contains("login") || lower.contains("cookie") || lower.contains("private") ||
+                         lower.contains("403") || lower.contains("401") || lower.contains("sign in"))) {
+                        message = "La publicación exige sesión o no es pública. Usa un enlace público de Instagram/Facebook. Detalle: " + message;
+                    }
 
                     sendJS(
                         "window.onNativeComplete && window.onNativeComplete(" +

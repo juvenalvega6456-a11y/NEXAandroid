@@ -278,6 +278,34 @@ public class MainActivity extends ComponentActivity {
             }
         }
 
+        private JSONArray fetchHistoryDocsForBalance(String search) throws Exception {
+            String encoded = java.net.URLEncoder.encode(search, "UTF-8");
+            String address = "https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encoded +
+                "&gsrlimit=4&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exchars=9000&exsectionformat=plain" +
+                "&piprop=thumbnail%7Coriginal&pithumbsize=1100&inprop=url&format=json&formatversion=2";
+            JSONObject payload = fetchHistoryJson(address);
+            JSONObject queryData = payload.optJSONObject("query");
+            JSONArray pages = queryData == null ? new JSONArray() : queryData.optJSONArray("pages");
+            JSONArray docs = new JSONArray();
+            if (pages == null) return docs;
+            for (int i = 0; i < pages.length(); i++) {
+                JSONObject page = pages.optJSONObject(i);
+                if (page == null) continue;
+                String extract = page.optString("extract", "").trim();
+                if (extract.isEmpty()) continue;
+                JSONObject doc = new JSONObject();
+                doc.put("title", page.optString("title", "Documento relacionado"));
+                doc.put("extract", extract);
+                doc.put("url", page.optString("fullurl", ""));
+                JSONObject thumb = page.optJSONObject("thumbnail");
+                JSONObject original = page.optJSONObject("original");
+                doc.put("image", thumb != null ? thumb.optString("source", "") :
+                    (original != null ? original.optString("source", "") : ""));
+                docs.put(doc);
+            }
+            return docs;
+        }
+
         @JavascriptInterface public void searchNexaHistory(String rawQuery) {
             historyExecutor.execute(() -> {
                 try {
@@ -312,6 +340,23 @@ public class MainActivity extends ComponentActivity {
                         }
                     }
 
+                    JSONArray positive = new JSONArray();
+                    JSONArray negative = new JSONArray();
+                    String countryQuery = query.replaceFirst("(?i)^historia de\\s+", "").trim();
+                    boolean isCountry = false;
+                    if (docs.length() > 0) {
+                        String firstTitle = docs.optJSONObject(0).optString("title", "");
+                        String normalizedTitle = java.text.Normalizer.normalize(firstTitle, java.text.Normalizer.Form.NFD)
+                            .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replace('_', ' ').trim();
+                        String normalizedQuery = java.text.Normalizer.normalize(countryQuery, java.text.Normalizer.Form.NFD)
+                            .replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT).replace('_', ' ').trim();
+                        isCountry = normalizedTitle.equals(normalizedQuery);
+                    }
+                    if (isCountry) {
+                        positive = fetchHistoryDocsForBalance(countryQuery + " cultura aportes logros patrimonio ciencia");
+                        negative = fetchHistoryDocsForBalance(countryQuery + " guerras conflictos dictadura crisis desigualdad");
+                    }
+
                     JSONArray news = new JSONArray();
                     try {
                         String newsQuery = query.equalsIgnoreCase("Noticias mundiales") ? "world news OR noticias internacionales" : query;
@@ -341,6 +386,9 @@ public class MainActivity extends ComponentActivity {
 
                     JSONObject result = new JSONObject();
                     result.put("docs", docs);
+                    result.put("positive", positive);
+                    result.put("negative", negative);
+                    result.put("country", isCountry);
                     result.put("news", news);
                     result.put("query", query);
                     sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" +

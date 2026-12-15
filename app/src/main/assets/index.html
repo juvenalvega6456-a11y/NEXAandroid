@@ -254,6 +254,21 @@ header{text-align:center;position:relative;padding:12px 10px 17px}
 @media(hover:hover){.module:hover{transform:translateY(-4px);box-shadow:0 0 22px var(--n),inset 0 0 25px var(--glow)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
+/* Ajustes para pantallas táctiles: menos filtros costosos y transiciones más ligeras */
+@media(max-width:700px){
+ .bottom{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 8px var(--glow)}
+ .module,.hero,.smart,.music-hero{box-shadow:0 0 8px var(--glow),inset 0 0 10px rgba(255,255,255,.025)}
+ .module:after,.music-hero-glow{filter:blur(22px)}
+ .search{transition:border-color .16s ease,box-shadow .16s ease}
+ .module{transition:transform .16s ease,border-color .16s ease}
+}
+@media(hover:none){
+ .module:hover{transform:none;box-shadow:0 0 8px var(--glow),inset 0 0 10px rgba(255,255,255,.025)}
+ .search:focus-within{transform:none}
+}
+body.nexa-paused:before,body.nexa-paused:after{animation-play-state:paused!important}
+
+
 
 
 

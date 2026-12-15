@@ -1182,7 +1182,7 @@ window.onNexaVideosResults=function(raw){
   const duration=historyEscape(v.duration||'');
   const views=historyEscape(v.views||'');
   const image=/^https:\/\//i.test(String(v.image||''))?'<img src="'+historyEscape(v.image)+'" alt="" loading="lazy">':'<div class="history-video-placeholder">▶</div>';
-  return '<button class="history-video-result" type="button" onclick="playNexaDocumentary(\\''+id+'\\')">'+image+'<span class="history-video-meta"><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></span><span class="history-video-play">▶</span></button>';
+  return '<button class="history-video-result" type="button" onclick="playNexaDocumentary(\''+id+'\')">'+image+'<span class="history-video-meta"><strong>'+title+'</strong><small>'+author+(duration?' · '+duration:'')+(views?' · '+views:'')+'</small></span><span class="history-video-play">▶</span></button>';
  }).join('');
 };
 window.onNexaVideosError=function(message){

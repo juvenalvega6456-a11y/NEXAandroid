@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -268,6 +269,120 @@ public class MainActivity extends Activity {
                     sendJS("window.onNexaAIError && window.onNexaAIError(" + JSONObject.quote(message) + ")");
                 } finally {
                     if (connection != null) connection.disconnect();
+                }
+            });
+        }
+
+
+        private JSONObject fetchHistoryJson(String address) throws Exception {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(address).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(18000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "NEXA-Android/1.0 (documentary research app)");
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) throw new Exception("La fuente respondió con HTTP " + code + ".");
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                try (java.io.InputStream in = connection.getInputStream()) {
+                    byte[] chunk = new byte[8192]; int count;
+                    while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                }
+                return new JSONObject(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }
+
+        private JSONArray fetchHistoryDocs(String search, int limit) throws Exception {
+            String encoded = java.net.URLEncoder.encode(search, "UTF-8");
+            String address = "https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encoded +
+                "&gsrlimit=" + limit + "&prop=extracts%7Cpageimages%7Cinfo&explaintext=1&exchars=10000&exsectionformat=plain" +
+                "&piprop=thumbnail%7Coriginal&pithumbsize=1100&inprop=url&format=json&formatversion=2";
+            JSONObject payload = fetchHistoryJson(address);
+            JSONObject queryData = payload.optJSONObject("query");
+            JSONArray pages = queryData == null ? new JSONArray() : queryData.optJSONArray("pages");
+            JSONArray docs = new JSONArray();
+            if (pages == null) return docs;
+            for (int i = 0; i < pages.length(); i++) {
+                JSONObject page = pages.optJSONObject(i);
+                if (page == null) continue;
+                String extract = page.optString("extract", "").trim();
+                if (extract.isEmpty()) continue;
+                JSONObject doc = new JSONObject();
+                doc.put("title", page.optString("title", "Documento relacionado"));
+                doc.put("extract", extract);
+                doc.put("url", page.optString("fullurl", ""));
+                JSONObject thumb = page.optJSONObject("thumbnail");
+                JSONObject original = page.optJSONObject("original");
+                doc.put("image", thumb != null ? thumb.optString("source", "") :
+                    (original != null ? original.optString("source", "") : ""));
+                docs.put(doc);
+            }
+            return docs;
+        }
+
+        private String normalizeHistoryTitle(String value) {
+            String normalized = java.text.Normalizer.normalize(value == null ? "" : value,
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
+            return normalized.replaceAll("[^a-z0-9 ]", "").trim().replaceAll("\\s+", " ");
+        }
+
+        @JavascriptInterface public void searchNexaHistory(String rawQuery) {
+            historyExecutor.execute(() -> {
+                try {
+                    String query = rawQuery == null ? "" : rawQuery.trim();
+                    if (query.isEmpty()) throw new Exception("Escribe un tema para investigar.");
+                    JSONArray docs = fetchHistoryDocs(query, 8);
+                    JSONArray positive = new JSONArray();
+                    JSONArray negative = new JSONArray();
+                    String cleanQuery = query.replaceFirst("(?i)^historia de\\s+", "").trim();
+                    boolean country = docs.length() > 0 &&
+                        normalizeHistoryTitle(docs.optJSONObject(0).optString("title", "")).equals(normalizeHistoryTitle(cleanQuery));
+                    if (country) {
+                        positive = fetchHistoryDocs(cleanQuery + " cultura aportes logros patrimonio ciencia", 4);
+                        negative = fetchHistoryDocs(cleanQuery + " guerras conflictos dictadura crisis desigualdad", 4);
+                    }
+
+                    JSONArray news = new JSONArray();
+                    try {
+                        String newsEncoded = java.net.URLEncoder.encode(query, "UTF-8");
+                        String newsUrl = "https://api.gdeltproject.org/api/v2/doc/doc?query=" + newsEncoded +
+                            "&mode=ArtList&format=json&maxrecords=8&sort=HybridRel";
+                        JSONObject newsPayload = fetchHistoryJson(newsUrl);
+                        JSONArray articles = newsPayload.optJSONArray("articles");
+                        if (articles != null) {
+                            for (int i = 0; i < articles.length(); i++) {
+                                JSONObject article = articles.optJSONObject(i);
+                                if (article == null) continue;
+                                String url = article.optString("url", "");
+                                if (!url.startsWith("https://")) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("title", article.optString("title", "Noticia relacionada"));
+                                item.put("url", url);
+                                item.put("source", article.optString("domain", article.optString("sourcecountry", "Medio informativo")));
+                                item.put("date", article.optString("seendate", ""));
+                                item.put("image", article.optString("socialimage", ""));
+                                news.put(item);
+                            }
+                        }
+                    } catch (Exception ignored) {
+                        // La investigación histórica permanece disponible aunque las noticias no respondan.
+                    }
+                    JSONObject result = new JSONObject();
+                    result.put("docs", docs);
+                    result.put("positive", positive);
+                    result.put("negative", negative);
+                    result.put("news", news);
+                    result.put("query", query);
+                    sendJS("window.onNexaHistoryResults&&window.onNexaHistoryResults(" +
+                        JSONObject.quote(result.toString()) + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage() == null ?
+                        "No se pudo conectar con las fuentes de investigación." : error.getMessage();
+                    sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote(message) + ")");
                 }
             });
         }
@@ -732,6 +847,7 @@ public class MainActivity extends Activity {
         }
         executor.shutdown();
         aiExecutor.shutdownNow();
+        historyExecutor.shutdownNow();
         super.onDestroy();
     }
 }

@@ -48,7 +48,7 @@ android {
                 // ni reproductible, ni visible. La veille mensuelle
                 // (.github/workflows/veille-versions.yml) ouvre une issue quand cette
                 // ligne decroche de ce qui est publie.
-                install "yt-dlp==2026.11.23"
+                install "yt-dlp==2026.12.12"
                 // certifi porte le magasin de certificats racine de Mozilla : une
                 // version figee au jour de la compilation finit par refuser des sites
                 // dont l'autorite a change. L'AAR 2.0.2 publie embarque 2026.6.17.

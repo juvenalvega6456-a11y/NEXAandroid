@@ -40,9 +40,9 @@ body:after{
   radial-gradient(ellipse at 55% 12%,color-mix(in srgb,var(--n) 6%,transparent),transparent 34%);
 }
 body.nexa-paused:after{animation-play-state:paused}
-body.nexa-low-power:after{animation:none!important;opacity:.08!important;transform:none!important}
+body.nexa-low-power:after{animation-duration:30s!important;opacity:.18!important}
 body.nexa-low-power .app *,body.nexa-low-power .app *:before,body.nexa-low-power .app *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-body.nexa-thermal-save:after{animation:none!important;opacity:.08!important;transform:none!important}
+body.nexa-thermal-save:after{animation-duration:30s!important;opacity:.18!important}
 body.nexa-thermal-save .app *,body.nexa-thermal-save .app *:before,body.nexa-thermal-save .app *:after{animation:none!important;transition-duration:0s!important}
 
 
@@ -70,7 +70,7 @@ body:not(.nexa-bg-motion-off):after{animation:nexaBgDriftB 16s ease-in-out infin
 @keyframes nexaBgDriftA{from{transform:translate3d(-1.5%,-.8%,0) scale(1.03)}to{transform:translate3d(1.5%,1%,0) scale(1.08)}}
 @keyframes nexaBgDriftB{from{transform:translate3d(1.2%,1%,0) scale(1.04)}to{transform:translate3d(-1.2%,-1%,0) scale(1.09)}}
 body.nexa-bg-motion-off:before,body.nexa-bg-motion-off:after{animation:none!important;will-change:auto}
-body.nexa-low-power:before,body.nexa-thermal-save:before{animation:none!important;will-change:auto}
+body.nexa-low-power:before,body.nexa-thermal-save:before{animation-duration:30s!important;will-change:auto}
 body.nexa-low-power:after,body.nexa-thermal-save:after{animation:none!important;will-change:auto}
 body.nexa-hidden:before,body.nexa-hidden:after{animation-play-state:paused!important;will-change:auto}
 .background-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
@@ -1192,7 +1192,7 @@ window.onNexaVideosError=function(message){
 function playNexaDocumentary(id){
  if(!/^[A-Za-z0-9_-]{11}$/.test(String(id||'')))return;
  const player=document.getElementById('historyVideoPlayer');
- player.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="'+historyEscape(title||'Video NEXA')+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+ player.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="Video NEXA" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
  player.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function searchModules(value){

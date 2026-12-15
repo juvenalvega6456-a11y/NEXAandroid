@@ -347,6 +347,7 @@ public class MainActivity extends ComponentActivity {
                                 }
                                 if (!image.startsWith("https://")) image = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
                                 item.put("image", image);
+                                item.put("instance", instance);
                                 videos.put(item);
                             }
                             if (videos.length() > 0) break;
@@ -367,6 +368,54 @@ public class MainActivity extends ComponentActivity {
                 } catch (Exception error) {
                     String message = error.getMessage() == null ? "No se pudo consultar la búsqueda de videos." : error.getMessage();
                     sendJS("window.onNexaVideosError&&window.onNexaVideosError(" + JSONObject.quote(message) + ")");
+                }
+            });
+        }
+
+        @JavascriptInterface public void playNexaVideo(String rawId, String rawInstance) {
+            videoExecutor.execute(() -> {
+                String videoId = rawId == null ? "" : rawId.trim();
+                String instance = rawInstance == null ? "" : rawInstance.trim().replaceAll("/+$", "");
+                try {
+                    if (!videoId.matches("[A-Za-z0-9_-]{11}") ||
+                        !instance.matches("https://[A-Za-z0-9.-]+(?::[0-9]+)?")) {
+                        throw new Exception("Enlace de video no válido.");
+                    }
+                    JSONObject details = fetchHistoryJson(instance + "/api/v1/videos/" +
+                        java.net.URLEncoder.encode(videoId, "UTF-8"));
+                    JSONArray formats = details.optJSONArray("formatStreams");
+                    String streamUrl = "";
+                    int bestHeight = -1;
+                    if (formats != null) {
+                        for (int i = 0; i < formats.length(); i++) {
+                            JSONObject format = formats.optJSONObject(i);
+                            if (format == null) continue;
+                            String type = format.optString("type", "");
+                            String container = format.optString("container", "");
+                            String url = format.optString("url", "");
+                            int height = format.optInt("height", 0);
+                            if (url.startsWith("https://") &&
+                                (type.startsWith("video/mp4") || "mp4".equalsIgnoreCase(container)) &&
+                                height > bestHeight) {
+                                streamUrl = url;
+                                bestHeight = height;
+                            }
+                        }
+                    }
+                    if (streamUrl.isEmpty()) {
+                        throw new Exception("El servidor no ofreció un formato MP4 reproducible para este video.");
+                    }
+                    JSONObject payload = new JSONObject()
+                        .put("id", videoId)
+                        .put("url", streamUrl)
+                        .put("title", details.optString("title", "Video NEXA"));
+                    sendJS("window.onNexaVideoReady&&window.onNexaVideoReady(" +
+                        JSONObject.quote(payload.toString()) + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage() == null
+                        ? "No se pudo preparar el video." : error.getMessage();
+                    sendJS("window.onNexaVideoError&&window.onNexaVideoError(" +
+                        JSONObject.quote(videoId) + "," + JSONObject.quote(message) + ")");
                 }
             });
         }
@@ -525,7 +574,10 @@ public class MainActivity extends ComponentActivity {
                         .addOption("--socket-timeout", "25")
                         .addOption("--force-ipv4");
 
-                    if ("instagram".equalsIgnoreCase(platform)) {
+                    if ("tiktok".equalsIgnoreCase(platform)) {
+                        // Current Android browser fingerprint avoids a stale hard-coded desktop UA.
+                        request.addOption("--user-agent", WebSettings.getDefaultUserAgent(MainActivity.this));
+                    } else if ("instagram".equalsIgnoreCase(platform)) {
                         request.addOption("--add-header", "Referer: https://www.instagram.com/");
                     } else if ("facebook".equalsIgnoreCase(platform)) {
                         request.addOption("--add-header", "Referer: https://www.facebook.com/");

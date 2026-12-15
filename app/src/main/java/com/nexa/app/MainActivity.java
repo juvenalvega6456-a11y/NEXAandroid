@@ -297,14 +297,32 @@ public class MainActivity extends ComponentActivity {
                     String query = rawQuery == null ? "" : rawQuery.trim();
                     if (query.isEmpty()) throw new Exception("Escribe un tema para buscar videos.");
                     String encoded = java.net.URLEncoder.encode(query, "UTF-8");
-                    String[] instances = new String[] {
-                        "https://inv.nadeko.net",
-                        "https://invidious.nerdvpn.de",
-                        "https://inv.tux.pizza"
-                    };
+
+                    // Consultar primero la lista viva de instancias públicas y conservar
+                    // servidores oficiales conocidos como respaldo si la lista falla.
+                    java.util.LinkedHashSet<String> instances = new java.util.LinkedHashSet<>();
+                    try {
+                        JSONArray live = fetchHistoryArray("https://api.invidious.io/instances.json?pretty=1&sort_by=health");
+                        for (int i = 0; i < live.length() && instances.size() < 8; i++) {
+                            JSONArray entry = live.optJSONArray(i);
+                            if (entry == null || entry.length() < 2) continue;
+                            JSONObject meta = entry.optJSONObject(1);
+                            String uri = meta == null ? "" : meta.optString("uri", "");
+                            if (uri.startsWith("https://") && (meta.optBoolean("api", true))) {
+                                instances.add(uri.replaceAll("/+$", ""));
+                            }
+                        }
+                    } catch (Exception ignored) { }
+
+                    instances.add("https://inv.nadeko.net");
+                    instances.add("https://invidious.nerdvpn.de");
+                    instances.add("https://yt.chocolatemoo53.com");
+                    instances.add("https://invidious.tiekoetter.com");
+
                     JSONArray videos = new JSONArray();
-                    Exception lastError = null;
+                    java.util.ArrayList<String> failures = new java.util.ArrayList<>();
                     for (String instance : instances) {
+                        if (videos.length() >= 12) break;
                         try {
                             JSONArray found = fetchHistoryArray(instance + "/api/v1/search?q=" + encoded + "&type=video");
                             for (int i = 0; i < found.length() && videos.length() < 12; i++) {
@@ -322,15 +340,26 @@ public class MainActivity extends ComponentActivity {
                                 item.put("views", views > 0 ? String.format(java.util.Locale.US, "%,d vistas", views) : "");
                                 JSONArray thumbs = source.optJSONArray("videoThumbnails");
                                 String image = "";
-                                if (thumbs != null && thumbs.length() > 0) image = thumbs.optJSONObject(thumbs.length() - 1) == null ? "" : thumbs.optJSONObject(thumbs.length() - 1).optString("url", "");
+                                if (thumbs != null && thumbs.length() > 0) {
+                                    JSONObject thumb = thumbs.optJSONObject(thumbs.length() - 1);
+                                    if (thumb != null) image = thumb.optString("url", "");
+                                }
                                 if (!image.startsWith("https://")) image = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
                                 item.put("image", image);
                                 videos.put(item);
                             }
-                            if (videos.length() > 0) break;
-                        } catch (Exception error) { lastError = error; }
+                        } catch (Exception error) {
+                            String detail = error.getMessage();
+                            failures.add(instance + (detail == null ? "" : ": " + detail));
+                        }
                     }
-                    if (videos.length() == 0 && lastError != null) throw lastError;
+
+                    if (videos.length() == 0) {
+                        String detail = failures.isEmpty()
+                            ? "Los buscadores públicos no devolvieron videos para esta búsqueda."
+                            : "No respondieron los servidores de búsqueda disponibles. Intenta de nuevo en unos minutos.";
+                        throw new Exception(detail);
+                    }
                     JSONObject result = new JSONObject().put("videos", videos).put("query", query);
                     sendJS("window.onNexaVideosResults&&window.onNexaVideosResults(" + JSONObject.quote(result.toString()) + ")");
                 } catch (Exception error) {

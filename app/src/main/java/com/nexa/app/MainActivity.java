@@ -69,7 +69,7 @@ public class MainActivity extends ComponentActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService statsExecutor = Executors.newSingleThreadExecutor();
-    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();\n    private final ExecutorService videoExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -287,6 +287,77 @@ public class MainActivity extends ComponentActivity {
                 startActivity(intent);
             } catch (Exception error) {
                 sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote("No se pudo abrir YouTube.") + ")");
+            }
+        }
+
+        @JavascriptInterface public void searchNexaVideos(String rawQuery) {
+            videoExecutor.execute(() -> {
+                try {
+                    String query = rawQuery == null ? "" : rawQuery.trim();
+                    if (query.isEmpty()) throw new Exception("Escribe un tema para buscar videos.");
+                    String encoded = java.net.URLEncoder.encode(query, "UTF-8");
+                    String[] instances = new String[] {
+                        "https://inv.nadeko.net",
+                        "https://invidious.nerdvpn.de",
+                        "https://inv.tux.pizza"
+                    };
+                    JSONArray videos = new JSONArray();
+                    Exception lastError = null;
+                    for (String instance : instances) {
+                        try {
+                            JSONArray found = fetchHistoryArray(instance + "/api/v1/search?q=" + encoded + "&type=video");
+                            for (int i = 0; i < found.length() && videos.length() < 12; i++) {
+                                JSONObject source = found.optJSONObject(i);
+                                if (source == null || !"video".equals(source.optString("type", "video"))) continue;
+                                String id = source.optString("videoId", "");
+                                if (!id.matches("[A-Za-z0-9_-]{11}")) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("id", id);
+                                item.put("title", source.optString("title", "Video relacionado"));
+                                item.put("author", source.optString("author", "Canal"));
+                                long seconds = source.optLong("lengthSeconds", 0);
+                                item.put("duration", seconds > 0 ? String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60) : "");
+                                long views = source.optLong("viewCount", 0);
+                                item.put("views", views > 0 ? String.format(java.util.Locale.US, "%,d vistas", views) : "");
+                                JSONArray thumbs = source.optJSONArray("videoThumbnails");
+                                String image = "";
+                                if (thumbs != null && thumbs.length() > 0) image = thumbs.optJSONObject(thumbs.length() - 1) == null ? "" : thumbs.optJSONObject(thumbs.length() - 1).optString("url", "");
+                                if (!image.startsWith("https://")) image = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+                                item.put("image", image);
+                                videos.put(item);
+                            }
+                            if (videos.length() > 0) break;
+                        } catch (Exception error) { lastError = error; }
+                    }
+                    if (videos.length() == 0 && lastError != null) throw lastError;
+                    JSONObject result = new JSONObject().put("videos", videos).put("query", query);
+                    sendJS("window.onNexaVideosResults&&window.onNexaVideosResults(" + JSONObject.quote(result.toString()) + ")");
+                } catch (Exception error) {
+                    String message = error.getMessage() == null ? "No se pudo consultar la búsqueda de videos." : error.getMessage();
+                    sendJS("window.onNexaVideosError&&window.onNexaVideosError(" + JSONObject.quote(message) + ")");
+                }
+            });
+        }
+
+        private JSONArray fetchHistoryArray(String address) throws Exception {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(address).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(9000);
+                connection.setReadTimeout(12000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "NEXA-Android/1.0");
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) throw new Exception("Servicio de videos HTTP " + code);
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                try (java.io.InputStream in = connection.getInputStream()) {
+                    byte[] chunk = new byte[8192]; int count;
+                    while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                }
+                return new JSONArray(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
+            } finally {
+                if (connection != null) connection.disconnect();
             }
         }
 
@@ -836,7 +907,7 @@ public class MainActivity extends ComponentActivity {
         executor.shutdown();
         aiExecutor.shutdownNow();
         statsExecutor.shutdownNow();
-        historyExecutor.shutdownNow();
+        historyExecutor.shutdownNow();\n        videoExecutor.shutdownNow();
         super.onDestroy();
     }
 }

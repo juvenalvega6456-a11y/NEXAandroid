@@ -1379,7 +1379,7 @@ function loadDownloads(){
 }
 
 /* NEXA 3D WORLD: globo, búsqueda geográfica e historia documentada */
-let nexaWorldMap=null,worldMapReady=false,worldMarker=null,worldLastCountry='',worldMapInitPending=false,worldCurrentCoords=null,worldPanoramaItems=[];
+let nexaWorldMap=null,worldMapReady=false,worldMarker=null,worldLastCountry='',worldMapInitPending=false,worldCurrentCoords=null,worldPanoramaItems=[],worldSpinTimer=null;
 function initNexaWorld(){
  const el=document.getElementById('nexaWorldMap');if(!el)return;
  if(typeof maplibregl==='undefined'){if(!window.nexaMapLibreLoading){window.nexaMapLibreLoading=true;const loader=document.createElement('script');loader.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js';loader.onload=()=>{window.nexaMapLibreLoading=false;initNexaWorld();};loader.onerror=()=>{window.nexaMapLibreLoading=false;document.getElementById('worldSearchStatus').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión.';};document.head.appendChild(loader);}return;}
@@ -1391,12 +1391,14 @@ function initNexaWorld(){
   worldMapReady=true;worldMapInitPending=false;
   try{nexaWorldMap.addSource('nexa-satellite',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Tiles © Esri'});const layers=nexaWorldMap.getStyle().layers||[],first=layers.find(x=>x.type!=='background')?.id;nexaWorldMap.addLayer({id:'nexa-satellite-layer',type:'raster',source:'nexa-satellite',paint:{'raster-opacity':0.88}},first);}catch(e){}
   try{const sources=nexaWorldMap.getStyle().sources||{},vectorId=Object.keys(sources).find(k=>sources[k].type==='vector');if(vectorId)nexaWorldMap.addLayer({id:'nexa-3d-buildings',source:vectorId,'source-layer':'building',type:'fill-extrusion',minzoom:14,filter:['==',['geometry-type'],'Polygon'],paint:{'fill-extrusion-color':'#8796a8','fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],'fill-extrusion-opacity':0.82}});}catch(e){}
-  document.getElementById('worldSearchStatus').textContent='Toca y arrastra para girar la Tierra. Acércate para explorar ciudades y calles.';
+  document.getElementById('worldSearchStatus').textContent='La Tierra gira automáticamente. Toca y arrastra para moverla; acércate para explorar ciudades y calles.';startWorldSpin();nexaWorldMap.on('mousedown',stopWorldSpin);nexaWorldMap.on('touchstart',stopWorldSpin);nexaWorldMap.on('wheel',stopWorldSpin);nexaWorldMap.on('zoomend',()=>{if(nexaWorldMap.getZoom()<=2.5)startWorldSpin();else stopWorldSpin();});
  });
  nexaWorldMap.on('error',()=>{if(!worldMapReady)document.getElementById('worldSearchStatus').textContent='Cargando cartografía… si no aparece, revisa tu conexión.';});
 }
+function startWorldSpin(){if(!nexaWorldMap||!worldMapReady||nexaWorldMap.getZoom()>2.5||worldSpinTimer)return;worldSpinTimer=setInterval(()=>{if(!nexaWorldMap||nexaWorldMap.getZoom()>2.5){stopWorldSpin();return;}nexaWorldMap.rotateTo((nexaWorldMap.getBearing()+0.12)%360,{duration:0});},80);}
+function stopWorldSpin(){if(worldSpinTimer){clearInterval(worldSpinTimer);worldSpinTimer=null;}}
 function worldZoom(direction){if(nexaWorldMap)nexaWorldMap.zoomTo(Math.max(1,Math.min(19,nexaWorldMap.getZoom()+direction*1.4)),{duration:450});}
-function resetWorldGlobe(){if(!nexaWorldMap)return;if(worldMarker){worldMarker.remove();worldMarker=null;}nexaWorldMap.flyTo({center:[0,18],zoom:1.35,pitch:0,bearing:0,duration:2200});document.getElementById('worldPlaceName').textContent='Planeta Tierra';document.getElementById('worldPlaceDetail').textContent='Busca un país, ciudad o lugar para ver su ubicación.';}
+function resetWorldGlobe(){if(!nexaWorldMap)return;if(worldMarker){worldMarker.remove();worldMarker=null;}nexaWorldMap.flyTo({center:[0,18],zoom:1.35,pitch:0,bearing:0,duration:2200});setTimeout(startWorldSpin,2300);document.getElementById('worldPlaceName').textContent='Planeta Tierra';document.getElementById('worldPlaceDetail').textContent='Busca un país, ciudad o lugar para ver su ubicación.';}
 async function searchWorldPlace(){
  const input=document.getElementById('worldSearchInput'),query=String(input?.value||'').trim(),status=document.getElementById('worldSearchStatus');
  if(!query){status.textContent='Escribe un país, ciudad, barrio o lugar.';return;}

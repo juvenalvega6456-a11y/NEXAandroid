@@ -69,7 +69,8 @@ public class MainActivity extends ComponentActivity {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final ExecutorService aiExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService statsExecutor = Executors.newSingleThreadExecutor();
-    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();\n    private final ExecutorService videoExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService historyExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService videoExecutor = Executors.newSingleThreadExecutor();
     private MediaController musicController;
     private ListenableFuture<MediaController> controllerFuture;
     private boolean musicPageLoaded = false;
@@ -907,7 +908,8 @@ public class MainActivity extends ComponentActivity {
         executor.shutdown();
         aiExecutor.shutdownNow();
         statsExecutor.shutdownNow();
-        historyExecutor.shutdownNow();\n        videoExecutor.shutdownNow();
+        historyExecutor.shutdownNow();
+        videoExecutor.shutdownNow();
         super.onDestroy();
     }
 }

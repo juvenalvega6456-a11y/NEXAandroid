@@ -1189,7 +1189,7 @@ window.onNexaVideosError=function(message){
  const status=document.getElementById('historyVideoStatus');
  if(status)status.textContent='No se pudieron cargar los videos: '+String(message||'Error de conexión');
 };
-function playNexaDocumentary(id,title){
+function playNexaDocumentary(id){
  if(!/^[A-Za-z0-9_-]{11}$/.test(String(id||'')))return;
  const player=document.getElementById('historyVideoPlayer');
  player.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" title="'+historyEscape(title||'Video NEXA')+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';

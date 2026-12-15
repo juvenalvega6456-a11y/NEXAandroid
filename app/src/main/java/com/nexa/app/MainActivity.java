@@ -278,7 +278,19 @@ public class MainActivity extends ComponentActivity {
             }
         }
 
-        @JavascriptInterface public void openYouTubeSearch(String rawQuery) {\n            String query = rawQuery == null ? "" : rawQuery.trim();\n            if (query.isEmpty()) return;\n            try {\n                String encoded = java.net.URLEncoder.encode(query + " documental", "UTF-8");\n                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + encoded));\n                startActivity(intent);\n            } catch (Exception error) {\n                sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote("No se pudo abrir YouTube.") + ")");\n            }\n        }\n\n        @JavascriptInterface public void searchNexaHistory(String rawQuery) {
+        @JavascriptInterface public void openYouTubeSearch(String rawQuery) {
+            String query = rawQuery == null ? "" : rawQuery.trim();
+            if (query.isEmpty()) return;
+            try {
+                String encoded = java.net.URLEncoder.encode(query + " documental", "UTF-8");
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + encoded));
+                startActivity(intent);
+            } catch (Exception error) {
+                sendJS("window.onNexaHistoryError&&window.onNexaHistoryError(" + JSONObject.quote("No se pudo abrir YouTube.") + ")");
+            }
+        }
+
+        @JavascriptInterface public void searchNexaHistory(String rawQuery) {
             historyExecutor.execute(() -> {
                 try {
                     String query = rawQuery == null ? "" : rawQuery.trim();

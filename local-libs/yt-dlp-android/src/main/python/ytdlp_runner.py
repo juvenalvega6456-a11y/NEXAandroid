@@ -30,6 +30,11 @@ _FLAG_MAP = {
     '--write-sub':           ('writesubtitles',       False),
     '--sub-lang':            ('subtitleslangs',       True),
     '--merge-output-format': ('merge_output_format',  True),
+    '--extractor-retries':   ('extractor_retries',    True),
+    '--fragment-retries':    ('fragment_retries',     True),
+    '--retries':             ('retries',              True),
+    '--socket-timeout':      ('socket_timeout',       True),
+    '--force-ipv4':          ('force_ipv4',            False),
 }
 
 

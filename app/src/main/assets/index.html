@@ -49,6 +49,10 @@ body.nexa-thermal-save .app *,body.nexa-thermal-save .app *:before,body.nexa-the
 
 /* Ocho fondos NEXA: capas CSS ligeras, conservan el color de apariencia como acento */
 body:before,body:after{transition:opacity .25s ease}
+body.nexa-theme-colored:before,body.nexa-theme-colored:after{
+ background-color:var(--nexa-theme-color,var(--n));
+ background-blend-mode:color;
+}
 body[data-nexa-bg="1"]:before{background:radial-gradient(ellipse at 18% 82%,rgba(0,115,255,.38),transparent 38%),radial-gradient(ellipse at 75% 24%,rgba(0,170,255,.26),transparent 34%),radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--n) 16%,transparent),transparent 62%),repeating-radial-gradient(ellipse at 50% 115%,transparent 0 34px,rgba(0,145,255,.12) 36px 38px),linear-gradient(145deg,#020817,#06152c 55%,#02050c)}
 body[data-nexa-bg="1"]:after{background:radial-gradient(circle at 20% 18%,#b8eaff 0 1px,transparent 2px),radial-gradient(circle at 78% 32%,#b8eaff 0 1px,transparent 2px),radial-gradient(circle at 58% 72%,#b8eaff 0 1px,transparent 2px),radial-gradient(ellipse at 50% 100%,rgba(0,120,255,.32),transparent 45%),radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--n) 15%,transparent),transparent 55%)}
 body[data-nexa-bg="2"]:before{background:radial-gradient(ellipse at 20% 30%,rgba(153,40,255,.42),transparent 38%),radial-gradient(ellipse at 78% 70%,rgba(255,35,190,.27),transparent 42%),radial-gradient(ellipse at 55% 42%,color-mix(in srgb,var(--n) 17%,transparent),transparent 55%),conic-gradient(from 20deg at 50% 50%,transparent,rgba(155,35,255,.18),transparent,rgba(255,30,190,.15),transparent),linear-gradient(145deg,#09031b,#16072b 55%,#03040c)}
@@ -1091,6 +1095,9 @@ function cleanNexaCache(){
 function setTheme(color){
  document.documentElement.style.setProperty('--n',color);
  document.documentElement.style.setProperty('--glow',color+'88');
+ /* Los fondos mezclan su diseño con el color de apariencia activo. */
+ document.body.style.setProperty('--nexa-theme-color',color);
+ document.body.classList.add('nexa-theme-colored');
  localStorage.setItem('nexa-theme',color);
 }
 const savedTheme=localStorage.getItem('nexa-theme');

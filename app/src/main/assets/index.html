@@ -492,7 +492,11 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 .history-context-label{margin:22px 0 12px;padding:12px;border-left:3px solid var(--n);background:linear-gradient(90deg,var(--glow),transparent)}
 .history-context-label strong{display:block;color:var(--n);letter-spacing:1px;font-size:12px}
 .history-context-label span{display:block;color:#c3cfdb;font-size:12px;margin-top:5px}
+
+/* NEXA 3D WORLD */
+.world-heading p,.world-history-heading p{color:#aab7c8;font-size:13px;line-height:1.55}.world-search-panel,.world-location-card,.world-history-card{background:linear-gradient(145deg,rgba(10,20,32,.96),rgba(5,10,18,.96));border:1px solid color-mix(in srgb,var(--n) 30%,transparent);border-radius:18px;padding:13px;margin:12px 0}.world-search{display:flex;gap:8px}.world-search input{flex:1;min-width:0;margin:0}.world-search .action{white-space:nowrap;padding:0 15px}.world-search-status{font-size:12px;color:#aebbd0;padding-top:9px}.world-map-shell{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--n) 36%,transparent);border-radius:20px;background:#020711;box-shadow:0 0 26px rgba(0,0,0,.38)}#nexaWorldMap{height:clamp(350px,58vh,560px);width:100%;background:radial-gradient(circle at 50% 45%,#0b3150,#020711 72%)}.world-map-controls{position:absolute;right:12px;top:12px;display:grid;gap:7px;z-index:5}.world-map-controls button{width:39px;height:39px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(4,12,22,.88);color:white;font-size:21px}.world-map-caption{position:absolute;left:10px;bottom:10px;z-index:5;background:rgba(2,8,15,.82);padding:7px 9px;border-radius:9px;font-size:9px;letter-spacing:1px;color:#d9e7f7}.world-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#27e68b;box-shadow:0 0 8px #27e68b;margin-right:5px}.world-location-card h3,.world-history-heading h2{margin:7px 0;color:#fff}.world-location-card p{color:#aab7c8;font-size:12px;margin:0}.world-history-heading{margin:22px 2px 10px}.world-history-heading h2{font-size:21px}.world-history-grid{display:grid;grid-template-columns:1fr;gap:10px}.world-history-card{margin:0;min-width:0}.world-history-icon{font-size:25px;margin-bottom:8px}.world-history-card h3{margin:5px 0 12px}.world-history-content{font-size:12px;line-height:1.6;color:#d5deea}.world-history-content p{margin:8px 0}.world-history-content a{color:var(--n);text-decoration:none;font-weight:700}.world-history-result{padding:9px 0;border-top:1px solid rgba(255,255,255,.09)}.world-history-result:first-child{border-top:0}.world-history-result strong{display:block;color:#fff;margin-bottom:4px}.world-history-note{font-size:10px;line-height:1.5;color:#8292a8;margin:12px 4px 20px}
 </style>
+<link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
 </head>
 <body class="intro-lock">
 <div class="intro-screen" id="nexaIntro"><video id="nexaIntroVideo" playsinline preload="auto" poster="intro_poster.jpg"><source src="intro.mp4" type="video/mp4"></video></div>
@@ -518,9 +522,9 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 <button class="module" data-search="downloader descargas videos" onclick="openTab('downloads')"><span class="ico">⬇</span><strong>DOWNLOADER</strong><small>Descarga contenido</small></button>
 <button class="module music" data-search="music musica canciones" onclick="openTab('music')"><span class="ico">♫</span><strong>MUSIC</strong><small>Música en NEXA</small></button>
 <button class="module ai" data-search="ia inteligencia asistente" onclick="openTab('ai')"><span class="ico">✧</span><strong>NEXA AI</strong><small>Chatea y aprende</small></button>
-<button class="module discover" data-search="historia biblia noe arca civilizaciones misterios documentales" onclick="openTab('discover')"><span class="ico">▤</span><strong>NEXA HISTORIA</strong><small>Relatos y hechos reales</small></button>
+<button class="module discover" data-search="3d world planeta tierra paises ciudades mapas calles lugares historia" onclick="openTab('discover')"><span class="ico">🌎</span><strong>NEXA 3D WORLD</strong><small>Explora el planeta</small></button>
 </div>
-<button class="smart" onclick="openTab('discover')"><span class="star">★</span><span><strong>NEXA HISTORIA</strong><small>Historias que marcaron el mundo</small></span><span class="arrow">›</span></button>
+<button class="smart" onclick="openTab('discover')"><span class="star">🌎</span><span><strong>NEXA 3D WORLD</strong><small>Explora países, ciudades y lugares</small></span><span class="arrow">›</span></button>
 <div class="credit">Creado por Juvenal Vega</div>
 </section>
 
@@ -563,12 +567,15 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 
 </section>
 
-<section id="discover" class="page">
-<div class="history-brand"><span class="history-kicker">CENTRO DE INVESTIGACIÓN</span><h2 class="page-title">NEXA <span style="color:var(--n)">HISTORIA</span></h2><p>Noticias, acontecimientos e historia del mundo. Una búsqueda, una investigación completa.</p></div>
-<div class="history-search-panel"><form class="history-search" onsubmit="event.preventDefault();searchNexaHistory();"><input id="historyQuery" type="search" enterkeyhint="search" placeholder="¿Qué quieres investigar? Busca cualquier tema…"><button class="action" type="submit">Investigar</button></form><p class="history-hint">Ejemplos: civilización egipcia, arca de Noé, noticias mundiales, origen del universo…</p><p class="empty" id="historyStatus">Escribe un tema y NEXA reunirá contexto, antecedentes, cronología, imágenes, noticias relacionadas y fuentes.</p></div>
-<div class="history-video-panel"><span class="history-chapter-label">NEXA VIDEO · FEED</span><h3>Videos sobre tu búsqueda</h3><p>Desliza verticalmente, elige un video y reprodúcelo directamente aquí en NEXA.</p><div id="historyVideoStatus" class="history-video-status">Busca un tema para cargar el feed de videos.</div><div id="historyVideoResults" class="history-video-results"></div></div>
-<div id="historyResults" class="history-results"></div>
-<div id="historyNews" class="history-news"></div>
+
+<section id="discover" class="page nexa-world-page">
+ <div class="world-heading"><span class="history-kicker">EXPLORACIÓN PLANETARIA</span><h2 class="page-title">NEXA <span style="color:var(--n)">3D WORLD</span> 🌎</h2><p>Del espacio a países, ciudades, barrios y calles. Explora el planeta en un mapa interactivo.</p></div>
+ <div class="world-search-panel"><form class="world-search" onsubmit="event.preventDefault();searchWorldPlace();"><input id="worldSearchInput" type="search" enterkeyhint="search" placeholder="Busca un país, ciudad, barrio o lugar…"><button class="action" type="submit">Explorar</button></form><div class="world-search-status" id="worldSearchStatus">La Tierra está lista. Busca cualquier lugar para viajar hasta allí.</div></div>
+ <div class="world-map-shell"><div id="nexaWorldMap" role="application" aria-label="Globo terráqueo y mapa 3D interactivo"></div><div class="world-map-controls"><button type="button" onclick="worldZoom(1)">＋</button><button type="button" onclick="worldZoom(-1)">−</button><button type="button" onclick="resetWorldGlobe()">🌎</button></div><div class="world-map-caption"><span class="world-live-dot"></span> MAPA INTERACTIVO · CARTOGRAFÍA EN LÍNEA</div></div>
+ <div class="world-location-card"><span class="history-chapter-label">UBICACIÓN SELECCIONADA</span><h3 id="worldPlaceName">Planeta Tierra</h3><p id="worldPlaceDetail">Busca un país, ciudad o lugar para ver su ubicación.</p></div>
+ <div class="world-history-heading"><span class="history-kicker">ARCHIVO HISTÓRICO</span><h2>Historia del país</h2><p>Conoce sus aportes, cultura, avances, conflictos y etapas difíciles, con fuentes para ampliar.</p></div>
+ <div class="world-history-grid"><article class="world-history-card"><div class="world-history-icon">🏛️</div><span class="history-chapter-label">AVANCES Y APORTES</span><h3>Historia positiva</h3><div id="worldHistoryGood" class="world-history-content">Selecciona un país para consultar su historia, cultura, patrimonio y aportes.</div></article><article class="world-history-card"><div class="world-history-icon">📜</div><span class="history-chapter-label">CONFLICTOS Y DESAFÍOS</span><h3>Historia difícil</h3><div id="worldHistoryHard" class="world-history-content">También conocerás guerras, conflictos, tragedias y etapas difíciles documentadas.</div></article></div>
+ <p class="world-history-note">La cobertura de imágenes satelitales, edificios 3D y panoramas de calle depende de los datos disponibles para cada zona. Las imágenes de calle no son vídeo en directo.</p>
 </section>
 <section id="more" class="page">
 <h2 class="page-title">NEXA · Personalización</h2>
@@ -648,10 +655,11 @@ body.intro-lock .intro-screen,body.intro-lock .intro-screen video{touch-action:n
 <button class="nav active" data-tab="home" onclick="openTab('home')"><span>⌂</span>Inicio</button>
 <button class="nav" data-tab="music" onclick="openTab('music')"><span>♫</span>Música</button>
 <button class="nav" data-tab="ai" onclick="openTab('ai')"><span>✧</span>IA</button>
-<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>▤</span>Historia</button>
+<button class="nav" data-tab="discover" onclick="openTab('discover')"><span>🌎</span>3D World</button>
 <button class="nav" data-tab="more" onclick="openTab('more')"><span>☰</span>Más</button>
 </nav>
 
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script>
 
 const buttons={};
@@ -960,7 +968,7 @@ function openTab(id){
  const app=document.querySelector('.app');if(app)app.classList.toggle('music-mode',id==='music');
  
  window.scrollTo(0,0);
- if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();
+ if(id==='downloads'&&typeof loadDownloads==='function')loadDownloads();\n if(id==='discover'&&typeof initNexaWorld==='function')initNexaWorld();
  if(id==='music')startMusicProgress();else stopMusicProgress();
  if(id==='ai'&&typeof refreshNexaAIKeyStatus==='function')refreshNexaAIKeyStatus();
  if(id==='more'){page.style.visibility='visible';requestAnimationFrame(()=>{if(typeof refreshNexaPerformance==='function')refreshNexaPerformance();});}
@@ -973,7 +981,7 @@ const nexaTourSteps=[
  {tab:'home',selector:'.grid .module:nth-child(3)',title:'NEXA IA',text:'Abre el chat de NEXA IA. Escribe tu pregunta y envíala. Gemini responde usando la conexión configurada.'},
  {tab:'ai',selector:'.ai-compose',title:'Chat de NEXA IA',text:'Escribe aquí. La conversación usa los colores de la apariencia elegida en NEXA.'},
  {tab:'ai',selector:'#aiConfig',title:'Conectar Gemini',text:'Pega tu clave de Google AI Studio y guárdala. Se cifra en este teléfono. El nivel gratuito tiene cuotas y límites.'},
- {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA HISTORIA',text:'Investiga noticias y cualquier tema del mundo. Lee documentales con contexto, antecedentes, cronologías, imágenes, consecuencias y fuentes.'},
+ {tab:'home',selector:'.grid .module:nth-child(4)',title:'NEXA 3D WORLD',text:'Explora la Tierra, busca países y ciudades, acércate a barrios y calles, y consulta la historia positiva y difícil de cada país.'},
  {tab:'home',selector:'.settings',title:'Ajustes',text:'Pulsa el engranaje para abrir personalización y rendimiento.'},
  {tab:'more',selector:'#backgroundCard',title:'Fondos animados',text:'Escoge uno de los cinco fondos. Se adapta al color de apariencia y puedes activar o pausar su movimiento.'},
  {tab:'more',selector:'#performanceCard',title:'Rendimiento',text:'Consulta almacenamiento total, usado, libre, tamaño aproximado de NEXA, descargas y temperatura de batería.'},
@@ -1368,6 +1376,47 @@ function loadDownloads(){
  });
  }catch(error){container.textContent='No se pudo cargar la lista de videos.'}
 }
+
+/* NEXA 3D WORLD: globo, búsqueda geográfica e historia documentada */
+let nexaWorldMap=null,worldMapReady=false,worldMarker=null,worldLastCountry='',worldMapInitPending=false;
+function initNexaWorld(){
+ const el=document.getElementById('nexaWorldMap');if(!el)return;
+ if(typeof maplibregl==='undefined'){document.getElementById('worldSearchStatus').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión.';return;}
+ if(nexaWorldMap){setTimeout(()=>nexaWorldMap.resize(),120);return;}
+ if(worldMapInitPending)return;worldMapInitPending=true;
+ nexaWorldMap=new maplibregl.Map({container:el,style:'https://tiles.openfreemap.org/styles/liberty',center:[0,18],zoom:1.35,projection:'globe',attributionControl:true,renderWorldCopies:false});
+ nexaWorldMap.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:false}),'top-left');
+ nexaWorldMap.on('load',()=>{
+  worldMapReady=true;worldMapInitPending=false;
+  try{nexaWorldMap.addSource('nexa-satellite',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Tiles © Esri'});const layers=nexaWorldMap.getStyle().layers||[],first=layers.find(x=>x.type==='background')?.id||layers[0]?.id;nexaWorldMap.addLayer({id:'nexa-satellite-layer',type:'raster',source:'nexa-satellite',paint:{'raster-opacity':0.88}},first);}catch(e){}
+  try{const sources=nexaWorldMap.getStyle().sources||{},vectorId=Object.keys(sources).find(k=>sources[k].type==='vector');if(vectorId)nexaWorldMap.addLayer({id:'nexa-3d-buildings',source:vectorId,'source-layer':'building',type:'fill-extrusion',minzoom:14,filter:['==',['geometry-type'],'Polygon'],paint:{'fill-extrusion-color':'#8796a8','fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],'fill-extrusion-opacity':0.82}});}catch(e){}
+  document.getElementById('worldSearchStatus').textContent='Toca y arrastra para girar la Tierra. Acércate para explorar ciudades y calles.';
+ });
+ nexaWorldMap.on('error',()=>{if(!worldMapReady)document.getElementById('worldSearchStatus').textContent='Cargando cartografía… si no aparece, revisa tu conexión.';});
+}
+function worldZoom(direction){if(nexaWorldMap)nexaWorldMap.zoomTo(Math.max(1,Math.min(19,nexaWorldMap.getZoom()+direction*1.4)),{duration:450});}
+function resetWorldGlobe(){if(!nexaWorldMap)return;if(worldMarker){worldMarker.remove();worldMarker=null;}nexaWorldMap.flyTo({center:[0,18],zoom:1.35,pitch:0,bearing:0,duration:2200});document.getElementById('worldPlaceName').textContent='Planeta Tierra';document.getElementById('worldPlaceDetail').textContent='Busca un país, ciudad o lugar para ver su ubicación.';}
+async function searchWorldPlace(){
+ const input=document.getElementById('worldSearchInput'),query=String(input?.value||'').trim(),status=document.getElementById('worldSearchStatus');
+ if(!query){status.textContent='Escribe un país, ciudad, barrio o lugar.';return;}
+ if(!nexaWorldMap)initNexaWorld();status.textContent='Buscando ubicación y preparando el viaje…';
+ try{
+  const response=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(query)+'&limit=5&lang=es');if(!response.ok)throw new Error('Servicio geográfico no disponible.');
+  const data=await response.json(),feature=data.features?.[0];if(!feature)throw new Error('No encontramos ese lugar. Prueba con otro nombre.');
+  const [lon,lat]=feature.geometry.coordinates,props=feature.properties||{},name=props.name||query,city=props.city||props.district||props.county||'',country=props.country||'',full=[name,city,country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+  status.textContent='Ubicación encontrada. Viajando hasta '+full+'…';
+  const fly=()=>{if(!worldMapReady){setTimeout(fly,250);return;}nexaWorldMap.flyTo({center:[lon,lat],zoom:props.type==='country'?4.2:props.type==='city'?12.5:16,pitch:props.type==='country'?35:58,bearing:18,duration:4200,essential:true});if(worldMarker)worldMarker.remove();worldMarker=new maplibregl.Marker({color:getComputedStyle(document.documentElement).getPropertyValue('--n').trim()||'#00f06a'}).setLngLat([lon,lat]).setPopup(new maplibregl.Popup({offset:25}).setText(full)).addTo(nexaWorldMap);worldMarker.togglePopup();};
+  fly();document.getElementById('worldPlaceName').textContent=full;document.getElementById('worldPlaceDetail').textContent='Coordenadas: '+lat.toFixed(5)+', '+lon.toFixed(5)+' · Acerca el mapa para recorrer la zona.';
+  const countryName=country||name;if(countryName&&countryName!==worldLastCountry){worldLastCountry=countryName;loadWorldCountryHistory(countryName);}
+ }catch(error){status.textContent=error.message||'No se pudo buscar el lugar.';}
+}
+async function loadWorldCountryHistory(country){
+ const good=document.getElementById('worldHistoryGood'),hard=document.getElementById('worldHistoryHard');good.textContent='Consultando fuentes históricas…';hard.textContent='Consultando conflictos y etapas históricas…';
+ const fetchWiki=async term=>{const url='https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrlimit=5&prop=extracts&exintro=1&explaintext=1&exsentences=5&format=json&origin=*';const r=await fetch(url);if(!r.ok)throw new Error('Wikipedia no disponible');const d=await r.json();return Object.values(d.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));};
+ const render=(items,target)=>{if(!items.length){target.textContent='No encontramos artículos suficientes en español para esta búsqueda.';return;}target.replaceChildren();items.forEach(item=>{const row=document.createElement('div');row.className='world-history-result';const title=document.createElement('strong');title.textContent=item.title;const p=document.createElement('p');p.textContent=(item.extract||'Consulta el artículo para ampliar la información.').slice(0,600);const a=document.createElement('a');a.href='https://es.wikipedia.org/wiki/'+encodeURIComponent(item.title.replace(/ /g,'_'));a.target='_blank';a.rel='noopener noreferrer';a.textContent='Consultar fuente ↗';row.append(title,p,a);target.append(row);});};
+ try{const [positive,negative]=await Promise.all([fetchWiki('historia de '+country+' cultura patrimonio ciencia avances aportes'),fetchWiki('historia de '+country+' guerras conflictos dictadura crisis tragedia')]);render(positive,good);render(negative,hard);}catch(e){good.textContent='No se pudo consultar la fuente histórica. Comprueba tu conexión.';hard.textContent='La información histórica no está disponible en este momento.';}
+}
+
 resumeNexaMedia();
 </script>
 </body>

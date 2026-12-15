@@ -18,6 +18,7 @@ _FLAG_MAP = {
     '--cookies':             ('cookiefile',           True),
     '--proxy':               ('proxy',               True),
     '--add-header':          ('_header',              True),
+    '--referer':              ('_referer',             True),
     '--user-agent':          ('_user_agent',          True),
     '--restrict-filenames':  ('restrictfilenames',    False),
     '--newline':             ('newline',              False),
@@ -73,6 +74,8 @@ def _cli_to_opts(cli_flags):
                 opts.setdefault('http_headers', {})[name.strip()] = value.strip()
             elif key == '_user_agent':
                 opts.setdefault('http_headers', {})['User-Agent'] = val
+            elif key == '_referer':
+                opts.setdefault('http_headers', {})['Referer'] = val
             elif key == '_audio_format':
                 for pp in opts.get('postprocessors', []):
                     if pp.get('key') == 'FFmpegExtractAudio':

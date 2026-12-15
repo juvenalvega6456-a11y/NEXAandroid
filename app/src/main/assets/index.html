@@ -1097,7 +1097,8 @@ function searchNexaHistory(term){
  const results=document.getElementById('historyResults');
  const news=document.getElementById('historyNews');
  if(!query){status.textContent='Escribe un tema para comenzar la investigación.';return;}
- lastNexaHistoryQuery=query;\n searchNexaDocumentaries(query);
+ lastNexaHistoryQuery=query;
+ searchNexaDocumentaries(query);
  if(input)input.value=query;
  status.textContent='Investigando el tema, reuniendo contexto, imágenes y fuentes…';
  results.innerHTML='';news.innerHTML='';

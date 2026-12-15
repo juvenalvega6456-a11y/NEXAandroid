@@ -502,22 +502,18 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface
         public void downloadVideo(String platform, String url) {
             executor.execute(() -> {
+                final long start = System.currentTimeMillis();
+                final File folder = new File(getCacheDir(), "nexa-downloads");
                 try {
                     ensureYtDlpInitialized();
-                    File folder = new File(
-                        getExternalFilesDir(Environment.DIRECTORY_MOVIES),
-                        "NEXA"
-                    );
-
                     if (!folder.exists() && !folder.mkdirs()) {
-                        throw new Exception("No se pudo crear la carpeta.");
+                        throw new Exception("No se pudo preparar el espacio temporal.");
                     }
-
-                    long start = System.currentTimeMillis();
+                    deleteNewFiles(folder, 0L);
 
                     YtDlpRequest request = new YtDlpRequest(url)
                         .setOutputTemplate(
-                            new File(folder, "%(title).80s.%(ext)s").getAbsolutePath()
+                            new File(folder, "%(title).80s-%(id)s.%(ext)s").getAbsolutePath()
                         )
                         .addOption("-f", "bv*+ba/b")
                         .addOption("--merge-output-format", "mp4")
@@ -560,6 +556,8 @@ public class MainActivity extends ComponentActivity {
                     }
 
                     String savedUri = saveToGallery(video);
+                    // MediaStore has the final copy; remove the temporary cache file.
+                    if (!video.delete()) video.deleteOnExit();
 
                     sendJS(
                         "window.onNativeComplete && window.onNativeComplete(" +
@@ -568,6 +566,7 @@ public class MainActivity extends ComponentActivity {
                     );
 
                 } catch (Exception error) {
+                    deleteNewFiles(folder, start);
                     Throwable cause = error;
                     while (cause.getCause() != null && cause.getCause() != cause) cause = cause.getCause();
                     String message = cause.getMessage();
@@ -834,6 +833,21 @@ public class MainActivity extends ComponentActivity {
             }
 
             return result.toString();
+        }
+    }
+
+    private void deleteNewFiles(File folder, long since) {
+        if (folder == null || !folder.exists()) return;
+        File[] files = folder.listFiles();
+        if (files == null) return;
+        for (File file : files) {
+            if (file.isDirectory()) {
+                deleteNewFiles(file, since);
+                File[] remaining = file.listFiles();
+                if (remaining != null && remaining.length == 0) file.delete();
+            } else if (since <= 0L || file.lastModified() >= since - 3000L) {
+                try { file.delete(); } catch (Exception ignored) {}
+            }
         }
     }
 

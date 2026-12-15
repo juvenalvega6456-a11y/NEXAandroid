@@ -34,7 +34,7 @@ _FLAG_MAP = {
     '--fragment-retries':    ('fragment_retries',     True),
     '--retries':             ('retries',              True),
     '--socket-timeout':      ('socket_timeout',       True),
-    '--force-ipv4':          ('force_ipv4',            False),
+    '--force-ipv4':          ('source_address',        False),
 }
 
 
@@ -51,7 +51,9 @@ def _cli_to_opts(cli_flags):
             continue
         key, needs_value = mapping
         if not needs_value:
-            if key == '_extract_audio':
+            if key == 'source_address':
+                opts[key] = '0.0.0.0'
+            elif key == '_extract_audio':
                 opts.setdefault('postprocessors', []).append({
                     'key': 'FFmpegExtractAudio',
                     'preferredcodec': 'mp3',

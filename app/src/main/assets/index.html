@@ -1147,7 +1147,28 @@ window.onNexaHistoryError=function(message){
 
  
 function searchNexaDocumentaries(){const input=document.getElementById("historyVideoQuery");const q=String(input?.value||"").trim();const box=document.getElementById("historyVideoSearchLink");if(!q){box.textContent="Escribe qué documental quieres encontrar.";return;}if(window.Nexa&&typeof Nexa.openYouTubeSearch==="function"){Nexa.openYouTubeSearch(q);box.textContent="Se abrió YouTube. Elige un documental, copia su enlace y pégalo aquí para reproducirlo en NEXA.";}else{box.textContent="La búsqueda de YouTube no está disponible en esta versión.";}}
-function playNexaDocumentary(){const input=document.getElementById("historyVideoUrl");const raw=String(input?.value||"").trim();let id="";try{const u=new URL(raw);if(u.hostname==="youtu.be")id=u.pathname.slice(1).split("/")[0];else if(u.hostname.endsWith("youtube.com")){id=u.searchParams.get("v")||((u.pathname.match(/\\/embed\\/([^/?]+)/)||[])[1])||((u.pathname.match(/\\/shorts\\/([^/?]+)/)||[])[1])||"";}}catch(e){}if(!/^[A-Za-z0-9_-]{11}$/.test(id)){document.getElementById("historyVideoPlayer").innerHTML="<p class=\\"empty\\">Enlace de YouTube no válido. Pega el enlace completo de un video.</p>";return;}document.getElementById("historyVideoPlayer").innerHTML="<iframe src=\\"https://www.youtube-nocookie.com/embed/"+id+"\\" title=\\"Documental NEXA\\" loading=\\"lazy\\" referrerpolicy=\\"strict-origin-when-cross-origin\\" allow=\\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\" allowfullscreen></iframe>";const q=document.getElementById("historyVideoQuery")?.value?.trim();if(q){const h=document.getElementById("historyQuery");if(h){h.value=q;searchNexaHistory(q);}}}
+function playNexaDocumentary(){
+ const input=document.getElementById('historyVideoUrl');
+ const raw=String(input?.value||'').trim();
+ let id='';
+ try{
+  const u=new URL(raw);
+  if(u.hostname==='youtu.be')id=u.pathname.slice(1).split('/')[0];
+  else if(u.hostname.endsWith('youtube.com')){
+   id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/?]+)/)||[])[1])||((u.pathname.match(/\/shorts\/([^/?]+)/)||[])[1])||'';
+  }
+ }catch(e){}
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id)){
+  document.getElementById('historyVideoPlayer').innerHTML='<p class="empty">Enlace de YouTube no válido. Pega el enlace completo de un video.</p>';
+  return;
+ }
+ document.getElementById('historyVideoPlayer').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Documental NEXA" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
+ const q=document.getElementById('historyVideoQuery')?.value?.trim();
+ if(q){
+  const h=document.getElementById('historyQuery');
+  if(h){h.value=q;searchNexaHistory(q);}
+ }
+}
 
 function searchModules(value){
  const q=value.toLowerCase();

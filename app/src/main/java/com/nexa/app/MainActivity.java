@@ -88,6 +88,7 @@ public class MainActivity extends ComponentActivity {
 
         web = new WebView(this);
         web.setBackgroundColor(0xFF101722);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
